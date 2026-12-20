@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>police car</title>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M48 92 L66 58 Q70 50 80 50 H124 Q132 50 138 58 L158 92Z" fill="#fff"/>
+    <path d="M14 104 Q14 90 28 90 H164 Q186 94 186 116 V134 Q186 142 178 142 H22 Q14 142 14 134Z" fill="#fff"/>
+    <path d="M16 112 H185 V128 H16Z" fill="#4f7fcf" stroke="none"/>
+    <path d="M14 104 Q14 90 28 90 H164 Q186 94 186 116 V134 Q186 142 178 142 H22 Q14 142 14 134Z" fill="none"/>
+    <path d="M100 92 V140" fill="none" stroke-width="3"/>
+  </g>
+  <g data-part="windows" fill="#cfeafa" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M64 90 L78 62 H98 V90Z"/>
+    <path d="M110 90 V62 H124 L142 90Z"/>
+  </g>
+  <g data-part="light-red">
+    <rect x="76" y="32" width="24" height="16" rx="6" fill="#e0605a" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g data-part="light-blue">
+    <rect x="100" y="32" width="24" height="16" rx="6" fill="#4f7fcf" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g data-part="lights" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="174" cy="104" r="7" fill="#fbe08a"/>
+  </g>
+  <g data-part="wheel" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="56" cy="142" r="24" fill="#6b5b7a"/>
+    <circle cx="56" cy="142" r="10" fill="#fff"/>
+    <path d="M56 126 V158 M40 142 H72" stroke-width="4"/>
+  </g>
+  <g data-part="wheel" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="144" cy="142" r="24" fill="#6b5b7a"/>
+    <circle cx="144" cy="142" r="10" fill="#fff"/>
+    <path d="M144 126 V158 M128 142 H160" stroke-width="4"/>
+  </g>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>flower</title>
+  <g data-part="stem">
+    <path d="M100 110 Q96 150 100 196" fill="none" stroke="#3b3346" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M100 110 Q96 150 100 196" fill="none" stroke="#7dbb6b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g data-part="leaves" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M98 160 Q70 130 46 146 Q66 172 98 160Z" fill="#7dbb6b"/>
+    <path d="M102 176 Q128 146 154 158 Q136 186 102 176Z" fill="#9ccc7c"/>
+  </g>
+  <g data-part="petals" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="100.0" cy="40.0" r="24" fill="#ee8fb0"/>
+    <circle cx="129.4" cy="57.0" r="24" fill="#ee8fb0"/>
+    <circle cx="129.4" cy="91.0" r="24" fill="#ee8fb0"/>
+    <circle cx="100.0" cy="108.0" r="24" fill="#ee8fb0"/>
+    <circle cx="70.6" cy="91.0" r="24" fill="#ee8fb0"/>
+    <circle cx="70.6" cy="57.0" r="24" fill="#ee8fb0"/>
+  </g>
+  <g data-part="center" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="100" cy="74" r="24" fill="#f2c33d"/>
+    <circle cx="92" cy="70" r="3.5" fill="#3b3346" stroke="none"/>
+    <circle cx="108" cy="70" r="3.5" fill="#3b3346" stroke="none"/>
+    <path d="M92 82 Q100 88 108 82" fill="none" stroke-width="4"/>
+  </g>
+</svg>

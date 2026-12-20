@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>mouse</title>
+  <g data-part="tail">
+    <path d="M44 150 Q14 152 14 128 Q14 108 34 112" fill="none" stroke="#3b3346" stroke-width="11" stroke-linecap="round"/>
+    <path d="M44 150 Q14 152 14 128 Q14 108 34 112" fill="none" stroke="#f4b6b6" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M40 150 Q36 96 92 92 Q140 90 176 136 Q182 146 170 150 Q120 162 40 150Z" fill="#b9b3c6"/>
+    <path d="M70 154 Q72 162 82 162 M120 154 Q122 162 132 162" fill="none"/>
+  </g>
+  <g data-part="ear-left" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="112" cy="82" r="26" fill="#b9b3c6"/>
+    <circle cx="112" cy="82" r="15" fill="#f4b6b6" stroke="none"/>
+  </g>
+  <g data-part="eyes">
+    <circle cx="140" cy="112" r="7" fill="#3b3346"/>
+    <circle cx="142.4" cy="109.5" r="2.8" fill="#fff"/>
+  </g>
+  <g data-part="whiskers" fill="none" stroke="#3b3346" stroke-width="3" stroke-linecap="round">
+    <path d="M160 134 L150 116 M164 136 L184 120 M164 140 L190 140"/>
+  </g>
+  <g data-part="mouth-open" opacity="0">
+    <path d="M150 144 Q160 140 168 146 Q160 156 150 144Z" fill="#3b3346" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g data-part="nose">
+    <circle cx="176" cy="138" r="7" fill="#e88a95" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

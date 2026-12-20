@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>cup</title>
+  <g data-part="steam" opacity="0" fill="none" stroke="#9aa7b4" stroke-width="6" stroke-linecap="round">
+    <path d="M78 54 Q68 42 78 30 Q88 18 78 6 M104 54 Q94 42 104 30 Q114 18 104 6 M130 54 Q120 42 130 30 Q140 18 130 6"/>
+  </g>
+  <g data-part="drops" opacity="0" fill="#fff" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M104 30 Q96 44 104 48 Q112 44 104 30Z"/>
+    <path d="M90 6 Q84 18 90 21 Q96 18 90 6Z"/>
+    <path d="M118 10 Q112 22 118 25 Q124 22 118 10Z"/>
+  </g>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M148 92 Q184 92 182 120 Q180 148 146 148" fill="none" stroke-width="22"/>
+    <path d="M148 92 Q184 92 182 120 Q180 148 146 148" fill="none" stroke="#6fb1dc" stroke-width="12"/>
+    <path d="M44 66 H156 L148 166 Q146 180 132 180 H68 Q54 180 52 166Z" fill="#6fb1dc"/>
+    <ellipse cx="100" cy="66" rx="56" ry="12" fill="#fff"/>
+    <path d="M70 112 l8 -8 l8 8 l-8 8Z M114 128 l8 -8 l8 8 l-8 8Z" fill="#fff" stroke-width="3"/>
+  </g>
+</svg>

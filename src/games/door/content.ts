@@ -214,8 +214,10 @@ export const visitors: Visitor[] = [
         { sound: true },
       ),
       q("Big ears! Flap them!", "Grote oren! Laat ze wapperen!", [
-        part("ear-left", "wiggle"),
-        part("ear-right", "wiggle", { mirror: true }),
+        part("ear-left", "wiggle", { origin: "100% 50%" }),
+      ]),
+      q("Swish your tail!", "Zwiep met je staart!", [
+        part("tail", "wiggle", { origin: "100% 0%" }),
       ]),
       q("What does an elephant eat?", "Wat eet een olifant?", [all("nod")], {
         gift: "food/banana",
@@ -500,6 +502,52 @@ export const visitors: Visitor[] = [
     ],
   },
   {
+    id: "mouse",
+    icon: "animals/mouse",
+    clips: ["mouse"],
+    clue: {
+      en: "It is small and grey, with a long tail. It likes cheese.",
+      nl: "Het is klein en grijs, met een lange staart. Het houdt van kaas.",
+    },
+    reveal: { en: "It's a mouse!", nl: "Het is een muis!" },
+    questions: [
+      q(
+        "What does the mouse say? Squeak!",
+        "Wat zegt de muis? Piep!",
+        [openMouth, part("whiskers", "wiggle")],
+        { sound: true },
+      ),
+      q("What does a mouse eat?", "Wat eet een muis?", [all("nod")], { gift: "food/cheese" }),
+      q("Twitch your whiskers!", "Trillen met je snorharen!", [
+        part("whiskers", "wiggle"),
+        part("nose", "wiggle"),
+      ]),
+      q("Long tail! Swish it!", "Lange staart! Zwiep ermee!", [
+        part("tail", "wiggle", { origin: "100% 100%" }),
+      ]),
+    ],
+  },
+  {
+    id: "snake",
+    icon: "animals/snake",
+    clips: ["snake"],
+    clue: {
+      en: "It is long and it has no legs. It slides on the ground.",
+      nl: "Het is lang en het heeft geen poten. Het glijdt over de grond.",
+    },
+    reveal: { en: "It's a snake!", nl: "Het is een slang!" },
+    questions: [
+      q("What does the snake say? Sssss!", "Wat zegt de slang? Sssss!", [part("tongue", "open")], {
+        sound: true,
+      }),
+      q("Wiggle, snake, wiggle!", "Kronkel, slang, kronkel!", [all("swim"), part("head", "nod")]),
+      q("Where is the tail?", "Waar is de staart?", [
+        part("tail", "wiggle", { origin: "100% 0%" }),
+      ]),
+      q("Can the snake blink?", "Kan de slang knipperen?", [part("eyes", "blink")]),
+    ],
+  },
+  {
     id: "car",
     icon: "vehicles/car",
     clips: ["car"],
@@ -622,6 +670,112 @@ export const visitors: Visitor[] = [
       ]),
       q("Where is the little tail rotor?", "Waar is de kleine staartrotor?", [
         part("tail-rotor", "spin"),
+      ]),
+    ],
+  },
+  {
+    id: "police-car",
+    icon: "vehicles/police-car",
+    clips: ["police-car"],
+    clue: {
+      en: "It has flashing blue and red lights. It helps keep us safe.",
+      nl: "Hij heeft blauwe en rode zwaailichten. Hij helpt ons veilig te houden.",
+    },
+    reveal: { en: "It's a police car!", nl: "Het is een politieauto!" },
+    questions: [
+      q(
+        "Weee-ooo! Siren on!",
+        "Wie-oe-wie-oe! Sirene aan!",
+        [part("light-red", "flash"), part("light-blue", "flash")],
+        { sound: true },
+      ),
+      q("Red light, blue light!", "Rood licht, blauw licht!", [
+        part("light-red", "flash"),
+        part("light-blue", "blink"),
+      ]),
+      q("Let's drive!", "Rijden maar!", [part("wheel", "spin"), all("drive")]),
+    ],
+  },
+  {
+    id: "bicycle",
+    icon: "vehicles/bicycle",
+    clips: ["bicycle"],
+    clue: {
+      en: "It has two wheels and you push the pedals.",
+      nl: "Hij heeft twee wielen en je trapt op de pedalen.",
+    },
+    reveal: { en: "It's a bicycle!", nl: "Het is een fiets!" },
+    questions: [
+      q("Ring the bell! Ring ring!", "Bel maar! Tring tring!", [part("bell", "shake")], {
+        sound: true,
+      }),
+      q("Pedal, pedal! Let's go!", "Trappen, trappen! Daar gaan we!", [
+        part("pedals", "spin"),
+        part("wheel", "spin"),
+        all("drive"),
+      ]),
+      q("Where are the wheels?", "Waar zijn de wielen?", [part("wheel", "spin")]),
+    ],
+  },
+  {
+    id: "flower",
+    icon: "scenery/flower",
+    clue: {
+      en: "It grows in the garden. It smells nice.",
+      nl: "Het groeit in de tuin. Het ruikt lekker.",
+    },
+    reveal: { en: "It's a flower!", nl: "Het is een bloem!" },
+    questions: [
+      q("Smell the flower! Mmm!", "Ruik aan de bloem! Mmm!", [
+        part("petals", "swell"),
+        part("center", "nod"),
+      ]),
+      q("Grow, flower, grow!", "Groei, bloem, groei!", [all("stretch")]),
+      q("Pink petals! Round and round!", "Roze blaadjes! Rond en rond!", [part("petals", "spin")]),
+    ],
+  },
+  {
+    id: "cup",
+    icon: "props/cup",
+    clips: ["cup"],
+    clue: {
+      en: "You drink from it. Milk or water goes in it.",
+      nl: "Je drinkt eruit. Er gaat melk of water in.",
+    },
+    reveal: { en: "It's a cup!", nl: "Het is een beker!" },
+    questions: [
+      q("Pour the milk! Glug glug!", "Schenk de melk! Klok klok!", [part("drops", "open")], {
+        sound: true,
+      }),
+      q("Hot! Blow on it! Whoo!", "Heet! Blaas erop! Foe!", [part("steam", "open")]),
+      q("Drink it up! Mmm!", "Drink het op! Mmm!", [all("nod")]),
+    ],
+  },
+  {
+    id: "clock",
+    icon: "props/clock",
+    clips: ["clock", "alarm-clock"],
+    clue: {
+      en: "It goes tick tock. It tells us the time.",
+      nl: "Hij zegt tik tak. Hij vertelt hoe laat het is.",
+    },
+    reveal: { en: "It's a clock!", nl: "Het is een klok!" },
+    questions: [
+      q(
+        "Tick tock, tick tock!",
+        "Tik tak, tik tak!",
+        [part("hand-minute", "spin", { origin: "50% 100%" })],
+        { sound: "clock" },
+      ),
+      q(
+        "Wake up! Ring ring ring!",
+        "Wakker worden! Tring tring!",
+        [all("shake"), part("bells", "wiggle")],
+        { sound: "alarm-clock" },
+      ),
+      q("Round and round go the hands!", "Rond en rond gaan de wijzers!", [
+        part("hand-minute", "spin", { origin: "50% 100%" }),
+        part("hand-hour", "spin", { origin: "0% 50%" }),
       ]),
     ],
   },

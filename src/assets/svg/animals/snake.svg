@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>snake</title>
+  <g data-part="tail">
+    <path d="M60 182 Q40 182 30 172" fill="none" stroke="#3b3346" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M60 182 Q40 182 30 172" fill="none" stroke="#7dbb6b" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g data-part="body">
+    <path d="M150 92 Q144 124 116 130 Q76 134 74 150 Q74 168 112 168 Q150 168 150 182 H60" fill="none" stroke="#3b3346" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M150 92 Q144 124 116 130 Q76 134 74 150 Q74 168 112 168 Q150 168 150 182 H60" fill="none" stroke="#7dbb6b" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M150 92 Q144 124 116 130 Q76 134 74 150 Q74 168 112 168 Q150 168 150 182 H60" fill="none" stroke="#b6dc8f" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 16"/>
+  </g>
+  <g data-part="tongue" opacity="0">
+    <path d="M186 80 H200 M200 80 L208 72 M200 80 L208 88" fill="none" stroke="#e0605a" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g data-part="head" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M118 74 Q120 46 152 46 Q186 46 190 70 Q190 92 156 98 Q118 100 118 74Z" fill="#7dbb6b"/>
+    <path d="M168 84 Q178 88 186 80" fill="none"/>
+    <circle cx="182" cy="64" r="2" fill="#3b3346" stroke="none"/>
+  </g>
+  <g data-part="eyes">
+    <circle cx="152" cy="66" r="8" fill="#3b3346"/>
+    <circle cx="154.8" cy="63.2" r="3.2" fill="#fff"/>
+  </g>
+</svg>

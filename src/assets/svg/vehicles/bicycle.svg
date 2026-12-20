@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>bicycle</title>
+  <g data-part="wheel" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="46" cy="142" r="36" fill="none" stroke-width="10"/>
+    <path d="M46 142 L76.0 142.0 M46 142 L61.0 168.0 M46 142 L31.0 168.0 M46 142 L16.0 142.0 M46 142 L31.0 116.0 M46 142 L61.0 116.0" fill="none" stroke-width="3"/>
+    <circle cx="46" cy="142" r="7" fill="#fff"/>
+  </g>
+  <g data-part="wheel" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="156" cy="142" r="36" fill="none" stroke-width="10"/>
+    <path d="M156 142 L186.0 142.0 M156 142 L171.0 168.0 M156 142 L141.0 168.0 M156 142 L126.0 142.0 M156 142 L141.0 116.0 M156 142 L171.0 116.0" fill="none" stroke-width="3"/>
+    <circle cx="156" cy="142" r="7" fill="#fff"/>
+  </g>
+  <g data-part="body">
+    <path d="M46 142 L80 98 L104 142 Z M80 98 H140 L104 142 M140 98 L156 142" fill="none" stroke="#3b3346" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M46 142 L80 98 L104 142 Z M80 98 H140 L104 142 M140 98 L156 142" fill="none" stroke="#6fb1dc" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M140 98 L134 70" fill="none" stroke="#3b3346" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M140 98 L134 70" fill="none" stroke="#6fb1dc" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M120 68 Q134 62 150 70" fill="none" stroke="#3b3346" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M120 68 Q134 62 150 70" fill="none" stroke="#3b3346" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M70 84 Q80 76 96 82 Q94 90 82 90 Q72 90 70 84Z" fill="#3b3346"/>
+    <path d="M80 98 L84 88" fill="none" stroke="#3b3346" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M80 98 L84 88" fill="none" stroke="#6fb1dc" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g data-part="pedals" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="104" cy="142" r="11" fill="#cdd5dd"/>
+    <path d="M94 128 L114 156" fill="none"/>
+    <rect x="86" y="122" width="14" height="7" rx="2" fill="#3b3346"/>
+    <rect x="108" y="155" width="14" height="7" rx="2" fill="#3b3346"/>
+  </g>
+  <g data-part="bell" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M140 66 V60" fill="none"/>
+    <path d="M128 60 Q128 44 140 44 Q152 44 152 60Z" fill="#f2c33d"/>
+  </g>
+</svg>

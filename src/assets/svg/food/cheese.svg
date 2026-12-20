@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>cheese</title>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M24 150 L148 64 Q176 86 176 120 V150Z" fill="#f2c33d"/>
+    <path d="M24 150 H176 V170 H24Z" fill="#e8a83a"/>
+    <circle cx="120" cy="116" r="11" fill="#e8a83a" stroke="none"/>
+    <circle cx="80" cy="134" r="7" fill="#e8a83a" stroke="none"/>
+    <circle cx="154" cy="100" r="6" fill="#e8a83a" stroke="none"/>
+    <circle cx="60" cy="160" r="5" fill="#d99030" stroke="none"/>
+    <circle cx="140" cy="160" r="6" fill="#d99030" stroke="none"/>
+  </g>
+</svg>
