@@ -12,6 +12,8 @@ and `src/assets/svg/props/boots.svg`.
 ## Style
 
 - `viewBox="0 0 200 200"`, transparent background, filling roughly 170 of the 200 units.
+  A vehicle much longer or taller than a car (a bus) keeps the car's scale on a bigger
+  canvas, up to 600 × 300, with its wheels on a road 34 units above the bottom edge.
 - Flat fills, outline `#3b3346` at width 5, rounded joins and caps. No gradients or filters.
 - About 5 to 20 basic shapes. Remove anything that does not help recognition.
 - Exaggerate the one telling feature: long ears, trunk, stripes.

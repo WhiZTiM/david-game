@@ -11,7 +11,16 @@ describe.each(files)("%s", (file) => {
 
   it("follows the house format", () => {
     expect(file).toMatch(/svg\/[a-z-]+\/[a-z0-9-]+\.svg$/);
-    expect(svg).toContain('viewBox="0 0 200 200"');
+    const [, width, height] = svg.match(/viewBox="0 0 (\d+) (\d+)"/) ?? [];
+    if (file.includes("/vehicles/")) {
+      // Long or tall vehicles get a bigger canvas at the same scale, the road 34 units up.
+      expect(Number(width)).toBeGreaterThanOrEqual(200);
+      expect(Number(width)).toBeLessThanOrEqual(600);
+      expect(Number(height)).toBeGreaterThanOrEqual(200);
+      expect(Number(height)).toBeLessThanOrEqual(300);
+    } else {
+      expect([width, height]).toEqual(["200", "200"]);
+    }
     expect(svg).toContain(`<title>${basename(file, ".svg").replaceAll("-", " ")}</title>`);
     expect(svg.length).toBeLessThan(8 * 1024);
   });

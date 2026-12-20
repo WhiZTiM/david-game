@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CALM,
+  canStop,
   drive,
   type Lane,
   mustStop,
@@ -349,3 +350,88 @@ describe("on yellow", () => {
     expect(rushed).toBeLessThan(17);
   });
 });
+
+describe("vehicles of different temper", () => {
+  const brisk = { accelerate: 1.3, brake: 1.3 };
+  const gentle = { accelerate: 0.5, brake: 0.5 };
+
+  it("pull away from the line at their own rates", () => {
+    const [quick] = run([{ ...car(lane.stopLine, 0), rates: brisk }], "green", 1);
+    const [slow] = run([{ ...car(lane.stopLine, 0), rates: gentle }], "green", 1);
+    expect(quick?.speed).toBeCloseTo(CALM.accelerate * 1.3, 0);
+    expect(slow?.speed).toBeCloseTo(CALM.accelerate * 0.5, 0);
+  });
+
+  it("with gentle brakes, give up on stopping for yellow further back", () => {
+    const at = { ...car(lane.stopLine - 70), speed: CALM.cruise };
+    expect(canStop(at, "yellow", lane)).toBe(true);
+    expect(canStop({ ...at, rates: gentle }, "yellow", lane)).toBe(false);
+  });
+
+  it("brake early behind a slow vehicle, and never run into it", () => {
+    // A gentle bus pulls away from the line, with brisk cars right behind it.
+    const bus = { ...car(lane.stopLine, 0), length: 300, rates: gentle };
+    let vehicles: Vehicle[] = [bus, { ...car(bus.front - 336, 0), rates: brisk }];
+    vehicles = [...vehicles, { ...car(-40), rates: brisk }];
+    for (let t = 0; t < 6; t += STEP) {
+      vehicles = drive(vehicles, "green", lane, STEP);
+      expectNoOverlap(vehicles);
+    }
+  });
+
+  it("never collide in busy mixed traffic, whatever the lights do", () => {
+    const mixed = [
+      { kind: "vehicles/car", length: 120, weight: 4 },
+      {
+        kind: "vehicles/police-car",
+        length: 120,
+        weight: 1,
+        rates: { accelerate: 1.3, brake: 1.3 },
+      },
+      { kind: "vehicles/bus", length: 315, weight: 2, rates: { accelerate: 0.5, brake: 0.6 } },
+    ];
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const random = seeded(seed);
+      const sim = new Simulation({ lane, fleet: mixed, light: "green", busy: 5, random });
+      const speeds = new Map<number, number>();
+      let hardest = 0;
+      for (let i = 0; i < 6000; i++) {
+        if (i % 240 === 0) sim.setLight(random() < 0.5 ? "red" : sim.signal.next);
+        sim.update(STEP);
+        expectNoOverlap(sim.vehicles);
+        for (const vehicle of sim.vehicles) {
+          const before = speeds.get(vehicle.id) ?? vehicle.speed;
+          hardest = Math.max(hardest, (before - vehicle.speed) / STEP);
+          speeds.set(vehicle.id, vehicle.speed);
+        }
+      }
+      // They slow down in time: nobody stops dead against the car in front.
+      expect(hardest).toBeLessThanOrEqual(CALM.maxBrake.red);
+    }
+  });
+
+  it("each driver varies a little from the vehicle's usual rates", () => {
+    const sim = new Simulation({
+      lane,
+      fleet: [{ kind: "vehicles/bus", length: 300, weight: 1, rates: gentle }],
+      random: seeded(11),
+    });
+    sim.queueAtLine(6);
+    const rates = sim.vehicles.map((vehicle) => vehicle.rates?.accelerate ?? 1);
+    for (const rate of rates) {
+      expect(rate).toBeGreaterThanOrEqual(0.5 * (1 - CALM.spread));
+      expect(rate).toBeLessThanOrEqual(0.5 * (1 + CALM.spread));
+    }
+    expect(new Set(rates).size).toBe(rates.length);
+  });
+});
+
+function expectNoOverlap(vehicles: readonly Vehicle[]): void {
+  for (let i = 1; i < vehicles.length; i++) {
+    const ahead = vehicles[i - 1] as Vehicle;
+    const behind = vehicles[i] as Vehicle;
+    expect(behind.front, `vehicle ${behind.id} into ${ahead.id}`).toBeLessThanOrEqual(
+      ahead.front - ahead.length,
+    );
+  }
+}

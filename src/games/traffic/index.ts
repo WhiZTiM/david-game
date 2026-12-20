@@ -36,32 +36,51 @@ export const traffic: Game = {
 const SVG = "http://www.w3.org/2000/svg";
 const WIDTH = 1000;
 const HEIGHT = 560;
-/** Vehicles are drawn this big; their artwork fills a 200-unit square. */
-const SIZE = 150;
-/** Where each drawing's back and front bumpers sit in its 200-unit square. */
+/** The part of the scene in view: wide enough for five cars to queue at the light. */
+const VIEW = { x: -250, y: -40, width: 1300, height: 728 };
+/** Screen units per unit of vehicle artwork, where a car fills a 200-unit square. */
+const SCALE = 150 / 200;
+/** The road under the wheels, in screen units; artwork puts it 34 units above its bottom. */
+const GROUND = 461.5;
+/** Where each drawing's back and front bumpers sit in its artwork. */
 const BUMPERS: Record<string, [back: number, front: number]> = {
   "vehicles/car": [14, 186],
   "vehicles/police-car": [14, 186],
   "vehicles/fire-truck": [10, 192],
+  "vehicles/bus": [10, 430],
+  "vehicles/double-decker-bus": [12, 288],
 };
 const WEIGHTS: Record<string, number> = {
-  "vehicles/car": 78,
-  "vehicles/police-car": 12,
-  "vehicles/fire-truck": 10,
+  "vehicles/car": 66,
+  "vehicles/police-car": 10,
+  "vehicles/fire-truck": 8,
+  "vehicles/bus": 8,
+  "vehicles/double-decker-bus": 8,
 };
+/** How briskly each kind speeds up and brakes, compared with a car. */
+const RATES: Record<string, { accelerate: number; brake: number }> = {
+  "vehicles/police-car": { accelerate: 1.25, brake: 1.2 },
+  "vehicles/fire-truck": { accelerate: 0.8, brake: 0.85 },
+  "vehicles/bus": { accelerate: 0.6, brake: 0.7 },
+  "vehicles/double-decker-bus": { accelerate: 0.55, brake: 0.65 },
+};
+const EMERGENCY = new Set(["vehicles/police-car", "vehicles/fire-truck"]);
 /** Emergency vehicles sometimes arrive with the siren on, and turn it on if kept waiting. */
 const SIREN = { arriving: 0.3, patience: 5 };
 const FLEET: VehicleType[] = Object.entries(BUMPERS).map(([kind, [back, front]]) => ({
   kind,
-  length: ((front - back) / 200) * SIZE,
+  length: (front - back) * SCALE,
   weight: WEIGHTS[kind] ?? 1,
-  siren: kind === "vehicles/car" ? undefined : SIREN,
+  rates: RATES[kind],
+  siren: EMERGENCY.has(kind) ? SIREN : undefined,
 }));
 /** Each kind's horn when clicked, and its siren. */
 const HONKS: Record<string, string> = {
   "vehicles/car": "honk-car",
   "vehicles/police-car": "honk-police",
   "vehicles/fire-truck": "honk-fire-truck",
+  "vehicles/bus": "honk-fire-truck",
+  "vehicles/double-decker-bus": "honk-fire-truck",
 };
 const SIRENS: Record<string, string[]> = {
   "vehicles/police-car": ["police-car"],
@@ -74,8 +93,14 @@ const BUSY: Text[] = [
   { en: "Busy road", nl: "Drukke weg" },
   { en: "Very busy road", nl: "Heel drukke weg" },
 ];
-/** Plain cars come in these colours, in turn. */
-const COLORS = ["#e0605a", "#6fb1dc", "#f2c33d", "#7dbb6b", "#a98bd0"];
+/** Kinds that come in several colours, taken in turn: the drawing's colour, and the choices. */
+const PAINT: Record<string, { drawn: string; colors: string[] }> = {
+  "vehicles/car": {
+    drawn: "#e0605a",
+    colors: ["#e0605a", "#6fb1dc", "#f2c33d", "#7dbb6b", "#a98bd0"],
+  },
+  "vehicles/bus": { drawn: "#4f7fcf", colors: ["#4f7fcf", "#e0605a"] },
+};
 
 const WORDS: Record<Light, Text> = {
   green: { en: "Green! Go!", nl: "Groen! Rijden!" },
@@ -85,7 +110,7 @@ const WORDS: Record<Light, Text> = {
 
 function start({ stage, player, audio, input, signal, menu }: GameContext): void {
   const sim = new Simulation({
-    lane: { start: -20, end: WIDTH + 20, stopLine: 612 },
+    lane: { start: VIEW.x - 20, end: VIEW.x + VIEW.width + 20, stopLine: 612 },
     fleet: FLEET,
     light: "red",
   });
@@ -94,7 +119,7 @@ function start({ stage, player, audio, input, signal, menu }: GameContext): void
 
   const scene = document.createElementNS(SVG, "svg");
   scene.classList.add("traffic-scene");
-  scene.setAttribute("viewBox", `0 0 ${WIDTH} ${HEIGHT}`);
+  scene.setAttribute("viewBox", `${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`);
   scene.setAttribute("preserveAspectRatio", "xMidYMax slice");
   scene.innerHTML = `
     <rect class="traffic-grass" x="-500" y="300" width="${WIDTH + 1000}" height="${HEIGHT}"/>
@@ -123,13 +148,15 @@ function start({ stage, player, audio, input, signal, menu }: GameContext): void
 
   function vehicleElement(vehicle: Vehicle): SVGSVGElement {
     const element = svgAsset(vehicle.kind);
-    element.setAttribute("width", String(SIZE));
-    element.setAttribute("height", String(SIZE));
-    element.setAttribute("y", "337");
+    const { width, height } = element.viewBox.baseVal;
+    element.setAttribute("width", String(width * SCALE));
+    element.setAttribute("height", String(height * SCALE));
+    element.setAttribute("y", String(GROUND - (height - 34) * SCALE));
     element.classList.add("traffic-car");
-    if (vehicle.kind === "vehicles/car") {
-      const color = COLORS[vehicle.id % COLORS.length] ?? "#e0605a";
-      for (const part of element.querySelectorAll('[data-part="body"] [fill="#e0605a"]')) {
+    const paint = PAINT[vehicle.kind];
+    if (paint) {
+      const color = paint.colors[vehicle.id % paint.colors.length] ?? paint.drawn;
+      for (const part of element.querySelectorAll(`[data-part="body"] [fill="${paint.drawn}"]`)) {
         part.setAttribute("fill", color);
       }
     }
@@ -141,7 +168,7 @@ function start({ stage, player, audio, input, signal, menu }: GameContext): void
       const element = drawn.get(vehicle.id);
       if (!element) continue;
       const [, front] = BUMPERS[vehicle.kind] ?? [0, 200];
-      element.setAttribute("x", (vehicle.front - (front / 200) * SIZE).toFixed(1));
+      element.setAttribute("x", (vehicle.front - front * SCALE).toFixed(1));
       element.dataset.front = vehicle.front.toFixed(0);
       // Wheels turn with the distance driven.
       const turn = (vehicle.front / (2 * Math.PI * 18)) * 360;

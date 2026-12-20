@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 260">
+  <title>double decker bus</title>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M14 202 V42 Q14 14 42 14 H258 Q286 14 286 42 V202 Q286 212 276 212 H24 Q14 212 14 202 Z" fill="#e0605a"/>
+    <rect x="14" y="96" width="272" height="14" fill="#f6e3b4"/>
+    <rect x="12" y="196" width="276" height="14" rx="6" fill="#6b5b7a"/>
+  </g>
+  <g data-part="windows" fill="#cfeafa" stroke="#3b3346" stroke-width="5" stroke-linejoin="round">
+    <rect x="30" y="34" width="40" height="48" rx="6"/>
+    <rect x="80" y="34" width="40" height="48" rx="6"/>
+    <rect x="130" y="34" width="40" height="48" rx="6"/>
+    <rect x="180" y="34" width="40" height="48" rx="6"/>
+    <path d="M230 34 H256 Q272 34 274 50 V82 H230 Z"/>
+    <rect x="30" y="122" width="40" height="44" rx="6"/>
+    <rect x="80" y="122" width="40" height="44" rx="6"/>
+    <rect x="130" y="122" width="40" height="44" rx="6"/>
+    <rect x="180" y="122" width="44" height="44" rx="6"/>
+  </g>
+  <g data-part="doors" fill="#cfeafa" stroke="#3b3346" stroke-width="5" stroke-linejoin="round">
+    <rect x="232" y="122" width="36" height="70" rx="4"/>
+    <path d="M250 124 V190" fill="none" stroke-width="4"/>
+  </g>
+  <g data-part="lights" stroke="#3b3346" stroke-width="5">
+    <circle cx="278" cy="180" r="6" fill="#fbe08a"/>
+  </g>
+  <g data-part="wheel" stroke="#3b3346" stroke-width="5">
+    <circle cx="74" cy="200" r="26" fill="#6b5b7a"/>
+    <circle cx="74" cy="200" r="11" fill="#fff"/>
+    <path d="M74 182 V218 M56 200 H92" stroke-width="4"/>
+  </g>
+  <g data-part="wheel" stroke="#3b3346" stroke-width="5">
+    <circle cx="204" cy="200" r="26" fill="#6b5b7a"/>
+    <circle cx="204" cy="200" r="11" fill="#fff"/>
+    <path d="M204 182 V218 M186 200 H222" stroke-width="4"/>
+  </g>
+</svg>

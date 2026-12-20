@@ -6,7 +6,16 @@
  * Time moves in fixed steps, so a run is the same whatever the frame rate, and tests
  * can replay it exactly with a seeded `random`.
  */
-import { CALM, type DriverModel, drive, type Lane, type Vehicle, yellowChoice } from "./driver";
+import {
+  CALM,
+  type DriverModel,
+  drive,
+  type Lane,
+  type Rates,
+  ratesOf,
+  type Vehicle,
+  yellowChoice,
+} from "./driver";
 import { type Light, previousLight, Signal } from "./signal";
 
 export type SimEvent =
@@ -21,6 +30,8 @@ export interface VehicleType {
   kind: string;
   length: number;
   weight: number;
+  /** How quickly it speeds up and brakes, as factors of the driver model's. Missing means 1. */
+  rates?: Rates;
   /** Emergency vehicles have a siren. */
   siren?: {
     /** Chance, from 0 to 1, that it arrives with the siren already on. */
@@ -52,7 +63,7 @@ export const ARRIVALS = [7, 4.5, 3, 2, 1.3];
 export const MOST_VEHICLES = 16;
 /** Slower than this, in px/s, a vehicle counts as standing. */
 const STANDING = 20;
-/** Space at the start of the lane a new vehicle needs to come on. */
+/** Space at the start of the lane a new vehicle needs to come on, beyond the usual gap. */
 const ENTRY_ROOM = 30;
 
 export class Simulation {
@@ -192,8 +203,15 @@ export class Simulation {
   private arrive(): void {
     if (this.time < this.nextArrival || this.vehicles.length >= MOST_VEHICLES) return;
     const last = this.vehicles.at(-1);
-    if (last && last.front - last.length - this.lane.start < ENTRY_ROOM) return;
+    // Room to spare behind the last vehicle, beyond the gap drivers keep.
+    const room = last ? last.front - last.length - this.model.gap - this.lane.start : Infinity;
+    if (room < ENTRY_ROOM) return;
     const vehicle = this.makeVehicle(this.lane.start, ENTRY_SPEED);
+    if (last) {
+      // Come on no faster than it can comfortably slow to the speed of the one in front.
+      const brake = ratesOf(vehicle, this.model).brake;
+      vehicle.speed = Math.min(ENTRY_SPEED, Math.sqrt(last.speed ** 2 + 2 * brake * room));
+    }
     const siren = this.typeOf(vehicle)?.siren;
     if (siren && this.random() < siren.arriving) vehicle.siren = true;
     this.vehicles.push(vehicle);
@@ -221,6 +239,12 @@ export class Simulation {
       if (roll < 0) break;
     }
     if (!type) throw new Error("The fleet is empty");
-    return { id: this.nextId++, kind: type.kind, length: type.length, front, speed };
+    // Each driver is a little brisker or gentler than the vehicle's usual.
+    const vary = () => 1 + (this.random() * 2 - 1) * this.model.spread;
+    const rates = {
+      accelerate: (type.rates?.accelerate ?? 1) * vary(),
+      brake: (type.rates?.brake ?? 1) * vary(),
+    };
+    return { id: this.nextId++, kind: type.kind, length: type.length, front, speed, rates };
   }
 }

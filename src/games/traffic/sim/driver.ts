@@ -19,6 +19,25 @@ export interface Vehicle {
   siren?: boolean;
   /** What the driver decided when the light turned yellow. */
   yellow?: "stop" | "go";
+  /**
+   * This vehicle's own rates, as factors of the model's: a bus pulls away and brakes
+   * gently, a police car briskly. Missing means 1.
+   */
+  rates?: Rates;
+}
+
+/** How quickly a vehicle speeds up and slows down, as factors of the model's rates. */
+export interface Rates {
+  accelerate: number;
+  brake: number;
+}
+
+/** The comfortable rates of this vehicle under `model`. */
+export function ratesOf(vehicle: Vehicle, model = CALM): Rates {
+  return {
+    accelerate: model.accelerate * (vehicle.rates?.accelerate ?? 1),
+    brake: model.brake * (vehicle.rates?.brake ?? 1),
+  };
 }
 
 export interface Lane {
@@ -50,6 +69,8 @@ export interface DriverModel {
    * is within `distance` of the line, with this `chance`, speeding up by `speedUp`.
    */
   rush: { distance: number; chance: number; speedUp: number };
+  /** Drivers differ: each one's rates are its vehicle's, up to this fraction more or less. */
+  spread: number;
 }
 
 /** Calm, slow traffic that a toddler can follow. */
@@ -61,6 +82,7 @@ export const CALM: DriverModel = {
   gap: 36,
   slack: 8,
   rush: { distance: 260, chance: 0.5, speedUp: 1.25 },
+  spread: 0.2,
 };
 
 /** Braking needed to slow from `speed` to `target` within `distance`. */
@@ -69,10 +91,14 @@ function brakingFor(speed: number, target: number, distance: number): number {
   return (speed * speed - target * target) / (2 * Math.max(distance, 0.01));
 }
 
-/** Whether the vehicle could still stop at the line for this light. */
+/**
+ * Whether the vehicle could still stop at the line for this light. Vehicles with gentle
+ * brakes, such as buses, give up on stopping further back.
+ */
 export function canStop(vehicle: Vehicle, light: Light, lane: Lane, model = CALM): boolean {
   const distance = lane.stopLine - vehicle.front + model.slack;
-  return brakingFor(vehicle.speed, 0, distance) <= model.maxBrake[light];
+  const hardest = model.maxBrake[light] * (vehicle.rates?.brake ?? 1);
+  return brakingFor(vehicle.speed, 0, distance) <= hardest;
 }
 
 /** Whether the light holds this vehicle back at the stop line. */
@@ -103,6 +129,10 @@ export function yellowChoice(
 /**
  * Moves every vehicle forward by `dt` seconds. `vehicles` is ordered front to back:
  * the first is the one furthest along. Vehicles past the end of the lane are dropped.
+ *
+ * Each vehicle speeds up and brakes at its own comfortable rates. Behind a slower
+ * vehicle it starts braking early enough for its own brakes, and if that is still not
+ * enough, it brakes as hard as it must: vehicles never run into each other.
  */
 export function drive(
   vehicles: readonly Vehicle[],
@@ -116,8 +146,9 @@ export function drive(
     const ahead = moved.at(-1);
     const rushing = light !== "green" && vehicle.yellow === "go" && vehicle.front <= lane.stopLine;
     const cruise = rushing ? model.cruise * model.rush.speedUp : model.cruise;
+    const own = ratesOf(vehicle, model);
     const toCruise =
-      vehicle.speed < cruise ? model.accelerate : vehicle.speed > cruise ? -model.brake : 0;
+      vehicle.speed < cruise ? own.accelerate : vehicle.speed > cruise ? -own.brake : 0;
     let accel = toCruise;
     // The furthest it may get, and the speed it must not beat once there.
     let limit = Number.POSITIVE_INFINITY;
@@ -126,13 +157,13 @@ export function drive(
     if (mustStop(vehicle, light, lane, model)) {
       const needed = brakingFor(vehicle.speed, 0, lane.stopLine - vehicle.front);
       // Start braking a little before it is needed, so the stop is smooth.
-      if (needed >= model.brake * 0.8) accel = Math.min(accel, -needed);
+      if (needed >= own.brake * 0.8) accel = Math.min(accel, -needed);
       limit = lane.stopLine;
     }
     if (ahead) {
       const keep = ahead.front - ahead.length - model.gap;
       const needed = brakingFor(vehicle.speed, ahead.speed, keep - vehicle.front);
-      if (needed >= model.brake * 0.5) accel = Math.min(accel, -needed);
+      if (needed >= own.brake * 0.5) accel = Math.min(accel, -needed);
       if (keep < limit) {
         limit = keep;
         speedAtLimit = ahead.speed;
