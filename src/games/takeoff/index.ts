@@ -6,6 +6,7 @@ import { Rounds } from "../../lib/rounds";
 import { type Text, withName } from "../../lib/text";
 import type { Game, GameContext } from "../types";
 import { Flight, HOLD_AT, VIEW_WIDTH } from "./flight";
+import { createJetSound } from "./jet-sound";
 import { type Action, changeLevel, type Level, SCRIPTS, type Step, TURNS, Turn } from "./script";
 import "./takeoff.css";
 
@@ -45,6 +46,8 @@ const SHAPES = {
   car: { asset: "vehicles/car", size: 240, pivot: [67, 199], paint: "#e0605a" },
 } as const;
 const COLORS = ["#6fb1dc", "#e0605a", "#7dbb6b", "#f2c33d", "#a98bd0"];
+/** How long the gear takes to fold up or come down. */
+const GEAR_MS = 2500;
 /** Enough turns for a long session; a round plays `TURNS` of them. */
 const MOST_TURNS = 30;
 
@@ -54,13 +57,10 @@ const LEVELS: Record<Level, Text> = {
   3: { en: "Take off and land", nl: "Opstijgen en landen" },
 };
 
-/** The sound each step makes, besides its words. */
+/** The clip each step plays, besides its words. The jet engines are made as it flies. */
 const SOUNDS: Partial<Record<Action, string>> = {
   go: "car-go",
-  cleared: "jet-roll",
   "gear-up": "gear",
-  away: "jet-away",
-  approach: "jet-away",
   "gear-down": "gear",
 };
 
@@ -79,6 +79,7 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
   const engines = audio.layer();
   const effects = audio.layer();
   const idle = audio.loop("engine-idle");
+  const jet = createJetSound(signal);
 
   const scene = document.createElementNS(SVG, "svg");
   scene.classList.add("takeoff-scene");
@@ -203,7 +204,8 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
     flight.do(step.action);
     scene.dataset.step = step.action;
     const sound = SOUNDS[step.action];
-    if (sound === "gear") effects.play({ clip: sound });
+    // The servo whirrs on through the slow gear.
+    if (sound === "gear") effects.play({ clip: sound }, { clip: sound });
     else if (sound) engines.play({ clip: sound });
     audio.play({ say: step.call });
 
@@ -221,19 +223,25 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
     if (step.action === "go") {
       for (const old of vehicle.getAnimations()) old.cancel();
     }
-    if (step.action === "gear-up") animate(vehicle, { part: "gear", move: "fold" });
-    if (step.action === "gear-down") {
-      for (const gear of vehicle.querySelectorAll<SVGElement>('[data-part="gear"]')) {
-        for (const old of gear.getAnimations()) old.cancel();
-        gear.style.transformBox = "fill-box";
-        gear.style.transformOrigin = "50% 0%";
-        gear.animate([{ transform: "scaleY(0.05)" }, { transform: "scaleY(1)" }], {
-          duration: 900,
-          fill: "forwards",
-        });
-      }
-    }
+    if (step.action === "gear-up") moveGear("up");
+    if (step.action === "gear-down") moveGear("down");
     showStep();
+  }
+
+  /** Folds the wheels up into the plane, or lowers them, slowly enough to watch. */
+  function moveGear(way: "up" | "down"): void {
+    const down = { transform: "scaleY(1)" };
+    const up = { transform: "scaleY(0.05)" };
+    for (const gear of vehicle.querySelectorAll<SVGElement>('[data-part="gear"]')) {
+      for (const old of gear.getAnimations()) old.cancel();
+      gear.style.transformBox = "fill-box";
+      gear.style.transformOrigin = "50% 0%";
+      gear.animate(way === "up" ? [down, up] : [up, down], {
+        duration: GEAR_MS,
+        easing: "ease-in-out",
+        fill: "forwards",
+      });
+    }
   }
 
   /** A press before the adult's call: a funny wobble, and nothing else changes. */
@@ -247,10 +255,14 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
     const [px, py] = pivot;
     const x = flight.screenX - px;
     const y = GROUND_Y - flight.altitude - py;
+    // Tipped and shrunk about the point it stands on.
     holder.setAttribute(
       "transform",
-      `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(-flight.pitch).toFixed(2)} ${px} ${py})`,
+      `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(-flight.pitch).toFixed(2)} ${px} ${py}) ` +
+        `translate(${px} ${py}) scale(${flight.scale.toFixed(3)}) translate(${-px} ${-py})`,
     );
+    vehicle.dataset.scale = flight.scale.toFixed(2);
+    vehicle.dataset.thrust = flight.thrust.toFixed(2);
     vehicle.dataset.x = flight.screenX.toFixed(0);
     vehicle.dataset.altitude = flight.altitude.toFixed(0);
     vehicle.dataset.pitch = flight.pitch.toFixed(1);
@@ -278,6 +290,9 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
     last = now;
     flight.update(dt);
     draw();
+    // Further away it sounds quieter and duller; out of the picture it fades out.
+    const away = finished || rounds.current === undefined ? 1 : ((1 - flight.scale) / 0.65) * 0.85;
+    jet.set(level === 1 ? 0 : flight.thrust, away);
     if (turn.done && !finished && (level === 3 ? flight.stopped : flight.gone)) {
       finished = true;
       scene.dataset.state = "finished";
