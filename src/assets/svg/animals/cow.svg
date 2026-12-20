@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>cow</title>
+  <g data-part="ears" fill="#f4b6b6" stroke="#3b3346" stroke-width="5">
+    <ellipse cx="34" cy="80" rx="24" ry="13" transform="rotate(15 34 80)"/>
+    <ellipse cx="166" cy="80" rx="24" ry="13" transform="rotate(-15 166 80)"/>
+  </g>
+  <g data-part="horns" fill="#f6e3b4" stroke="#3b3346" stroke-width="5" stroke-linejoin="round">
+    <path d="M62 52 Q44 40 50 18 Q60 34 80 40Z"/>
+    <path d="M138 52 Q156 40 150 18 Q140 34 120 40Z"/>
+  </g>
+  <g data-part="head">
+    <rect x="48" y="36" width="104" height="134" rx="50" fill="#fff" stroke="#3b3346" stroke-width="5"/>
+    <path d="M106 39 Q149 42 149 92 Q122 100 112 78 Q104 58 106 39Z" fill="#6b5b7a"/>
+    <ellipse cx="100" cy="142" rx="56" ry="36" fill="#f4b6b6" stroke="#3b3346" stroke-width="5"/>
+  </g>
+  <g data-part="eyes">
+    <circle cx="76" cy="84" r="8" fill="#3b3346"/>
+    <circle cx="126" cy="84" r="12" fill="#fff"/>
+    <circle cx="126" cy="84" r="8" fill="#3b3346"/>
+  </g>
+  <g data-part="mouth">
+    <ellipse cx="80" cy="134" rx="6" ry="8" fill="#3b3346"/>
+    <ellipse cx="120" cy="134" rx="6" ry="8" fill="#3b3346"/>
+    <path d="M82 156 Q100 168 118 156" fill="none" stroke="#3b3346" stroke-width="5" stroke-linecap="round"/>
+  </g>
+</svg>

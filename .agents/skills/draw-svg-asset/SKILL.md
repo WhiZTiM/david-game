@@ -1,0 +1,37 @@
+---
+
+name: draw-svg-asset
+description: Draw or revise a simple SVG asset (animal, prop, vehicle, scenery) in this repo's house style. Use whenever a game needs art that is not in src/assets/svg.
+---
+
+# Draw an SVG asset
+
+A 2 year old must name it at a glance. Copy the style of `src/assets/svg/animals/cow.svg`
+and `src/assets/svg/props/boots.svg`.
+
+## Style
+
+- `viewBox="0 0 200 200"`, transparent background, filling roughly 170 of the 200 units.
+- Flat fills, outline `#3b3346` at width 5, rounded joins and caps. No gradients or filters.
+- About 5 to 20 basic shapes. Remove anything that does not help recognition.
+- Exaggerate the one telling feature: long ears, trunk, stripes.
+- Animals: front-facing head by default, dot eyes, small smile. Draw a full body only if
+  the game needs one.
+- Palette: cream `#f6e3b4`, pink `#f4b6b6`, yellow `#f2c33d`, orange `#d9822b`,
+  red `#e0605a`, green `#7dbb6b`, blue `#6fb1dc`, purple `#6b5b7a`, brown `#a9744f`,
+  white `#fff`. Use natural colours where colour helps naming.
+
+## Format
+
+- Save as `src/assets/svg/<category>/<name>.svg`, lowercase with hyphens.
+- First child is `<title>`: the file name with spaces for hyphens.
+- Group movable pieces as `<g data-part="eyes">`. Never use `id`, `<style>`, scripts,
+  raster images or links, because assets are inlined many times on a page.
+- Under 8 KB.
+
+## Check
+
+1. `npx vitest run tests/unit/assets.test.ts`
+2. Look at it in `#/gallery` in a browser. Never judge it from the code alone.
+3. Ask what else it could be. If a cow could be a dog, strengthen the telling feature.
+4. Check it beside its neighbours for matching size and line weight, and at small size.

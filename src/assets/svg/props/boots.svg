@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>boots</title>
+  <g data-part="left" stroke="#3b3346" stroke-width="5" stroke-linejoin="round">
+    <path d="M24 36 H72 V112 Q96 118 96 144 V156 H24Z" fill="#f2c33d"/>
+    <rect x="18" y="26" width="60" height="22" rx="8" fill="#fbe08a"/>
+    <rect x="18" y="152" width="84" height="18" rx="8" fill="#d9822b"/>
+  </g>
+  <g data-part="right" stroke="#3b3346" stroke-width="5" stroke-linejoin="round">
+    <path d="M110 36 H158 V112 Q182 118 182 144 V156 H110Z" fill="#f2c33d"/>
+    <rect x="104" y="26" width="60" height="22" rx="8" fill="#fbe08a"/>
+    <rect x="104" y="152" width="84" height="18" rx="8" fill="#d9822b"/>
+  </g>
+</svg>

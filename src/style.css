@@ -1,0 +1,52 @@
+:root {
+  --ink: #3b3346;
+  --sky: #cfeafa;
+  --card: #ffffff;
+  font-family: ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--sky);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+#app {
+  height: 100vh;
+  overflow: auto;
+}
+
+.page {
+  padding: 4vmin;
+  text-align: center;
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3vmin;
+}
+
+.card {
+  width: 26vmin;
+  padding: 2vmin;
+  border-radius: 4vmin;
+  background: var(--card);
+  color: inherit;
+  text-decoration: none;
+  font-size: 2.4vmin;
+}
+
+.card svg {
+  display: block;
+  width: 100%;
+}
+
+.card:focus-visible {
+  outline: 1vmin solid var(--ink);
+}

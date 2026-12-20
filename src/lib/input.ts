@@ -1,0 +1,99 @@
+/**
+ * Toddler-proof keyboard input.
+ *
+ * Any letter/number/space key is a child key; its half of the keyboard gives the
+ * side. A few edge keys belong to the adult. Holding or mashing counts as one press.
+ */
+export type ChildSide = "left" | "right" | "middle";
+export type AdultAction = "menu" | "next" | "back" | "easier" | "harder" | "repeat";
+
+const ADULT_KEYS: Record<string, AdultAction> = {
+  Escape: "menu",
+  ArrowRight: "next",
+  ArrowLeft: "back",
+  ArrowDown: "easier",
+  ArrowUp: "harder",
+  Enter: "repeat",
+};
+
+const LEFT_KEYS = new Set(
+  "Digit1 Digit2 Digit3 Digit4 Digit5 KeyQ KeyW KeyE KeyR KeyT KeyA KeyS KeyD KeyF KeyG KeyZ KeyX KeyC KeyV KeyB".split(
+    " ",
+  ),
+);
+const RIGHT_KEYS = new Set(
+  "Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal KeyY KeyU KeyI KeyO KeyP KeyH KeyJ KeyK KeyL KeyN KeyM Semicolon Quote Comma Period Slash BracketLeft BracketRight".split(
+    " ",
+  ),
+);
+
+export function adultAction(code: string): AdultAction | undefined {
+  return ADULT_KEYS[code];
+}
+
+export function childSide(code: string): ChildSide | undefined {
+  if (code === "Space") return "middle";
+  if (LEFT_KEYS.has(code)) return "left";
+  if (RIGHT_KEYS.has(code)) return "right";
+  return undefined;
+}
+
+/** Accepts a press only when every key was released and the cooldown has passed. */
+export class PressGate {
+  private readonly down = new Set<string>();
+  private lastAccepted = Number.NEGATIVE_INFINITY;
+
+  constructor(private readonly cooldownMs = 400) {}
+
+  press(code: string, now: number): boolean {
+    const wasClear = this.down.size === 0;
+    this.down.add(code);
+    if (!wasClear || now - this.lastAccepted < this.cooldownMs) return false;
+    this.lastAccepted = now;
+    return true;
+  }
+
+  release(code: string): void {
+    this.down.delete(code);
+  }
+
+  /** Call when keyup events may have been lost (window blur, Cmd combos). */
+  reset(): void {
+    this.down.clear();
+  }
+}
+
+export interface InputHandlers {
+  onChild?: (side: ChildSide) => void;
+  onAdult?: (action: AdultAction) => void;
+}
+
+/** Listens until `signal` aborts. */
+export function listen(handlers: InputHandlers, signal: AbortSignal): void {
+  const gate = new PressGate();
+
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return; // keep browser shortcuts
+      const action = adultAction(event.code);
+      const side = childSide(event.code);
+      if (!action && !side) return;
+      event.preventDefault(); // no scrolling or activating focused links
+      if (event.repeat) return;
+      if (action) handlers.onAdult?.(action);
+      else if (side && gate.press(event.code, event.timeStamp)) handlers.onChild?.(side);
+    },
+    { signal },
+  );
+  window.addEventListener(
+    "keyup",
+    (event) => {
+      // macOS drops the keyup of keys released while Cmd is held.
+      if (event.key === "Meta") gate.reset();
+      else gate.release(event.code);
+    },
+    { signal },
+  );
+  window.addEventListener("blur", () => gate.reset(), { signal });
+}
