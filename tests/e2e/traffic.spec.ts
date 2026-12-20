@@ -31,13 +31,10 @@ test("cars wait on red, go on green, and slow down and stop on yellow", async ({
   await expect(scene).toHaveAttribute("data-light", "yellow");
   await page.keyboard.press("Space", { delay: 450 });
   await expect(scene).toHaveAttribute("data-light", "red");
-  // A car arrives at the line and stays there.
-  const atLine = async () =>
-    (await fronts(page)).find((front) => front > STOP_LINE - 4 && front <= STOP_LINE);
-  await expect.poll(atLine, { timeout: 12000 }).toBeDefined();
-  const waiting = await atLine();
+  // A car comes to a stop right at the line, and stays there.
+  await expect.poll(async () => fronts(page), { timeout: 12000 }).toContain(STOP_LINE);
   await page.waitForTimeout(800);
-  expect(await fronts(page)).toContain(waiting);
+  expect(await fronts(page)).toContain(STOP_LINE);
   expect(errors).toEqual([]);
 });
 

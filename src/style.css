@@ -187,6 +187,56 @@ body {
   align-items: flex-start;
 }
 
+/* An option with a checkbox is one big row, all of it clickable. */
+.drawer-panel label:has(> input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8em;
+  align-self: stretch;
+  padding: 0.5em 0.7em;
+  border: 2px solid var(--ink);
+  border-radius: 0.7em;
+  cursor: pointer;
+}
+
+.drawer-panel label:has(> input[type="checkbox"]):hover {
+  background: var(--sky);
+}
+
+.drawer-panel input[type="checkbox"] {
+  flex: none;
+  width: 1.6em;
+  height: 1.6em;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
+.drawer-keys summary {
+  margin: 0.8em 0 0.5em;
+  font-size: 1.1em;
+  font-weight: bold;
+  cursor: pointer;
+  list-style: none;
+}
+
+.drawer-keys summary::-webkit-details-marker {
+  display: none;
+}
+
+.drawer-keys summary::before {
+  content: "▸";
+  display: inline-block;
+  width: 1em;
+  transition: transform 0.15s;
+}
+
+.drawer-keys[open] summary::before {
+  transform: rotate(90deg);
+}
+
 .drawer-panel dl {
   display: grid;
   grid-template-columns: auto 1fr;

@@ -45,7 +45,12 @@ export function createDrawer(player: Player, menu: GameMenu) {
   const settings = section("Settings");
   settings.append(settingsForm(player, { withName: false }));
 
-  const keys = section("Keys");
+  // Folded away: the adult opens it when they need a reminder.
+  const keys = document.createElement("details");
+  keys.className = "drawer-keys";
+  const summary = document.createElement("summary");
+  summary.textContent = "Keys";
+  keys.append(summary);
   const list = document.createElement("dl");
   const esc: [string, string] = ["Esc", "Close this menu, or go to the main menu"];
   for (const [key, meaning] of [...menu.keys, esc]) {
