@@ -50,6 +50,8 @@ const ENTRY_SPEED = 120;
 export const ARRIVALS = [7, 4.5, 3, 2, 1.3];
 /** Enough to fill the queue off screen; more would only cost time. */
 export const MOST_VEHICLES = 16;
+/** Slower than this, in px/s, a vehicle counts as standing. */
+const STANDING = 20;
 /** Space at the start of the lane a new vehicle needs to come on. */
 const ENTRY_ROOM = 30;
 
@@ -107,6 +109,17 @@ export class Simulation {
   setBusy(level: number): void {
     this.busy = Math.max(1, Math.min(ARRIVALS.length, level));
     this.nextArrival = Math.min(this.nextArrival, this.time + this.arrivalGap());
+  }
+
+  /**
+   * Vehicles with their engines idling: those coming up to or waiting at the line
+   * while it isn't green, and any that are standing still.
+   */
+  get idling(): number {
+    return this.vehicles.filter(
+      (vehicle) =>
+        vehicle.speed < STANDING || (this.light !== "green" && vehicle.front <= this.lane.stopLine),
+    ).length;
   }
 
   /** Puts `count` vehicles waiting in a queue at the stop line. */

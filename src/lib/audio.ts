@@ -15,12 +15,28 @@ const clips = new Map(
 // Voices load in the background; asking early has them ready for the first words.
 window.speechSynthesis.getVoices();
 
-export type Step = { clip: string } | { say: Text };
+/** A clip, at `volume` from 0 to 1 (default 1), or words to say. */
+export type Step = { clip: string; volume?: number } | { say: Text };
 
-export interface GameAudio {
-  /** Plays the steps in order, replacing whatever was playing. */
+export interface Channel {
+  /** Plays the steps in order, replacing whatever was playing on this channel. */
   play: (...steps: Step[]) => void;
   readonly playing: boolean;
+}
+
+export interface GameAudio extends Channel {
+  /**
+   * A new channel that plays on top of the others, so a scene can layer sounds: a
+   * siren keeps going while a horn honks. Each channel replaces only its own sound.
+   */
+  layer: () => Channel;
+  /** A clip that repeats quietly under everything else, such as an engine idling. */
+  loop: (clip: string) => Loop;
+}
+
+export interface Loop {
+  /** From 0 to 1. At 0 the loop pauses; above 0 it plays. */
+  volume: number;
 }
 
 /**
@@ -28,6 +44,43 @@ export interface GameAudio {
  * settings popup apply straight away. With the voice off, only clips play.
  */
 export function createAudio(player: Player, signal: AbortSignal): GameAudio {
+  const main = createChannel(player, signal);
+  return {
+    play: main.play,
+    get playing() {
+      return main.playing;
+    },
+    layer: () => createChannel(player, signal),
+    loop: (clip) => createLoop(clip, signal),
+  };
+}
+
+function createLoop(name: string, signal: AbortSignal): Loop {
+  const url = clips.get(name);
+  if (!url) console.warn(`No audio clip "${name}"`);
+  const audio = url ? new Audio(url) : undefined;
+  if (audio) audio.loop = true;
+  let level = 0;
+  signal.addEventListener("abort", () => audio?.pause());
+  return {
+    get volume() {
+      return level;
+    },
+    set volume(value) {
+      level = Math.min(1, Math.max(0, value));
+      if (!audio || signal.aborted) return;
+      audio.volume = level;
+      if (level === 0) {
+        if (!audio.paused) audio.pause();
+      } else if (audio.paused) {
+        // Blocked until the first click or key press; a later setting tries again.
+        audio.play().catch(() => {});
+      }
+    },
+  };
+}
+
+function createChannel(player: Player, signal: AbortSignal): Channel {
   let current: AbortController | undefined;
 
   signal.addEventListener("abort", () => current?.abort());
@@ -47,7 +100,7 @@ export function createAudio(player: Player, signal: AbortSignal): GameAudio {
       void (async () => {
         for (const step of audible) {
           if (run.signal.aborted) return;
-          if ("clip" in step) await playClip(step.clip, run.signal);
+          if ("clip" in step) await playClip(step.clip, step.volume ?? 1, run.signal);
           else await speak(step.say, language, run.signal);
         }
         if (current === run) current = undefined;
@@ -57,7 +110,7 @@ export function createAudio(player: Player, signal: AbortSignal): GameAudio {
 }
 
 /** Never rejects: a missing or blocked sound must not stop the game. */
-function playClip(name: string, signal: AbortSignal): Promise<void> {
+function playClip(name: string, volume: number, signal: AbortSignal): Promise<void> {
   const url = clips.get(name);
   if (!url) {
     console.warn(`No audio clip "${name}"`);
@@ -65,6 +118,7 @@ function playClip(name: string, signal: AbortSignal): Promise<void> {
   }
   return new Promise((resolve) => {
     const audio = new Audio(url);
+    audio.volume = Math.min(1, Math.max(0, volume));
     audio.addEventListener("ended", () => resolve());
     audio.addEventListener("error", () => resolve());
     signal.addEventListener("abort", () => {

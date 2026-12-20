@@ -115,6 +115,11 @@ function start({ stage, player, audio, input, signal, menu }: GameContext): void
   const prompt = createPrompt(stage, player, signal);
 
   const drawn = new Map<number, SVGSVGElement>();
+  // Sirens and horns play over the lights' words and sounds, not instead of them.
+  const sirens = audio.layer();
+  const horns = audio.layer();
+  // Engines idle quietly under everything, a little louder as the queue grows.
+  const engines = audio.loop("engine-idle");
 
   function vehicleElement(vehicle: Vehicle): SVGSVGElement {
     const element = svgAsset(vehicle.kind);
@@ -162,7 +167,7 @@ function start({ stage, player, audio, input, signal, menu }: GameContext): void
 
   function honk(kind: string, holder: SVGGElement): void {
     const clip = HONKS[kind];
-    if (clip) audio.play({ clip });
+    if (clip) horns.play({ clip });
     holder.animate(
       [
         { transform: "translateY(0)" },
@@ -180,7 +185,7 @@ function start({ stage, player, audio, input, signal, menu }: GameContext): void
     drawn.get(vehicle.id)?.classList.add("siren");
     const clips = SIRENS[vehicle.kind] ?? [];
     const clip = clips[Math.floor(Math.random() * clips.length)];
-    if (clip) audio.play({ clip });
+    if (clip) sirens.play({ clip });
   }
 
   /** Shows the light, and with `announce` says it and plays its sound. */
@@ -199,7 +204,8 @@ function start({ stage, player, audio, input, signal, menu }: GameContext): void
     if (!announce) return;
     animate(light, { part: `lamp-${color}`, move: "swell" });
     const steps: Step[] = [{ say: WORDS[color] }];
-    if (color === "green") steps.push({ clip: "car-go" });
+    // Quieter than sirens and horns, which play on top of it.
+    if (color === "green") steps.push({ clip: "car-go", volume: 0.3 });
     audio.play(...steps);
   }
 
@@ -210,7 +216,8 @@ function start({ stage, player, audio, input, signal, menu }: GameContext): void
   let last = performance.now();
   function frame(now: number): void {
     if (signal.aborted) return;
-    const events = sim.update((now - last) / 1000);
+    const dt = (now - last) / 1000;
+    const events = sim.update(dt);
     last = now;
     for (const event of events) {
       if (event.type === "light") show(true);
@@ -222,6 +229,7 @@ function start({ stage, player, audio, input, signal, menu }: GameContext): void
       }
     }
     draw();
+    engines.volume = towards(engines.volume, idleVolume(sim.idling), dt);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
@@ -254,4 +262,15 @@ function start({ stage, player, audio, input, signal, menu }: GameContext): void
       if (action === "repeat") show(true);
     },
   });
+}
+
+/** How loud the idling engines are, for `count` idling vehicles. */
+function idleVolume(count: number): number {
+  return count === 0 ? 0 : Math.min(0.24, 0.1 + 0.035 * (count - 1));
+}
+
+/** Moves a volume toward `target`, a full step taking about a second, so it fades. */
+function towards(volume: number, target: number, dt: number): number {
+  const step = Math.min(dt, 0.25) * 0.3;
+  return Math.abs(target - volume) <= step ? target : volume + Math.sign(target - volume) * step;
 }

@@ -208,6 +208,17 @@ describe("the simulation", () => {
     expect(sim.busy).toBe(1);
   });
 
+  it("idles the engines of cars waiting at red, and not of cars driving off on green", () => {
+    const sim = simulation("red");
+    expect(sim.idling).toBe(0);
+    sim.queueAtLine(3);
+    expect(sim.idling).toBe(3);
+    sim.setLight("green");
+    for (let i = 0; i < 60; i++) sim.update(0.05);
+    expect(sim.vehicles.every((vehicle) => vehicle.speed > 20)).toBe(true);
+    expect(sim.idling).toBe(0);
+  });
+
   it("holds the queue on red, and lets it go on green", () => {
     const sim = simulation("red");
     sim.queueAtLine(2);

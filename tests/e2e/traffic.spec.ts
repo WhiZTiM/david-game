@@ -80,3 +80,49 @@ test("clicking a car honks it, and leaves the light alone", async ({ page }) => 
   const played = await page.evaluate(() => (window as unknown as { played: string[] }).played);
   expect(played.some((src) => /honk-/.test(src))).toBe(true);
 });
+
+test("a honk and the green light's sound play over each other", async ({ page }) => {
+  await page.goto("/#/play/traffic");
+  const scene = page.locator(".traffic-scene");
+  await expect(scene).toHaveAttribute("data-light", "red");
+  await page.evaluate(() => {
+    const log = { played: [] as string[], paused: [] as string[] };
+    (window as unknown as { log: typeof log }).log = log;
+    // Clips "play" until paused, so a sound cut off by another shows up as paused.
+    HTMLMediaElement.prototype.play = function () {
+      log.played.push(this.src);
+      return Promise.resolve();
+    };
+    HTMLMediaElement.prototype.pause = function () {
+      log.paused.push(this.src);
+    };
+  });
+  await page.locator(".traffic-car").first().click();
+  await page.keyboard.press("Space"); // red to green
+  await expect(scene).toHaveAttribute("data-light", "green");
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as unknown as { log: { played: string[] } }).log.played),
+    )
+    .toContainEqual(expect.stringMatching(/car-go/));
+  const { paused } = await page.evaluate(
+    () => (window as unknown as { log: { paused: string[] } }).log,
+  );
+  expect(paused.filter((src) => /honk-/.test(src))).toEqual([]);
+});
+
+test("cars waiting at red idle their engines", async ({ page }) => {
+  await page.addInitScript(() => {
+    const log: string[] = [];
+    (window as unknown as { looped: string[] }).looped = log;
+    HTMLMediaElement.prototype.play = function () {
+      if (this.loop) log.push(this.src);
+      return Promise.resolve();
+    };
+  });
+  await page.goto("/#/play/traffic");
+  await expect(page.locator(".traffic-scene")).toHaveAttribute("data-light", "red");
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { looped: string[] }).looped))
+    .toContainEqual(expect.stringMatching(/engine-idle/));
+});
