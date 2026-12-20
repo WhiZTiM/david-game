@@ -6,10 +6,12 @@ import { Rounds, shuffle } from "../../lib/rounds";
 import { withName } from "../../lib/text";
 import type { Game, GameContext } from "../types";
 import {
+  answerClip,
   changeLevel,
   clueFor,
   type Level,
   peeks,
+  pickClip,
   type Question,
   TURNS,
   type Visitor,
@@ -40,6 +42,8 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
   let asking = 0;
   let creature: SVGSVGElement | undefined;
   let gift: HTMLElement | undefined;
+  /** The visitor's sound for this visit, picked when its turn is drawn. */
+  let clip: string | undefined;
 
   const greeting: Step = {
     say: { en: withName("Hello", player.name), nl: withName("Hallo", player.name) },
@@ -53,6 +57,7 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
       showEnding();
       return;
     }
+    clip = pickClip(visitor);
     creature = svgAsset(visitor.icon);
     const holder = document.createElement("div");
     holder.className = "door-visitor";
@@ -75,7 +80,7 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
         { en: "Space: open the door", nl: "Spatie: deur open" },
       ],
     );
-    audio.play(...before, ...clueFor(visitor, level));
+    audio.play(...before, ...clueFor(visitor, level, clip));
   }
 
   /** Opens the door at a question. Going back opens quietly, without the reveal. */
@@ -90,7 +95,7 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
   }
 
   function reveal(visitor: Visitor): void {
-    audio.play({ say: visitor.reveal }, ...(visitor.clip ? [{ clip: visitor.clip }] : []));
+    audio.play({ say: visitor.reveal }, ...(clip ? [{ clip }] : []));
   }
 
   function showQuestion(): void {
@@ -108,7 +113,7 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
   }
 
   /** The child's press: act out the answer to the current question. */
-  function answer(visitor: Visitor): void {
+  function answer(): void {
     const question = questions[asking];
     if (!question || !creature) return;
     for (const motion of question.moves) animate(creature, motion);
@@ -123,7 +128,8 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
       );
     }
     const steps: Step[] = [];
-    if (question.sound && visitor.clip) steps.push({ clip: visitor.clip });
+    const sound = answerClip(question, clip);
+    if (sound) steps.push({ clip: sound });
     if (question.say) steps.push({ say: question.say });
     if (steps.length && !audio.playing) audio.play(...steps);
   }
@@ -196,7 +202,7 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
     const visitor = rounds.current;
     if (!visitor) return;
     if (!open) openDoor(visitor);
-    else answer(visitor);
+    else answer();
   }
 
   scene.addEventListener("click", (event) => {
@@ -219,7 +225,7 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
           rounds = new Rounds(shuffle(visitors), TURNS);
           showTurn();
         } else if (open) reveal(visitor);
-        else audio.play(...clueFor(visitor, level));
+        else audio.play(...clueFor(visitor, level, clip));
       }
     },
   });

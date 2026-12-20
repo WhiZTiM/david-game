@@ -6,8 +6,8 @@ import type { Text } from "../../lib/text";
 export interface Question {
   ask: Text;
   moves: Motion[];
-  /** Play the visitor's own sound. */
-  sound?: boolean;
+  /** `true`: the visitor's sound for this visit. A clip name: that sound, e.g. the horn. */
+  sound?: true | string;
   /** Words to speak, when spoken words are on. */
   say?: Text;
   /** A picture that appears beside the visitor, e.g. "food/grass". */
@@ -17,8 +17,11 @@ export interface Question {
 export interface Visitor {
   id: string;
   icon: string;
-  /** Sound clip name, when we have a recording. */
-  clip?: string;
+  /**
+   * Recordings of the visitor's own sound. Each visit picks one, and uses it for both the
+   * clue and the reveal.
+   */
+  clips?: string[];
   /** Spoken clue for the hardest level. Never names the visitor. */
   clue: Text;
   reveal: Text;
@@ -34,13 +37,24 @@ export function changeLevel(level: Level, step: 1 | -1): Level {
   return Math.min(3, Math.max(1, level + step)) as Level;
 }
 
-export function clueFor(visitor: Visitor, level: Level): Step[] {
+export function pickClip(visitor: Visitor, random: () => number = Math.random): string | undefined {
+  const clips = visitor.clips ?? [];
+  return clips[Math.floor(random() * clips.length)];
+}
+
+/** What plays before the door opens. `clip` is the sound picked for this visit. */
+export function clueFor(visitor: Visitor, level: Level, clip: string | undefined): Step[] {
   if (level === 3) return [{ say: visitor.clue }];
-  return visitor.clip ? [{ clip: visitor.clip }] : [];
+  return clip ? [{ clip }] : [];
+}
+
+/** The clip a question's answer plays, if any. */
+export function answerClip(question: Question, clip: string | undefined): string | undefined {
+  return question.sound === true ? clip : question.sound;
 }
 
 export function peeks(visitor: Visitor, level: Level): boolean {
-  return level === 1 || (level === 2 && !visitor.clip);
+  return level === 1 || (level === 2 && !visitor.clips?.length);
 }
 
 const q = (
@@ -65,7 +79,7 @@ export const visitors: Visitor[] = [
   {
     id: "cow",
     icon: "animals/cow",
-    clip: "cow",
+    clips: ["cow"],
     clue: {
       en: "It's big. It eats grass, and it gives us milk.",
       nl: "Het is groot. Het eet gras, en het geeft ons melk.",
@@ -82,7 +96,7 @@ export const visitors: Visitor[] = [
   {
     id: "dog",
     icon: "animals/dog",
-    clip: "dog",
+    clips: ["dog"],
     clue: {
       en: "It has a tail. It likes to run and catch a ball.",
       nl: "Het heeft een staart. Het rent graag achter een bal aan.",
@@ -100,7 +114,7 @@ export const visitors: Visitor[] = [
   {
     id: "duck",
     icon: "animals/duck",
-    clip: "duck",
+    clips: ["duck"],
     clue: {
       en: "It is yellow. It swims in the water.",
       nl: "Het is geel. Het zwemt in het water.",
@@ -115,7 +129,7 @@ export const visitors: Visitor[] = [
   {
     id: "lion",
     icon: "animals/lion",
-    clip: "lion",
+    clips: ["lion"],
     clue: {
       en: "It is a big cat. It has lots of hair around its face.",
       nl: "Het is een grote kat. Het heeft veel haar om zijn gezicht.",
@@ -137,7 +151,7 @@ export const visitors: Visitor[] = [
   {
     id: "tiger",
     icon: "animals/tiger",
-    clip: "tiger",
+    clips: ["tiger"],
     clue: {
       en: "It is a big orange cat with black stripes.",
       nl: "Het is een grote oranje kat met zwarte strepen.",
@@ -174,7 +188,7 @@ export const visitors: Visitor[] = [
   {
     id: "elephant",
     icon: "animals/elephant",
-    clip: "elephant",
+    clips: ["elephant"],
     clue: {
       en: "It is very big and grey, with a long, long nose.",
       nl: "Het is heel groot en grijs, met een lange, lange neus.",
@@ -219,7 +233,7 @@ export const visitors: Visitor[] = [
   {
     id: "frog",
     icon: "animals/frog",
-    clip: "frog",
+    clips: ["frog"],
     clue: { en: "It is green and it jumps.", nl: "Het is groen en het springt." },
     reveal: { en: "It's a frog!", nl: "Het is een kikker!" },
     questions: [
@@ -235,7 +249,7 @@ export const visitors: Visitor[] = [
   {
     id: "parrot",
     icon: "animals/parrot",
-    clip: "parrot",
+    clips: ["parrot"],
     clue: {
       en: "It is a colourful bird that can talk.",
       nl: "Het is een kleurige vogel die kan praten.",
@@ -325,7 +339,7 @@ export const visitors: Visitor[] = [
   {
     id: "car",
     icon: "vehicles/car",
-    clip: "car",
+    clips: ["car"],
     clue: {
       en: "It has four wheels. It drives on the road.",
       nl: "Het heeft vier wielen. Het rijdt op de weg.",
@@ -342,7 +356,7 @@ export const visitors: Visitor[] = [
   {
     id: "airplane",
     icon: "vehicles/airplane",
-    clip: "airplane",
+    clips: ["airplane"],
     clue: {
       en: "It has two wings. It flies high in the sky.",
       nl: "Het heeft twee vleugels. Het vliegt hoog in de lucht.",
@@ -357,7 +371,7 @@ export const visitors: Visitor[] = [
   {
     id: "train",
     icon: "vehicles/train",
-    clip: "train",
+    clips: ["train", "train-chuff"],
     clue: {
       en: "It runs on tracks and pulls lots of carriages.",
       nl: "Het rijdt over rails en trekt veel wagons.",
@@ -371,13 +385,20 @@ export const visitors: Visitor[] = [
         { sound: true },
       ),
       q("The wheels go round and round.", "De wielen gaan rond en rond.", [part("wheel", "spin")]),
+      q(
+        "Shuku shuku shuku... shooo shooo!",
+        "Sjoeke sjoeke sjoeke... sjoe sjoe!",
+        [part("wheel", "spin"), part("smoke", "appear")],
+        { sound: "train-chuff" },
+      ),
+      q("Toot the horn!", "Toeter maar!", [all("bounce")], { sound: "train-horn" }),
       q("All aboard! Let's go!", "Instappen! Daar gaan we!", [part("wheel", "spin"), all("drive")]),
     ],
   },
   {
     id: "boat",
     icon: "vehicles/boat",
-    clip: "boat",
+    clips: ["boat"],
     clue: { en: "It floats on the water.", nl: "Het drijft op het water." },
     reveal: { en: "It's a boat!", nl: "Het is een boot!" },
     questions: [
@@ -391,7 +412,7 @@ export const visitors: Visitor[] = [
   {
     id: "ball",
     icon: "toys/ball",
-    clip: "ball",
+    clips: ["ball"],
     clue: {
       en: "It is round. You can throw it and kick it.",
       nl: "Het is rond. Je kunt het gooien en schoppen.",

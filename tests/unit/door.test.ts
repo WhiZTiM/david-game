@@ -1,17 +1,30 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { changeLevel, clueFor, peeks, visitors } from "../../src/games/door/content";
+import {
+  answerClip,
+  changeLevel,
+  clueFor,
+  peeks,
+  pickClip,
+  visitors,
+} from "../../src/games/door/content";
 
 const svg = (name: string) => readFileSync(`src/assets/svg/${name}.svg`, "utf8");
+const hasClip = (name: string) => existsSync(`src/assets/audio/${name}.m4a`);
+const find = (id: string) => {
+  const visitor = visitors.find((candidate) => candidate.id === id);
+  if (!visitor) throw new Error(`no ${id}`);
+  return visitor;
+};
 
 it("has unique visitors", () => {
   expect(new Set(visitors.map((visitor) => visitor.id)).size).toBe(visitors.length);
 });
 
 describe.each(visitors)("$id", (visitor) => {
-  it("has its picture, and its sound when it claims one", () => {
+  it("has its picture and every sound it names", () => {
     expect(existsSync(`src/assets/svg/${visitor.icon}.svg`)).toBe(true);
-    if (visitor.clip) expect(existsSync(`src/assets/audio/${visitor.clip}.m4a`)).toBe(true);
+    for (const clip of visitor.clips ?? []) expect(hasClip(clip)).toBe(true);
   });
 
   it("does not give itself away in the clue", () => {
@@ -26,26 +39,39 @@ describe.each(visitors)("$id", (visitor) => {
         if (motion.part) expect(picture).toContain(`data-part="${motion.part}"`);
       }
       if (question.gift) expect(existsSync(`src/assets/svg/${question.gift}.svg`)).toBe(true);
-      if (question.sound) expect(visitor.clip).toBeDefined();
+      if (question.sound === true) expect(visitor.clips?.length).toBeGreaterThan(0);
+      if (typeof question.sound === "string") expect(hasClip(question.sound)).toBe(true);
     }
   });
 });
 
-it("plays a sound first, and speaks a clue on the hardest level", () => {
-  const cow = visitors.find((visitor) => visitor.id === "cow");
-  if (!cow) throw new Error("no cow");
-  expect(clueFor(cow, 1)).toEqual([{ clip: "cow" }]);
-  expect(clueFor(cow, 3)).toEqual([{ say: cow.clue }]);
+it("picks one of a visitor's sounds per visit", () => {
+  const train = find("train");
+  expect(pickClip(train, () => 0)).toBe("train");
+  expect(pickClip(train, () => 0.99)).toBe("train-chuff");
+  expect(pickClip(find("whale"))).toBeUndefined();
+});
+
+it("plays the picked sound first, and speaks a clue on the hardest level", () => {
+  const cow = find("cow");
+  expect(clueFor(cow, 1, "cow")).toEqual([{ clip: "cow" }]);
+  expect(clueFor(cow, 3, "cow")).toEqual([{ say: cow.clue }]);
+  expect(clueFor(find("whale"), 1, undefined)).toEqual([]);
+});
+
+it("answers with the visit's sound, or the one a question names", () => {
+  const [anyQuestion] = find("cow").questions.filter((question) => question.sound === true);
+  const horn = find("train").questions.find((question) => question.sound === "train-horn");
+  if (!anyQuestion || !horn) throw new Error("missing questions");
+  expect(answerClip(anyQuestion, "cow")).toBe("cow");
+  expect(answerClip(horn, "train-chuff")).toBe("train-horn");
 });
 
 it("peeks on level 2 only for visitors without a sound", () => {
-  const silent = visitors.find((visitor) => !visitor.clip);
-  const loud = visitors.find((visitor) => visitor.clip);
-  if (!silent || !loud) throw new Error("need both kinds");
-  expect(peeks(silent, 2)).toBe(true);
-  expect(peeks(loud, 2)).toBe(false);
-  expect(peeks(loud, 1)).toBe(true);
-  expect(peeks(silent, 3)).toBe(false);
+  expect(peeks(find("whale"), 2)).toBe(true);
+  expect(peeks(find("cow"), 2)).toBe(false);
+  expect(peeks(find("cow"), 1)).toBe(true);
+  expect(peeks(find("whale"), 3)).toBe(false);
 });
 
 it("keeps levels between 1 and 3", () => {
