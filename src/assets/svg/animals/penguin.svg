@@ -16,9 +16,11 @@
     <circle cx="84" cy="64" r="20" fill="#fff"/>
     <circle cx="116" cy="64" r="20" fill="#fff"/>
   </g>
-  <g data-part="eyes" fill="#3b3346">
-    <circle cx="86" cy="62" r="6"/>
-    <circle cx="114" cy="62" r="6"/>
+  <g data-part="eyes">
+    <circle cx="86" cy="62" r="6" fill="#3b3346"/>
+    <circle cx="114" cy="62" r="6" fill="#3b3346"/>
+    <circle cx="88.1" cy="59.9" r="2.3" fill="#fff"/>
+    <circle cx="116.1" cy="59.9" r="2.3" fill="#fff"/>
   </g>
   <g data-part="beak">
     <path d="M88 78 H112 L100 96Z" fill="#f2c33d" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>

@@ -3,9 +3,11 @@
   <g data-part="body">
     <path d="M100 18 L126 70 L184 80 L142 120 L152 178 L100 150 L48 178 L58 120 L16 80 L74 70Z" fill="#f2c33d" stroke="#3b3346" stroke-width="5" stroke-linejoin="round"/>
   </g>
-  <g data-part="eyes" fill="#3b3346">
-    <circle cx="82" cy="94" r="7"/>
-    <circle cx="118" cy="94" r="7"/>
+  <g data-part="eyes">
+    <circle cx="82" cy="94" r="7" fill="#3b3346"/>
+    <circle cx="118" cy="94" r="7" fill="#3b3346"/>
+    <circle cx="84.5" cy="91.5" r="2.7" fill="#fff"/>
+    <circle cx="120.5" cy="91.5" r="2.7" fill="#fff"/>
   </g>
   <g data-part="mouth">
     <path d="M82 114 Q100 132 118 114" fill="none" stroke="#3b3346" stroke-width="5" stroke-linecap="round"/>

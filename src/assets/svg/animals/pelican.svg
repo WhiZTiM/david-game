@@ -15,7 +15,8 @@
     <path d="M150 54 L196 56 Q176 100 148 68Z" fill="#d9822b"/>
     <path d="M148 36 L198 52 L150 58Z" fill="#f2c33d"/>
   </g>
-  <g data-part="eyes" fill="#3b3346">
-    <circle cx="134" cy="36" r="6"/>
+  <g data-part="eyes">
+    <circle cx="134" cy="36" r="6" fill="#3b3346"/>
+    <circle cx="136.1" cy="33.9" r="2.3" fill="#fff"/>
   </g>
 </svg>

@@ -9,16 +9,22 @@
     <circle cx="140" cy="72" r="28" fill="#7dbb6b"/>
     <ellipse cx="100" cy="128" rx="80" ry="54" fill="#7dbb6b"/>
     <path d="M36 76 Q100 60 164 76" fill="#7dbb6b" stroke="none"/>
-    <circle cx="50" cy="128" r="10" fill="#f4b6b6" stroke="none"/>
-    <circle cx="150" cy="128" r="10" fill="#f4b6b6" stroke="none"/>
+    <ellipse cx="100" cy="150" rx="46" ry="24" fill="#b8dca8" stroke="none"/>
+    <circle cx="48" cy="126" r="10" fill="#f4b6b6" stroke="none"/>
+    <circle cx="152" cy="126" r="10" fill="#f4b6b6" stroke="none"/>
   </g>
   <g data-part="eyes">
     <circle cx="60" cy="70" r="16" fill="#fff" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
     <circle cx="140" cy="70" r="16" fill="#fff" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
     <circle cx="62" cy="72" r="7" fill="#3b3346"/>
     <circle cx="138" cy="72" r="7" fill="#3b3346"/>
+    <circle cx="64.5" cy="69.5" r="2.7" fill="#fff"/>
+    <circle cx="140.4" cy="69.5" r="2.7" fill="#fff"/>
+  </g>
+  <g data-part="throat" opacity="0">
+    <ellipse cx="100" cy="158" rx="34" ry="20" fill="#f4b6b6" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
   </g>
   <g data-part="mouth">
-    <path d="M60 130 Q100 164 140 130" fill="none" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M58 126 Q100 160 142 126" fill="none" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
   </g>
 </svg>

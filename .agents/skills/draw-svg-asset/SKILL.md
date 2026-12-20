@@ -15,8 +15,15 @@ and `src/assets/svg/props/boots.svg`.
 - Flat fills, outline `#3b3346` at width 5, rounded joins and caps. No gradients or filters.
 - About 5 to 20 basic shapes. Remove anything that does not help recognition.
 - Exaggerate the one telling feature: long ears, trunk, stripes.
-- Animals: front-facing head by default, dot eyes, small smile. Draw a full body only if
-  the game needs one.
+- Animals: front-facing head by default, dot eyes with a small white shine (upper right),
+  small smile. Draw a full body only if the game needs one.
+- Faces should feel alive: a muzzle or cheeks, and features big enough to read across a
+  room. Keep the face large inside manes, ears and other surroundings.
+- Animals that make a sound get a `mouth-open` group with `opacity="0"`: a dark open mouth,
+  tongue and any teeth, drawn to cover the closed mouth. Games show it while the sound
+  plays. A frog uses a `throat` pouch instead.
+- Give each ear its own `ear-left` / `ear-right` group, so each can turn where it meets
+  the head.
 - Palette: cream `#f6e3b4`, pink `#f4b6b6`, yellow `#f2c33d`, orange `#d9822b`,
   red `#e0605a`, green `#7dbb6b`, blue `#6fb1dc`, purple `#6b5b7a`, brown `#a9744f`,
   grey `#9aa7b4`, white `#fff`. Use natural colours where colour helps naming.

@@ -287,7 +287,7 @@ test.describe("the airplane", () => {
     await answer(page, /rotate/);
     const plane = page.locator(".door-visitor svg");
     const start = await plane.boundingBox();
-    await page.waitForTimeout(5000);
+    await page.waitForTimeout(5800);
     const end = await plane.boundingBox();
     if (!start || !end) throw new Error("no plane");
     expect(end.width).toBeLessThan(start.width / 3);

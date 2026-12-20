@@ -15,10 +15,13 @@ export type Move =
   | "grow"
   | "hop"
   | "nod"
+  | "open"
+  | "puff"
   | "roll"
   | "shake"
   | "spin"
   | "swim"
+  | "swell"
   | "takeoff"
   | "waddle"
   | "wiggle";
@@ -135,6 +138,29 @@ const RECIPES: Record<Move, Recipe> = {
     duration: 900,
     origin: "50% 100%",
   },
+  /** Shows a hidden part, such as an open mouth, for a moment. */
+  open: {
+    frames: () => [
+      { opacity: 0 },
+      { opacity: 1, offset: 0.08 },
+      { opacity: 1, offset: 0.85 },
+      { opacity: 0 },
+    ],
+    duration: 1400,
+    origin: "50% 50%",
+  },
+  /** Blows up a hidden pouch twice, like a frog's throat. */
+  puff: {
+    frames: () => [
+      { opacity: 0, transform: "scale(0.5)" },
+      { opacity: 1, transform: "scale(1.1)", offset: 0.2 },
+      { opacity: 1, transform: "scale(0.7)", offset: 0.45 },
+      { opacity: 1, transform: "scale(1.15)", offset: 0.7 },
+      { opacity: 0, transform: "scale(0.5)" },
+    ],
+    duration: 1400,
+    origin: "50% 0%",
+  },
   roll: {
     frames: (s) => [
       { transform: "translateX(0) rotate(0)" },
@@ -173,17 +199,21 @@ const RECIPES: Record<Move, Recipe> = {
     duration: 1800,
     origin: "50% 50%",
   },
-  /** Rolls, lifts the nose, climbs off the screen while getting smaller, and stays gone. */
+  /** A gentle swelling, twice, like a mane puffing up during a roar. */
+  swell: {
+    frames: () => t("scale(1)", "scale(1.1)", "scale(1.03)", "scale(1.1)", "scale(1)"),
+    duration: 1400,
+    origin: "50% 50%",
+  },
+  /** Rolls and speeds up, lifts the nose, then climbs off the screen at a steady speed. */
   takeoff: {
     frames: (s) => [
-      // the take-off roll speeds up; the rest keeps a steady pace
       { transform: "translate(0, 0) rotate(0) scale(1)", easing: "ease-in" },
-      { transform: `translate(${25 * s}%, 0) rotate(0) scale(1)`, offset: 0.3 },
-      { transform: `translate(${40 * s}%, 0) rotate(${-12 * s}deg) scale(1)`, offset: 0.45 },
-      { transform: `translate(${90 * s}%, -45%) rotate(${-15 * s}deg) scale(0.7)`, offset: 0.65 },
-      { transform: `translate(${320 * s}%, -260%) rotate(${-15 * s}deg) scale(0.15)` },
+      { transform: `translate(${30 * s}%, 0) rotate(0) scale(1)`, offset: 0.25 },
+      { transform: `translate(${45 * s}%, -3%) rotate(${-14 * s}deg) scale(0.97)`, offset: 0.35 },
+      { transform: `translate(${320 * s}%, -260%) rotate(${-14 * s}deg) scale(0.15)` },
     ],
-    duration: 4000,
+    duration: 5000,
     // pivot on the main wheels, so the nose lifts
     origin: "43% 77%",
     easing: "linear",

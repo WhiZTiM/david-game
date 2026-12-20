@@ -1,24 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
   <title>monkey</title>
-  <g data-part="ears" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <g data-part="ear-left" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
     <circle cx="36" cy="98" r="22" fill="#a9744f"/>
-    <circle cx="164" cy="98" r="22" fill="#a9744f"/>
     <circle cx="36" cy="98" r="11" fill="#f4b6b6" stroke="none"/>
+  </g>
+  <g data-part="ear-right" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="164" cy="98" r="22" fill="#a9744f"/>
     <circle cx="164" cy="98" r="11" fill="#f4b6b6" stroke="none"/>
   </g>
   <g data-part="head">
     <circle cx="100" cy="98" r="66" fill="#a9744f" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-    <circle cx="80" cy="88" r="26" fill="#f6e3b4"/>
-    <circle cx="120" cy="88" r="26" fill="#f6e3b4"/>
-    <ellipse cx="100" cy="128" rx="46" ry="32" fill="#f6e3b4"/>
+    <path d="M100 74 Q86 56 72 62 Q50 72 58 98 Q48 120 62 140 Q80 166 100 166 Q120 166 138 140 Q152 120 142 98 Q150 72 128 62 Q114 56 100 74Z" fill="#f6e3b4"/>
     <circle cx="94" cy="116" r="4" fill="#3b3346"/>
     <circle cx="106" cy="116" r="4" fill="#3b3346"/>
   </g>
-  <g data-part="eyes" fill="#3b3346">
-    <circle cx="82" cy="88" r="8"/>
-    <circle cx="118" cy="88" r="8"/>
+  <g data-part="eyes">
+    <circle cx="82" cy="90" r="8" fill="#3b3346"/>
+    <circle cx="118" cy="90" r="8" fill="#3b3346"/>
+    <circle cx="84.8" cy="87.2" r="3.0" fill="#fff"/>
+    <circle cx="120.8" cy="87.2" r="3.0" fill="#fff"/>
   </g>
   <g data-part="mouth">
-    <path d="M76 132 Q100 156 124 132" fill="none" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M78 134 Q100 154 122 134" fill="none" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g data-part="mouth-open" opacity="0">
+    <ellipse cx="100" cy="140" rx="14" ry="17" fill="#3b3346" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <ellipse cx="100" cy="149" rx="7" ry="4" fill="#e0605a"/>
   </g>
 </svg>

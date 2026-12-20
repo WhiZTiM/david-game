@@ -75,6 +75,19 @@ const part = (name: string, move: Motion["move"], more: Partial<Motion> = {}): M
   ...more,
 });
 
+/** Both ears, each turning where it meets the head. `origin` is the left ear's pivot. */
+const ears = (move: Motion["move"], origin = "100% 100%"): Motion[] => {
+  const [x = "100%", y = "100%"] = origin.split(" ");
+  const mirrored = x === "100%" ? "0%" : x === "0%" ? "100%" : x;
+  return [
+    part("ear-left", move, { origin }),
+    part("ear-right", move, { mirror: true, origin: `${mirrored} ${y}` }),
+  ];
+};
+
+/** Opens the mouth for a moment, as when making its sound. */
+const openMouth = part("mouth-open", "open");
+
 export const visitors: Visitor[] = [
   {
     id: "cow",
@@ -86,11 +99,9 @@ export const visitors: Visitor[] = [
     },
     reveal: { en: "It's a cow!", nl: "Het is een koe!" },
     questions: [
-      q("What does the cow say?", "Wat zegt de koe?", [part("mouth", "chomp")], { sound: true }),
+      q("What does the cow say?", "Wat zegt de koe?", [openMouth], { sound: true }),
       q("What does a cow eat?", "Wat eet een koe?", [all("nod")], { gift: "food/grass" }),
-      q("Can the cow wiggle its ears?", "Kan de koe met haar oren wiebelen?", [
-        part("ears", "wiggle"),
-      ]),
+      q("Can the cow wiggle its ears?", "Kan de koe met haar oren wiebelen?", ears("wiggle")),
     ],
   },
   {
@@ -103,12 +114,12 @@ export const visitors: Visitor[] = [
     },
     reveal: { en: "It's a dog!", nl: "Het is een hond!" },
     questions: [
-      q("What does the dog say?", "Wat zegt de hond?", [part("mouth", "chomp")], { sound: true }),
+      q("What does the dog say?", "Wat zegt de hond?", [openMouth], { sound: true }),
       q("Throw the ball!", "Gooi de bal!", [all("hop")], { gift: "toys/ball" }),
       q("What does a dog like to chew?", "Waar kauwt een hond graag op?", [all("nod")], {
         gift: "food/bone",
       }),
-      q("Floppy ears! Can they wiggle?", "Flaporen! Kunnen ze wiebelen?", [part("ears", "wiggle")]),
+      q("Floppy ears! Can they wiggle?", "Flaporen! Kunnen ze wiebelen?", ears("wiggle", "50% 0%")),
     ],
   },
   {
@@ -121,7 +132,15 @@ export const visitors: Visitor[] = [
     },
     reveal: { en: "It's a duck!", nl: "Het is een eend!" },
     questions: [
-      q("What does the duck say?", "Wat zegt de eend?", [part("beak", "chomp")], { sound: true }),
+      q(
+        "What does the duck say?",
+        "Wat zegt de eend?",
+        [
+          part("beak-top", "flap", { origin: "0% 100%" }),
+          part("beak-bottom", "flap", { mirror: true, origin: "0% 0%" }),
+        ],
+        { sound: true },
+      ),
       q("Flap your wings!", "Klap met je vleugels!", [part("wing", "flap")]),
       q("Can you waddle like a duck?", "Kun jij waggelen als een eend?", [all("waddle")]),
     ],
@@ -136,12 +155,9 @@ export const visitors: Visitor[] = [
     },
     reveal: { en: "It's a lion!", nl: "Het is een leeuw!" },
     questions: [
-      q(
-        "How does a lion roar?",
-        "Hoe brult een leeuw?",
-        [part("mane", "grow"), part("mouth", "chomp")],
-        { sound: true },
-      ),
+      q("How does a lion roar?", "Hoe brult een leeuw?", [openMouth, part("mane", "swell")], {
+        sound: true,
+      }),
       q("Sleepy lion. Can it blink?", "Slaperige leeuw. Kan hij knipperen?", [
         part("eyes", "blink"),
       ]),
@@ -158,13 +174,11 @@ export const visitors: Visitor[] = [
     },
     reveal: { en: "It's a tiger!", nl: "Het is een tijger!" },
     questions: [
-      q("How does a tiger roar?", "Hoe brult een tijger?", [part("mouth", "chomp")], {
+      q("How does a tiger roar?", "Hoe brult een tijger?", [openMouth], {
         sound: true,
       }),
       q("Where are the stripes?", "Waar zijn de strepen?", [part("stripes", "flash")]),
-      q("Can the tiger wiggle its ears?", "Kan de tijger met zijn oren wiebelen?", [
-        part("ears", "wiggle"),
-      ]),
+      q("Can the tiger wiggle its ears?", "Kan de tijger met zijn oren wiebelen?", ears("wiggle")),
     ],
   },
   {
@@ -180,9 +194,7 @@ export const visitors: Visitor[] = [
         part("stripes", "flash"),
       ]),
       q("What does a zebra eat?", "Wat eet een zebra?", [all("nod")], { gift: "food/grass" }),
-      q("Can the zebra wiggle its ears?", "Kan de zebra met zijn oren wiebelen?", [
-        part("ears", "wiggle"),
-      ]),
+      q("Can the zebra wiggle its ears?", "Kan de zebra met zijn oren wiebelen?", ears("wiggle")),
     ],
   },
   {
@@ -219,15 +231,18 @@ export const visitors: Visitor[] = [
     },
     reveal: { en: "It's a monkey!", nl: "Het is een aap!" },
     questions: [
-      q("What does the monkey like to eat?", "Wat eet de aap graag?", [part("mouth", "chomp")], {
+      q("What does the monkey like to eat?", "Wat eet de aap graag?", [openMouth], {
         gift: "food/banana",
       }),
-      q("Ooh ooh, aah aah! Jump, monkey!", "Oe oe, aa aa! Spring, aapje!", [all("hop")], {
-        say: { en: "Ooh ooh, aah aah!", nl: "Oe oe, aa aa!" },
-      }),
-      q("Can the monkey wiggle its ears?", "Kan de aap met zijn oren wiebelen?", [
-        part("ears", "wiggle"),
-      ]),
+      q(
+        "Ooh ooh, aah aah! Jump, monkey!",
+        "Oe oe, aa aa! Spring, aapje!",
+        [all("hop"), openMouth],
+        {
+          say: { en: "Ooh ooh, aah aah!", nl: "Oe oe, aa aa!" },
+        },
+      ),
+      q("Can the monkey wiggle its ears?", "Kan de aap met zijn oren wiebelen?", ears("wiggle")),
     ],
   },
   {
@@ -237,7 +252,7 @@ export const visitors: Visitor[] = [
     clue: { en: "It is green and it jumps.", nl: "Het is groen en het springt." },
     reveal: { en: "It's a frog!", nl: "Het is een kikker!" },
     questions: [
-      q("What does the frog say?", "Wat zegt de kikker?", [part("mouth", "chomp")], {
+      q("What does the frog say?", "Wat zegt de kikker?", [part("throat", "puff")], {
         sound: true,
       }),
       q("Jump, frog, jump!", "Spring, kikker, spring!", [all("hop")]),

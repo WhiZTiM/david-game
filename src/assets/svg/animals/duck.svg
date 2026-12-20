@@ -12,11 +12,14 @@
   <g data-part="wing">
     <path d="M56 120 Q88 112 116 124 Q104 154 78 150 Q60 144 56 120Z" fill="#fbe08a" stroke="#3b3346" stroke-width="5" stroke-linejoin="round"/>
   </g>
-  <g data-part="beak">
-    <path d="M152 56 Q176 52 190 64 Q184 82 152 80 Q144 68 152 56Z" fill="#d9822b" stroke="#3b3346" stroke-width="5" stroke-linejoin="round"/>
-    <path d="M154 69 H176" fill="none" stroke="#3b3346" stroke-width="4" stroke-linecap="round"/>
+  <g data-part="beak-bottom">
+    <path d="M151 69 Q176 70 188 68 Q183 84 154 81 Q146 76 151 69Z" fill="#d9822b" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g data-part="beak-top">
+    <path d="M152 56 Q176 52 190 64 Q180 71 151 70 Q146 62 152 56Z" fill="#f2a03d" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
   </g>
   <g data-part="eyes">
     <circle cx="132" cy="50" r="8" fill="#3b3346"/>
+    <circle cx="134.8" cy="47.2" r="3.0" fill="#fff"/>
   </g>
 </svg>

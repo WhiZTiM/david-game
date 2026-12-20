@@ -19,7 +19,8 @@
   <g data-part="beak" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
     <path d="M148 46 Q180 44 176 82 Q164 70 150 72Z" fill="#f6e3b4"/>
   </g>
-  <g data-part="eyes" fill="#3b3346">
-    <circle cx="134" cy="54" r="6"/>
+  <g data-part="eyes">
+    <circle cx="134" cy="54" r="6" fill="#3b3346"/>
+    <circle cx="136.1" cy="51.9" r="2.3" fill="#fff"/>
   </g>
 </svg>
