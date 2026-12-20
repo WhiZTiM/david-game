@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>owl</title>
+  <g data-part="feet" fill="#f2c33d" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M78 176 l-8 12 M78 176 v14 M78 176 l8 12 M122 176 l-8 12 M122 176 v14 M122 176 l8 12" fill="none" stroke="#d9822b" stroke-width="6"/>
+  </g>
+  <g data-part="wing-left" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M44 92 Q22 130 44 172 Q60 150 60 110Z" fill="#7a5238"/>
+  </g>
+  <g data-part="wing-right" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M156 92 Q178 130 156 172 Q140 150 140 110Z" fill="#7a5238"/>
+  </g>
+  <g data-part="body">
+    <path d="M48 52 L44 18 L76 38 Q100 30 124 38 L156 18 L152 52 Q166 80 160 128 Q152 180 100 180 Q48 180 40 128 Q34 80 48 52Z" fill="#a9744f" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M100 96 Q136 100 136 140 Q132 172 100 174 Q68 172 64 140 Q64 100 100 96Z" fill="#f6e3b4"/>
+    <path d="M84 124 q6 6 12 0 M104 124 q6 6 12 0 M90 144 q6 6 12 0 M78 140 q4 4 8 0 M114 140 q4 4 8 0 M96 160 q4 4 8 0" fill="none" stroke="#a9744f" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="76" cy="74" r="26" fill="#f6e3b4" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="124" cy="74" r="26" fill="#f6e3b4" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g data-part="eyes">
+    <circle cx="76" cy="74" r="15" fill="#f2c33d"/>
+    <circle cx="124" cy="74" r="15" fill="#f2c33d"/>
+    <circle cx="76" cy="74" r="9" fill="#3b3346"/>
+    <circle cx="124" cy="74" r="9" fill="#3b3346"/>
+    <circle cx="79.2" cy="70.8" r="3.4" fill="#fff"/>
+    <circle cx="127.2" cy="70.8" r="3.4" fill="#fff"/>
+  </g>
+  <g data-part="beak">
+    <path d="M92 92 H108 L100 108Z" fill="#d9822b" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

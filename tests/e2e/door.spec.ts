@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { visitors } from "../../src/games/door/content";
+import { TURNS, visitors } from "../../src/games/door/content";
 
 test("plays a full round by keyboard", async ({ page }) => {
   const errors: string[] = [];
@@ -8,16 +8,22 @@ test("plays a full round by keyboard", async ({ page }) => {
   await page.getByRole("link", { name: "Who's Behind the Door?" }).click();
   const scene = page.locator(".door-scene");
 
-  for (let turn = 0; turn < 3; turn++) {
-    await expect(scene).toHaveAttribute("data-state", "closed");
+  // Play the first door fully, then skip through the rest of the round.
+  await expect(scene).toHaveAttribute("data-state", "closed");
+  await page.keyboard.press("Space", { delay: 450 });
+  await expect(scene).toHaveAttribute("data-state", "open");
+  // Answer each question, then move on, until the next door closes.
+  while ((await scene.getAttribute("data-state")) === "open") {
     await page.keyboard.press("Space", { delay: 450 });
-    await expect(scene).toHaveAttribute("data-state", "open");
-    // Answer each question, then move on, until the next door closes.
-    while ((await scene.getAttribute("data-state")) === "open") {
-      await page.keyboard.press("Space", { delay: 450 });
-      await page.keyboard.press("ArrowRight");
-    }
+    await page.keyboard.press("ArrowRight");
   }
+  const seen = new Set<string | null>();
+  for (let turn = 1; turn < TURNS; turn++) {
+    await expect(scene).toHaveAttribute("data-state", "closed");
+    seen.add(await scene.locator(".door-visitor title").textContent());
+    await page.keyboard.press("Shift+ArrowRight");
+  }
+  expect(seen.size).toBe(TURNS - 1); // no visitor twice in a round
   await expect(scene).toHaveAttribute("data-state", "done");
   await expect(page.getByText("All done!")).toBeVisible();
 

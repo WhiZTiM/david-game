@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>carrot</title>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M94 46 Q88 20 70 12 M100 44 Q102 16 116 6 M106 48 Q122 26 142 26" fill="none" stroke="#7dbb6b" stroke-width="9"/>
+    <path d="M70 52 Q100 36 130 52 Q126 110 104 188 Q100 194 96 188 Q74 110 70 52Z" fill="#e8913a"/>
+    <path d="M80 80 H94 M106 106 H120 M86 132 H98" fill="none"/>
+  </g>
+</svg>

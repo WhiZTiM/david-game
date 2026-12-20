@@ -2,7 +2,7 @@ import { svgAsset } from "../../lib/assets";
 import type { Step } from "../../lib/audio";
 import { animate, resetMotion } from "../../lib/motion";
 import { createPrompt } from "../../lib/prompt";
-import { Rounds, shuffle } from "../../lib/rounds";
+import { Deck, Rounds, shuffle } from "../../lib/rounds";
 import { withName } from "../../lib/text";
 import type { Game, GameContext } from "../types";
 import {
@@ -34,7 +34,8 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
   const prompt = createPrompt(stage, player, signal);
 
   let level: Level = 1;
-  let rounds = new Rounds(shuffle(visitors), TURNS);
+  const deck = new Deck(visitors);
+  let rounds = new Rounds(deck.upcoming(), TURNS);
   let open = false;
   let questions: Question[] = [];
   /** Each visitor's question order, kept so going back shows the same order. */
@@ -223,7 +224,8 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
       if (action === "easier") setLevel(-1);
       if (action === "repeat") {
         if (!visitor) {
-          rounds = new Rounds(shuffle(visitors), TURNS);
+          deck.deal(rounds.dealt);
+          rounds = new Rounds(deck.upcoming(), TURNS);
           showTurn();
         } else if (open) reveal(visitor);
         else audio.play(...clueFor(visitor, level, clip));

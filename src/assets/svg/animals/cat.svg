@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>cat</title>
+  <g data-part="ear-left" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M44 96 L40 30 L92 62Z" fill="#a8a3b5"/>
+    <path d="M52 78 L50 46 L76 62Z" fill="#f4b6b6" stroke="none"/>
+  </g>
+  <g data-part="ear-right" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M156 96 L160 30 L108 62Z" fill="#a8a3b5"/>
+    <path d="M148 78 L150 46 L124 62Z" fill="#f4b6b6" stroke="none"/>
+  </g>
+  <g data-part="head">
+    <ellipse cx="100" cy="114" rx="68" ry="58" fill="#a8a3b5" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M100 58 V72 M86 60 L89 72 M114 60 L111 72" fill="none" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <ellipse cx="100" cy="142" rx="34" ry="24" fill="#fff"/>
+  </g>
+  <g data-part="eyes">
+    <circle cx="76" cy="106" r="13" fill="#7dbb6b" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="124" cy="106" r="13" fill="#7dbb6b" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <ellipse cx="76" cy="106" rx="4" ry="9" fill="#3b3346"/>
+    <ellipse cx="124" cy="106" rx="4" ry="9" fill="#3b3346"/>
+    <circle cx="80" cy="101" r="3.5" fill="#fff"/>
+    <circle cx="128" cy="101" r="3.5" fill="#fff"/>
+  </g>
+  <g data-part="whiskers" fill="none" stroke="#3b3346" stroke-width="3.5" stroke-linecap="round">
+    <path d="M70 138 L26 130 M70 146 L28 150 M130 138 L174 130 M130 146 L172 150"/>
+  </g>
+  <g data-part="mouth" fill="none" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 136 V142 M90 146 Q95 152 100 142 Q105 152 110 146"/>
+  </g>
+  <g data-part="mouth-open" opacity="0">
+    <path d="M89.0 140 Q100 134 111.0 140 Q113.0 158 100 162 Q87.0 158 89.0 140Z" fill="#3b3346" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <ellipse cx="100" cy="154" rx="6.2" ry="3.6" fill="#e0605a"/>
+  </g>
+  <g data-part="nose">
+    <path d="M92 128 H108 L100 137Z" fill="#e0605a" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

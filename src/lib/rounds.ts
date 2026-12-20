@@ -40,9 +40,46 @@ export class Rounds<T> {
     return true;
   }
 
+  /** The items shown so far, up to and including the current one. */
+  get dealt(): T[] {
+    return this.items.slice(0, Math.min(this.planned, this.index + 1));
+  }
+
   back(): boolean {
     if (this.index === 0) return false;
     this.index -= 1;
     return true;
+  }
+}
+
+/**
+ * Deals items like a shuffled deck of cards: every item comes once before any comes
+ * again, so short rounds still get round to everything.
+ */
+export class Deck<T> {
+  private left: T[] = [];
+  private last: T | undefined;
+
+  constructor(
+    private readonly items: readonly T[],
+    private readonly random: () => number = Math.random,
+  ) {}
+
+  /** The items not yet seen in this pass, then a fresh shuffle of the seen ones. */
+  upcoming(): T[] {
+    if (this.left.length === 0) {
+      this.left = shuffle(this.items, this.random);
+      // Don't start a new pass with the item that just ended the last one.
+      if (this.left.length > 1 && this.left[0] === this.last)
+        this.left.push(this.left.shift() as T);
+    }
+    const seen = this.items.filter((item) => !this.left.includes(item));
+    return [...this.left, ...shuffle(seen, this.random)];
+  }
+
+  /** Marks items as seen. */
+  deal(seen: readonly T[]): void {
+    this.left = this.left.filter((item) => !seen.includes(item));
+    this.last = seen.at(-1) ?? this.last;
   }
 }

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>sheep</title>
+  <g data-part="wool" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M178.0 96.0 Q188.9 118.6 167.5 133.0 Q165.1 157.7 139.0 160.1 Q123.8 180.3 100.0 170.0 Q76.2 180.3 61.0 160.1 Q34.9 157.7 32.5 133.0 Q11.1 118.6 22.0 96.0 Q11.1 73.4 32.5 59.0 Q34.9 34.3 61.0 31.9 Q76.2 11.7 100.0 22.0 Q123.8 11.7 139.0 31.9 Q165.1 34.3 167.5 59.0 Q188.9 73.4 178.0 96.0Z" fill="#fff"/>
+  </g>
+  <g data-part="ear-left">
+    <ellipse cx="42" cy="104" rx="24" ry="11" transform="rotate(20 42 104)" fill="#4a4458" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g data-part="ear-right">
+    <ellipse cx="158" cy="104" rx="24" ry="11" transform="rotate(-20 158 104)" fill="#4a4458" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g data-part="head">
+    <path d="M100 62 Q140 62 140 112 Q140 168 100 172 Q60 168 60 112 Q60 62 100 62Z" fill="#4a4458" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M134.0 62.0 Q141.4 72.5 121.2 76.1 Q110.2 85.7 92.4 79.5 Q71.4 81.0 69.4 69.8 Q54.1 62.0 69.4 54.2 Q71.4 43.0 92.4 44.5 Q110.2 38.3 121.2 47.9 Q141.4 51.5 134.0 62.0Z" fill="#fff" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <ellipse cx="92" cy="150" rx="4" ry="3" fill="#9aa7b4"/>
+    <ellipse cx="108" cy="150" rx="4" ry="3" fill="#9aa7b4"/>
+  </g>
+  <g data-part="eyes">
+    <circle cx="82" cy="112" r="11" fill="#fff"/>
+    <circle cx="118" cy="112" r="11" fill="#fff"/>
+    <circle cx="83" cy="113" r="6" fill="#3b3346"/>
+    <circle cx="119" cy="113" r="6" fill="#3b3346"/>
+    <circle cx="85.1" cy="110.9" r="2.3" fill="#fff"/>
+    <circle cx="121.1" cy="110.9" r="2.3" fill="#fff"/>
+  </g>
+  <g data-part="mouth">
+    <path d="M90 160 Q100 166 110 160" fill="none" stroke="#9aa7b4" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g data-part="mouth-open" opacity="0">
+    <ellipse cx="100" cy="161" rx="12" ry="9" fill="#e0605a" stroke="#9aa7b4" stroke-width="4"/>
+  </g>
+</svg>

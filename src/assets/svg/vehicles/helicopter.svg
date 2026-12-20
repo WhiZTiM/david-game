@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>helicopter</title>
+  <g data-part="rotor" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M16 40 H184" fill="none" stroke-width="8"/>
+    <rect x="94" y="34" width="12" height="12" rx="3" fill="#6b5b7a"/>
+  </g>
+  <g data-part="skids" fill="none" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M70 138 V160 M130 138 V160 M50 162 H152 Q162 162 166 154"/>
+  </g>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 46 V58" fill="none"/>
+    <path d="M66 88 L34 85 L26 68 L20 68 L22 100 L66 108Z" fill="#f2c33d" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M60 100 Q58 58 104 56 Q150 56 162 96 Q166 140 110 142 Q62 142 60 100Z" fill="#f2c33d"/>
+    <path d="M112 64 Q146 66 154 96 H112Z" fill="#cfeafa"/>
+    <circle cx="86" cy="96" r="9" fill="#cfeafa"/>
+  </g>
+  <g data-part="tail-rotor" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M26 72 V98 M16 85 H36" fill="none" stroke-width="5"/>
+    <circle cx="26" cy="85" r="5" fill="#6b5b7a"/>
+  </g>
+</svg>

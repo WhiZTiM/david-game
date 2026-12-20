@@ -11,19 +11,25 @@ export type Move =
   | "drive"
   | "flap"
   | "flash"
+  | "gallop"
   | "fold"
   | "grow"
   | "hop"
+  | "hover"
   | "nod"
   | "open"
+  | "peck"
   | "puff"
+  | "raise"
   | "roll"
   | "shake"
   | "spin"
+  | "stretch"
   | "swim"
   | "swell"
   | "takeoff"
   | "waddle"
+  | "whirl"
   | "wiggle";
 
 export interface Motion {
@@ -121,6 +127,21 @@ const RECIPES: Record<Move, Recipe> = {
     origin: "50% 0%",
     hold: true,
   },
+  /** Rocks forward and back three times, like a galloping horse. */
+  gallop: {
+    frames: () =>
+      t(
+        "translateY(0) rotate(0)",
+        "translateY(-8%) rotate(-5deg)",
+        "translateY(0) rotate(4deg)",
+        "translateY(-8%) rotate(-5deg)",
+        "translateY(0) rotate(4deg)",
+        "translateY(-8%) rotate(-5deg)",
+        "translateY(0) rotate(0)",
+      ),
+    duration: 1500,
+    origin: "50% 100%",
+  },
   grow: { frames: () => t("scale(1)", "scale(1.3)", "scale(1)"), duration: 900, origin: "50% 50%" },
   hop: {
     frames: () => [
@@ -132,6 +153,18 @@ const RECIPES: Record<Move, Recipe> = {
     ],
     duration: 1000,
     origin: "50% 100%",
+  },
+  /** Rises, floats a moment, and comes back down, like a helicopter. */
+  hover: {
+    frames: () => [
+      { transform: "translateY(0)" },
+      { transform: "translateY(-30%)", offset: 0.35 },
+      { transform: "translateY(-26%)", offset: 0.5 },
+      { transform: "translateY(-30%)", offset: 0.65 },
+      { transform: "translateY(0)" },
+    ],
+    duration: 2600,
+    origin: "50% 50%",
   },
   nod: {
     frames: () => t("rotate(0)", "rotate(6deg)", "rotate(0)", "rotate(6deg)", "rotate(0)"),
@@ -149,6 +182,13 @@ const RECIPES: Record<Move, Recipe> = {
     duration: 1400,
     origin: "50% 50%",
   },
+  /** Two quick pecks at the ground. */
+  peck: {
+    frames: (s) =>
+      t("rotate(0)", `rotate(${22 * s}deg)`, "rotate(0)", `rotate(${22 * s}deg)`, "rotate(0)"),
+    duration: 800,
+    origin: "40% 100%",
+  },
   /** Blows up a hidden pouch twice, like a frog's throat. */
   puff: {
     frames: () => [
@@ -160,6 +200,13 @@ const RECIPES: Record<Move, Recipe> = {
     ],
     duration: 1400,
     origin: "50% 0%",
+  },
+  /** Lifts up and stays up, like a fire truck's ladder. */
+  raise: {
+    frames: (s) => t("rotate(0)", `rotate(${-28 * s}deg)`),
+    duration: 1200,
+    origin: "0% 100%",
+    hold: true,
   },
   roll: {
     frames: (s) => [
@@ -199,6 +246,12 @@ const RECIPES: Record<Move, Recipe> = {
     duration: 1800,
     origin: "50% 50%",
   },
+  /** Stretches tall and back, like a giraffe's neck. */
+  stretch: {
+    frames: () => t("scaleY(1)", "scaleY(1.25)", "scaleY(1.25)", "scaleY(1)"),
+    duration: 1400,
+    origin: "50% 100%",
+  },
   /** A gentle swelling, twice, like a mane puffing up during a roar. */
   swell: {
     frames: () => t("scale(1)", "scale(1.1)", "scale(1.03)", "scale(1.1)", "scale(1)"),
@@ -224,6 +277,23 @@ const RECIPES: Record<Move, Recipe> = {
       t("rotate(0)", "rotate(-9deg)", "rotate(9deg)", "rotate(-9deg)", "rotate(9deg)", "rotate(0)"),
     duration: 1200,
     origin: "50% 100%",
+  },
+  /** Spins a blade seen from the side, so it looks like a blur, a few turns. */
+  whirl: {
+    frames: () =>
+      t(
+        "scaleX(1)",
+        "scaleX(0.1)",
+        "scaleX(-1)",
+        "scaleX(0.1)",
+        "scaleX(1)",
+        "scaleX(0.1)",
+        "scaleX(-1)",
+        "scaleX(0.1)",
+        "scaleX(1)",
+      ),
+    duration: 900,
+    origin: "50% 50%",
   },
   wiggle: {
     frames: (s) =>

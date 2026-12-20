@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>apple</title>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 58 Q70 38 46 58 Q22 84 36 128 Q50 172 80 172 Q92 172 100 166 Q108 172 120 172 Q150 172 164 128 Q178 84 154 58 Q130 38 100 58Z" fill="#e0605a"/>
+    <path d="M100 58 Q102 36 114 22" fill="none"/>
+    <path d="M106 42 Q124 26 146 34 Q130 52 106 42Z" fill="#7dbb6b"/>
+    <path d="M56 84 Q62 70 76 66" fill="none" stroke="#fff" stroke-width="7"/>
+  </g>
+</svg>

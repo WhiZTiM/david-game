@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>leaves</title>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 190 Q96 120 100 60" fill="none" stroke="#a9744f" stroke-width="7"/>
+    <path d="M100 70 Q60 60 52 22 Q92 24 100 70Z" fill="#7dbb6b"/>
+    <path d="M100 90 Q140 80 150 40 Q108 44 100 90Z" fill="#9ccc7c"/>
+    <path d="M99 130 Q56 124 40 86 Q84 84 99 130Z" fill="#9ccc7c"/>
+    <path d="M101 150 Q144 144 162 106 Q118 104 101 150Z" fill="#7dbb6b"/>
+  </g>
+</svg>

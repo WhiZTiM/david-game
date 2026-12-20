@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>rabbit</title>
+  <g data-part="ear-left" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M68 82 Q50 40 58 10 Q78 4 86 44 Q90 66 88 82Z" fill="#e8e3ee"/>
+    <path d="M72 70 Q62 40 66 20 Q76 22 80 46 Q82 62 80 70Z" fill="#f4b6b6" stroke="none"/>
+  </g>
+  <g data-part="ear-right" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M132 82 Q150 40 142 10 Q122 4 114 44 Q110 66 112 82Z" fill="#e8e3ee"/>
+    <path d="M128 70 Q138 40 134 20 Q124 22 120 46 Q118 62 120 70Z" fill="#f4b6b6" stroke="none"/>
+  </g>
+  <g data-part="head">
+    <ellipse cx="100" cy="128" rx="62" ry="54" fill="#e8e3ee" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="62" cy="142" r="11" fill="#f4b6b6"/>
+    <circle cx="138" cy="142" r="11" fill="#f4b6b6"/>
+  </g>
+  <g data-part="whiskers" fill="none" stroke="#3b3346" stroke-width="3" stroke-linecap="round">
+    <path d="M80 144 L44 138 M80 152 L46 158 M120 144 L156 138 M120 152 L154 158"/>
+  </g>
+  <g data-part="eyes">
+    <circle cx="78" cy="118" r="9" fill="#3b3346"/>
+    <circle cx="122" cy="118" r="9" fill="#3b3346"/>
+    <circle cx="81.2" cy="114.8" r="3.4" fill="#fff"/>
+    <circle cx="125.2" cy="114.8" r="3.4" fill="#fff"/>
+  </g>
+  <g data-part="mouth" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="91" y="152" width="18" height="16" rx="3" fill="#fff"/>
+    <path d="M100 152 V168 M100 144 V152 M86 150 Q93 156 100 150 Q107 156 114 150" fill="none"/>
+  </g>
+  <g data-part="nose">
+    <path d="M92 136 H108 L100 145Z" fill="#e0605a" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

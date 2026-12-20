@@ -28,7 +28,7 @@ export interface Visitor {
   questions: Question[];
 }
 
-export const TURNS = 3;
+export const TURNS = 10;
 
 /** 1: sound and a peek. 2: sound only (a peek if there is no sound). 3: spoken clue. */
 export type Level = 1 | 2 | 3;
@@ -352,6 +352,154 @@ export const visitors: Visitor[] = [
     ],
   },
   {
+    id: "cat",
+    icon: "animals/cat",
+    clips: ["cat"],
+    clue: {
+      en: "It is soft, it has whiskers, and it likes milk.",
+      nl: "Het is zacht, het heeft snorharen en het houdt van melk.",
+    },
+    reveal: { en: "It's a cat!", nl: "Het is een kat!" },
+    questions: [
+      q("What does the cat say?", "Wat zegt de kat?", [openMouth], { sound: true }),
+      q("Twitch your whiskers!", "Trillen met je snorharen!", [part("whiskers", "wiggle")]),
+      q("Sleepy cat. Can it blink?", "Slaperige kat. Kan hij knipperen?", [part("eyes", "blink")]),
+      q(
+        "Can the cat wiggle its ears?",
+        "Kan de kat met zijn oren wiebelen?",
+        ears("wiggle", "50% 100%"),
+      ),
+    ],
+  },
+  {
+    id: "pig",
+    icon: "animals/pig",
+    clips: ["pig"],
+    clue: {
+      en: "It is pink, it has a curly tail, and it loves mud.",
+      nl: "Het is roze, het heeft een krulstaart en het houdt van modder.",
+    },
+    reveal: { en: "It's a pig!", nl: "Het is een varken!" },
+    questions: [
+      q("What does the pig say?", "Wat zegt het varken?", [openMouth, part("snout", "wiggle")], {
+        sound: true,
+      }),
+      q("Wiggle the snout!", "Wiebel met de snuit!", [part("snout", "wiggle")]),
+      q("What does a pig like to eat?", "Wat eet een varken graag?", [all("nod")], {
+        gift: "food/apple",
+      }),
+      q("Flap your ears!", "Flapper met je oren!", ears("wiggle", "50% 100%")),
+    ],
+  },
+  {
+    id: "sheep",
+    icon: "animals/sheep",
+    clips: ["sheep"],
+    clue: { en: "It has soft, white, woolly fur.", nl: "Het heeft zachte, witte wol." },
+    reveal: { en: "It's a sheep!", nl: "Het is een schaap!" },
+    questions: [
+      q("What does the sheep say?", "Wat zegt het schaap?", [openMouth], { sound: true }),
+      q("So fluffy! Shake the wool!", "Zo zacht! Schud de wol!", [part("wool", "swell")]),
+      q("What does a sheep eat?", "Wat eet een schaap?", [all("nod")], { gift: "food/grass" }),
+      q("Can the sheep wiggle its ears?", "Kan het schaap met zijn oren wiebelen?", ears("wiggle")),
+    ],
+  },
+  {
+    id: "horse",
+    icon: "animals/horse",
+    clips: ["horse", "horse-gallop"],
+    clue: {
+      en: "You can ride on its back. Clip clop!",
+      nl: "Je kunt op zijn rug rijden. Klip klop!",
+    },
+    reveal: { en: "It's a horse!", nl: "Het is een paard!" },
+    questions: [
+      q("What does the horse say?", "Wat zegt het paard?", [openMouth], { sound: "horse" }),
+      q("Gallop, horse, gallop!", "Galopperen, paard!", [all("gallop")], { sound: "horse-gallop" }),
+      q("Shake your mane!", "Schud je manen!", [part("mane", "wiggle")]),
+      q("What does a horse eat?", "Wat eet een paard?", [all("nod")], { gift: "food/carrot" }),
+    ],
+  },
+  {
+    id: "chicken",
+    icon: "animals/chicken",
+    clips: ["chicken"],
+    clue: {
+      en: "It is a bird on the farm. It lays eggs.",
+      nl: "Het is een vogel op de boerderij. Het legt eieren.",
+    },
+    reveal: { en: "It's a chicken!", nl: "Het is een kip!" },
+    questions: [
+      q(
+        "What does the chicken say?",
+        "Wat zegt de kip?",
+        [
+          part("beak-top", "flap", { origin: "0% 100%" }),
+          part("beak-bottom", "flap", { mirror: true, origin: "0% 0%" }),
+        ],
+        { sound: true },
+      ),
+      q("Peck, peck, peck!", "Pik, pik, pik!", [all("peck")]),
+      q("Flap your wings!", "Klap met je vleugels!", [part("wing", "flap")]),
+    ],
+  },
+  {
+    id: "owl",
+    icon: "animals/owl",
+    clips: ["owl"],
+    clue: {
+      en: "It is a bird that stays awake at night. It has big round eyes.",
+      nl: "Het is een vogel die 's nachts wakker is. Hij heeft grote ronde ogen.",
+    },
+    reveal: { en: "It's an owl!", nl: "Het is een uil!" },
+    questions: [
+      q("What does the owl say? Hoo hoo!", "Wat zegt de uil? Oehoe!", [part("beak", "chomp")], {
+        sound: true,
+      }),
+      q("Big eyes! Can the owl blink?", "Grote ogen! Kan de uil knipperen?", [
+        part("eyes", "blink"),
+      ]),
+      q("Flap your wings!", "Klap met je vleugels!", [
+        part("wing-left", "flap", { origin: "100% 0%" }),
+        part("wing-right", "flap", { mirror: true, origin: "0% 0%" }),
+      ]),
+    ],
+  },
+  {
+    id: "rabbit",
+    icon: "animals/rabbit",
+    clue: { en: "It has long ears and it hops.", nl: "Het heeft lange oren en het huppelt." },
+    reveal: { en: "It's a rabbit!", nl: "Het is een konijn!" },
+    questions: [
+      q("Hop, bunny, hop!", "Hup, konijntje, hup!", [all("hop")]),
+      q("Wiggle your nose!", "Wiebel met je neus!", [
+        part("nose", "wiggle"),
+        part("whiskers", "wiggle"),
+      ]),
+      q("What does a bunny eat?", "Wat eet een konijn?", [all("nod")], { gift: "food/carrot" }),
+      q(
+        "Long ears! Can they wiggle?",
+        "Lange oren! Kunnen ze wiebelen?",
+        ears("wiggle", "50% 100%"),
+      ),
+    ],
+  },
+  {
+    id: "giraffe",
+    icon: "animals/giraffe",
+    clue: {
+      en: "It is very, very tall, with a long, long neck.",
+      nl: "Het is heel erg lang, met een lange, lange nek.",
+    },
+    reveal: { en: "It's a giraffe!", nl: "Het is een giraf!" },
+    questions: [
+      q("Long neck! Can it stretch?", "Lange nek! Kan hij rekken?", [all("stretch")]),
+      q("What does a giraffe eat?", "Wat eet een giraf?", [all("nod")], { gift: "food/leaves" }),
+      q("Can the giraffe wiggle its ears?", "Kan de giraf met zijn oren wiebelen?", ears("wiggle")),
+      q("Can it blink?", "Kan hij knipperen?", [part("eyes", "blink")]),
+    ],
+  },
+  {
     id: "car",
     icon: "vehicles/car",
     clips: ["car"],
@@ -422,6 +570,59 @@ export const visitors: Visitor[] = [
       }),
       q("Sail away!", "Wegvaren!", [all("swim")]),
       q("Wave the flag!", "Zwaai met de vlag!", [part("flag", "wiggle", { origin: "0% 50%" })]),
+    ],
+  },
+  {
+    id: "fire-truck",
+    icon: "vehicles/fire-truck",
+    clips: ["fire-truck", "fire-truck-wail"],
+    clue: {
+      en: "It is big and red. It helps put out fires.",
+      nl: "Hij is groot en rood. Hij helpt branden blussen.",
+    },
+    reveal: { en: "It's a fire truck!", nl: "Het is een brandweerauto!" },
+    questions: [
+      q("Nee naw! Siren on!", "Tatuu! Sirene aan!", [part("light", "flash")], {
+        sound: "fire-truck",
+      }),
+      q(
+        "Woooo eeeen! Here it comes!",
+        "Woeoeoe iiieee! Daar komt hij!",
+        [part("light", "flash"), all("drive")],
+        {
+          sound: "fire-truck-wail",
+        },
+      ),
+      q("Raise the ladder!", "Ladder omhoog!", [part("ladder", "raise")]),
+      q("Let's drive to the fire!", "Rijden naar de brand!", [part("wheel", "spin"), all("drive")]),
+    ],
+  },
+  {
+    id: "helicopter",
+    icon: "vehicles/helicopter",
+    clips: ["helicopter"],
+    clue: {
+      en: "It flies, and it has a big spinning blade on top.",
+      nl: "Hij vliegt, en hij heeft een grote draaiende wiek bovenop.",
+    },
+    reveal: { en: "It's a helicopter!", nl: "Het is een helikopter!" },
+    questions: [
+      q(
+        "Spin the rotor!",
+        "Laat de wiek draaien!",
+        [part("rotor", "whirl"), part("tail-rotor", "spin")],
+        {
+          sound: true,
+        },
+      ),
+      q("Lift off! Up, up, up!", "Opstijgen! Omhoog, omhoog!", [
+        all("hover"),
+        part("rotor", "whirl"),
+        part("tail-rotor", "spin"),
+      ]),
+      q("Where is the little tail rotor?", "Waar is de kleine staartrotor?", [
+        part("tail-rotor", "spin"),
+      ]),
     ],
   },
   {
