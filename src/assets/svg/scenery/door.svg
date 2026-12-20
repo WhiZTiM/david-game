@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>door</title>
+  <g data-part="panel" stroke="#3b3346" stroke-width="5" stroke-linejoin="round">
+    <path d="M40 192 V68 Q40 8 100 8 Q160 8 160 68 V192Z" fill="#e0605a"/>
+    <path d="M58 98 V70 Q58 28 100 28 Q142 28 142 70 V98Z" fill="#ec8a80"/>
+    <rect x="58" y="114" width="84" height="62" rx="8" fill="#ec8a80"/>
+  </g>
+  <g data-part="knob">
+    <circle cx="147" cy="106" r="9" fill="#f2c33d" stroke="#3b3346" stroke-width="5"/>
+  </g>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>dog</title>
+  <g data-part="head" stroke="#3b3346" stroke-width="5">
+    <ellipse cx="100" cy="98" rx="64" ry="72" fill="#f6e3b4"/>
+    <ellipse cx="126" cy="82" rx="22" ry="26" fill="#d9a066" stroke="none"/>
+    <ellipse cx="100" cy="130" rx="36" ry="28" fill="#fff" stroke="none"/>
+  </g>
+  <g data-part="ears" fill="#a9744f" stroke="#3b3346" stroke-width="5" stroke-linejoin="round">
+    <path d="M60 38 Q22 34 16 84 Q12 128 34 128 Q54 124 54 84Z"/>
+    <path d="M140 38 Q178 34 184 84 Q188 128 166 128 Q146 124 146 84Z"/>
+  </g>
+  <g data-part="eyes" fill="#3b3346">
+    <circle cx="76" cy="84" r="8"/>
+    <circle cx="124" cy="84" r="8"/>
+  </g>
+  <g data-part="mouth" stroke="#3b3346" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M90 142 V158 Q100 176 110 158 V142Z" fill="#e0605a"/>
+    <path d="M78 136 Q88 148 100 136 Q112 148 122 136" fill="none"/>
+    <path d="M100 120 V136" fill="none"/>
+    <ellipse cx="100" cy="114" rx="14" ry="10" fill="#3b3346"/>
+  </g>
+</svg>

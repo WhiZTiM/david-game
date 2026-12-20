@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>lion</title>
+  <g data-part="mane" fill="#d9822b" stroke="#3b3346" stroke-width="5" stroke-linejoin="round">
+    <path d="M100 12 Q122 8 132 24 Q154 20 160 42 Q182 48 178 72 Q196 88 184 106 Q192 130 172 140 Q168 164 146 164 Q132 186 112 178 Q100 190 88 178 Q68 186 54 164 Q32 164 28 140 Q8 130 16 106 Q4 88 22 72 Q18 48 40 42 Q46 20 68 24 Q78 8 100 12Z"/>
+  </g>
+  <g data-part="ears" fill="#f2c33d" stroke="#3b3346" stroke-width="5">
+    <circle cx="56" cy="56" r="15"/>
+    <circle cx="144" cy="56" r="15"/>
+  </g>
+  <g data-part="head">
+    <circle cx="100" cy="102" r="54" fill="#f2c33d" stroke="#3b3346" stroke-width="5"/>
+    <ellipse cx="100" cy="126" rx="30" ry="22" fill="#f6e3b4"/>
+  </g>
+  <g data-part="eyes" fill="#3b3346">
+    <circle cx="80" cy="92" r="8"/>
+    <circle cx="120" cy="92" r="8"/>
+  </g>
+  <g data-part="mouth" stroke="#3b3346" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M88 108 H112 L100 122Z" fill="#3b3346"/>
+    <path d="M82 130 Q92 142 100 130 Q108 142 118 130 M100 122 V130" fill="none"/>
+  </g>
+</svg>

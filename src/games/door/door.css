@@ -1,0 +1,63 @@
+.door-scene {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  perspective: 200vmin;
+  /* ground */
+  background: linear-gradient(var(--sky) 78%, #bfe0b0 78%);
+}
+
+.door-scene svg {
+  display: block;
+  width: 100%;
+}
+
+.door-panel,
+.door-visitor,
+.door-ending {
+  position: absolute;
+  left: 50%;
+}
+
+.door-panel {
+  width: 76vmin;
+  bottom: 14%;
+  margin-left: -38vmin;
+  /* the hinge: the door's left edge inside its square artwork */
+  transform-origin: 20% 50%;
+  transition: transform 0.9s ease-in-out;
+}
+
+.door-visitor {
+  width: 44vmin;
+  bottom: 18%;
+  margin-left: -22vmin;
+  transition: transform 0.9s ease-out;
+}
+
+.door-scene[data-state="open"] .door-visitor {
+  transform: translateX(4vmin) scale(1.25);
+}
+
+.door-scene[data-level="1"][data-state="closed"] .door-visitor {
+  transform: translateX(16vmin);
+}
+
+.door-scene[data-state="open"] .door-panel {
+  transform: rotateY(-105deg);
+}
+
+.door-ending {
+  width: 50vmin;
+  top: 12%;
+  margin-left: -25vmin;
+  text-align: center;
+  font-size: 4vmin;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .door-panel,
+  .door-visitor {
+    transition: none;
+  }
+}

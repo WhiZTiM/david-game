@@ -1,5 +1,7 @@
 import { games } from "./games/registry";
+import { createAudio } from "./lib/audio";
 import { type InputHandlers, listen } from "./lib/input";
+import { loadPlayer } from "./lib/player";
 import { galleryPage, menuPage } from "./shell/pages";
 import "./style.css";
 
@@ -24,7 +26,14 @@ function render(stage: HTMLElement): void {
       },
     };
     listen(goToMenu, signal);
-    game.start({ stage, signal, input: (handlers) => listen(handlers, signal) });
+    const player = loadPlayer();
+    game.start({
+      stage,
+      player,
+      signal,
+      audio: createAudio(player.language, signal),
+      input: (handlers) => listen(handlers, signal),
+    });
   } else {
     stage.append(route === "gallery" ? galleryPage() : menuPage(games));
   }

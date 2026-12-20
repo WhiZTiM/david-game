@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>car</title>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round">
+    <path d="M48 92 L66 54 Q70 46 80 46 H124 Q132 46 138 54 L158 92Z" fill="#e0605a"/>
+    <path d="M14 104 Q14 90 28 90 H164 Q186 94 186 116 V134 Q186 142 178 142 H22 Q14 142 14 134Z" fill="#e0605a"/>
+  </g>
+  <g data-part="windows" fill="#cfeafa" stroke="#3b3346" stroke-width="5" stroke-linejoin="round">
+    <path d="M64 90 L78 60 H98 V90Z"/>
+    <path d="M110 90 V60 H124 L142 90Z"/>
+  </g>
+  <g data-part="lights" stroke="#3b3346" stroke-width="5">
+    <circle cx="174" cy="114" r="8" fill="#fbe08a"/>
+  </g>
+  <g data-part="wheels" stroke="#3b3346" stroke-width="5">
+    <circle cx="56" cy="142" r="24" fill="#6b5b7a"/>
+    <circle cx="144" cy="142" r="24" fill="#6b5b7a"/>
+    <circle cx="56" cy="142" r="9" fill="#fff"/>
+    <circle cx="144" cy="142" r="9" fill="#fff"/>
+  </g>
+</svg>

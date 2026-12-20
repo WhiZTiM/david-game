@@ -1,12 +1,12 @@
 # Plan: six games to play together
 
-Status: draft
+Status: in progress
 
 **Goal:** six short games that get a child and an adult talking, built one at a time so David can play after step 1.
 
 ## Order of work
 
-- [ ] **1. Who's Behind the Door?** Hear a sound or see a tail, guess, press any key to open. Starts with 6 things he loves: cow, dog, duck, lion, car, airplane. Harder: smaller clues, then spoken clues ("It's big and says roar").
+- [x] **1. Who's Behind the Door?** Hear a sound or see a tail, guess, press any key to open. Starts with 6 things he loves: cow, dog, duck, lion, car, airplane. Harder: smaller clues, then spoken clues ("It's big and says roar").
 - [ ] **Play it with him** for a few days and write down what happened in `.agents/notes/`. Adjust the rest of this plan first.
 - [ ] **2. Take Off!** (2D, replaces Ready, Steady, Go!) The adult calls, he answers and presses: "V1" → "Rotate!" and the nose lifts; "Positive rate" → "Gear up!" and the wheels fold. An early press gets a funny wobble. Easier: a car with "ready, steady, go!" Harder: longer waits, then landing with "gear down".
 - [ ] **3. Help Teddy.** Left or right key picks one of two items. Starts with 6 situations, such as rain: boots or spoon. A silly pick plays out (wet Teddy), then he tries again. Harder: closer choices, then two items in a row.

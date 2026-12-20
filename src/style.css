@@ -50,3 +50,33 @@ body {
 .card:focus-visible {
   outline: 1vmin solid var(--ink);
 }
+
+.settings {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2vmin;
+  margin-top: 5vmin;
+}
+
+.settings input,
+.settings select {
+  padding: 0.5em;
+  border: 2px solid var(--ink);
+  border-radius: 0.6em;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+}
+
+.prompt {
+  position: fixed;
+  inset: auto 0 0;
+  margin: 0;
+  padding: 1.5vmin 3vmin;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 3vmin;
+  font-size: max(16px, 2vmin);
+}
