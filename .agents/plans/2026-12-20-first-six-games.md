@@ -7,6 +7,7 @@ Status: in progress
 ## Order of work
 
 - [x] **1. Who's Behind the Door?** Now 36 visitors, each with 3-4 follow-up questions whose answer the child's press acts out (a part moves, a sound plays, or food or a toy appears). Hear a sound or see a tail, guess, press any key to open. Starts with 6 things he loves: cow, dog, duck, lion, car, airplane. Harder: smaller clues, then spoken clues ("It's big and says roar").
+- [x] **Traffic Lights** (added on request) A light at a one-lane junction. Space changes it: green the cars go, yellow they slow down and stop, red they wait. The adult can let the lights change by themselves from the menu, and ↑ ↓ sets how many cars come. A small simulation in `src/games/traffic/sim/` drives it, so traffic can grow later (more lanes, a crossing road, people walking).
 - [ ] **Play it with him** for a few days and write down what happened in `.agents/notes/`. Adjust the rest of this plan first.
 - [ ] **2. Take Off!** (2D, replaces Ready, Steady, Go!) The adult calls, he answers and presses: "V1" → "Rotate!" and the nose lifts; "Positive rate" → "Gear up!" and the wheels fold. An early press gets a funny wobble. Easier: a car with "ready, steady, go!" Harder: longer waits, then landing with "gear down".
 - [ ] **3. Help Teddy.** Left or right key picks one of two items. Starts with 6 situations, such as rain: boots or spoon. A silly pick plays out (wet Teddy), then he tries again. Harder: closer choices, then two items in a row.

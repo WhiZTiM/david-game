@@ -1,0 +1,213 @@
+/**
+ * A small traffic simulation: one lane, one traffic light, a stream of vehicles.
+ * It knows nothing of the screen. A game sends it commands, calls `update` each
+ * animation frame, draws `vehicles`, and reacts to the events `update` returns.
+ *
+ * Time moves in fixed steps, so a run is the same whatever the frame rate, and tests
+ * can replay it exactly with a seeded `random`.
+ */
+import { CALM, type DriverModel, drive, type Lane, type Vehicle, yellowChoice } from "./driver";
+import { type Light, previousLight, Signal } from "./signal";
+
+export type SimEvent =
+  | { type: "light"; light: Light; by: "command" | "timer" }
+  | { type: "enter"; vehicle: Vehicle }
+  | { type: "leave"; vehicle: Vehicle }
+  /** An emergency vehicle turned its siren on. */
+  | { type: "siren"; vehicle: Vehicle };
+
+/** A kind of vehicle that may come along, and how often compared with the others. */
+export interface VehicleType {
+  kind: string;
+  length: number;
+  weight: number;
+  /** Emergency vehicles have a siren. */
+  siren?: {
+    /** Chance, from 0 to 1, that it arrives with the siren already on. */
+    arriving: number;
+    /** Seconds it waits standing still before it turns the siren on. */
+    patience: number;
+  };
+}
+
+export interface SimulationOptions {
+  lane: Lane;
+  fleet: VehicleType[];
+  light?: Light;
+  /** How busy the road is, from 1 (very quiet) to 5 (very busy). */
+  busy?: number;
+  model?: DriverModel;
+  random?: () => number;
+}
+
+/** Seconds per step. */
+export const STEP = 1 / 60;
+/** At most this much time is caught up at once, say after the tab was hidden. */
+const MAX_CATCH_UP = 0.25;
+/** Speed of a vehicle as it comes onto the lane. */
+const ENTRY_SPEED = 120;
+/** Average seconds between arrivals, for each level of busy. */
+export const ARRIVALS = [7, 4.5, 3, 2, 1.3];
+/** Enough to fill the queue off screen; more would only cost time. */
+export const MOST_VEHICLES = 16;
+/** Space at the start of the lane a new vehicle needs to come on. */
+const ENTRY_ROOM = 30;
+
+export class Simulation {
+  readonly lane: Lane;
+  readonly signal: Signal;
+  /** Ordered front to back: the first is furthest along the lane. */
+  vehicles: Vehicle[] = [];
+  /** From 1 (very quiet) to 5 (very busy). */
+  busy: number;
+  /** Seconds simulated so far. */
+  time = 0;
+
+  private readonly fleet: VehicleType[];
+  private readonly model: DriverModel;
+  private readonly random: () => number;
+  private nextId = 0;
+  /** When the next vehicle is due; it comes as soon as there is room. */
+  private nextArrival = 0;
+  private pending = 0;
+  private events: SimEvent[] = [];
+
+  constructor(options: SimulationOptions) {
+    this.lane = options.lane;
+    this.fleet = options.fleet;
+    this.signal = new Signal(options.light ?? "red");
+    this.busy = options.busy ?? 3;
+    this.model = options.model ?? CALM;
+    this.random = options.random ?? Math.random;
+  }
+
+  get light(): Light {
+    return this.signal.light;
+  }
+
+  // Commands
+
+  setLight(light: Light): void {
+    this.signal.set(light);
+    this.events.push({ type: "light", light, by: "command" });
+  }
+
+  nextLight(): void {
+    this.setLight(this.signal.next);
+  }
+
+  previousLight(): void {
+    this.setLight(previousLight(this.light));
+  }
+
+  setTimed(timed: boolean): void {
+    this.signal.setTimed(timed);
+  }
+
+  setBusy(level: number): void {
+    this.busy = Math.max(1, Math.min(ARRIVALS.length, level));
+    this.nextArrival = Math.min(this.nextArrival, this.time + this.arrivalGap());
+  }
+
+  /** Puts `count` vehicles waiting in a queue at the stop line. */
+  queueAtLine(count: number): void {
+    let front = this.lane.stopLine;
+    for (let i = 0; i < count; i++) {
+      const vehicle = this.makeVehicle(front, 0);
+      this.vehicles.push(vehicle);
+      front -= vehicle.length + this.model.gap;
+    }
+  }
+
+  // Time
+
+  /** Lets `seconds` of real time pass, in fixed steps. Returns what happened. */
+  update(seconds: number): SimEvent[] {
+    this.pending = Math.min(this.pending + seconds, MAX_CATCH_UP);
+    while (this.pending >= STEP) {
+      this.pending -= STEP;
+      this.step();
+    }
+    const events = this.events;
+    this.events = [];
+    return events;
+  }
+
+  private step(): void {
+    this.time += STEP;
+    if (this.signal.step(STEP)) {
+      this.events.push({ type: "light", light: this.light, by: "timer" });
+    }
+
+    const before = this.vehicles;
+    this.vehicles = drive(before, this.light, this.lane, STEP, this.model);
+    if (this.vehicles.length < before.length) {
+      const still = new Set(this.vehicles.map((vehicle) => vehicle.id));
+      for (const vehicle of before) {
+        if (!still.has(vehicle.id)) this.events.push({ type: "leave", vehicle });
+      }
+    }
+
+    this.decideYellow();
+    for (const vehicle of this.vehicles) this.wait(vehicle);
+    this.arrive();
+  }
+
+  /** Each driver before the line decides once, when they first see yellow. */
+  private decideYellow(): void {
+    let nearest = true;
+    for (const vehicle of this.vehicles) {
+      if (this.light === "green") vehicle.yellow = undefined;
+      if (this.light !== "yellow") continue;
+      if (vehicle.front > this.lane.stopLine) continue;
+      vehicle.yellow ??= yellowChoice(vehicle, nearest, this.lane, this.random, this.model);
+      nearest = false;
+    }
+  }
+
+  /** Counts how long a vehicle has stood still, and lets an impatient one sound its siren. */
+  private wait(vehicle: Vehicle): void {
+    vehicle.waited = vehicle.speed < 1 ? (vehicle.waited ?? 0) + STEP : 0;
+    const siren = this.typeOf(vehicle)?.siren;
+    if (siren && !vehicle.siren && vehicle.waited >= siren.patience) {
+      vehicle.siren = true;
+      this.events.push({ type: "siren", vehicle });
+    }
+  }
+
+  /** Vehicles come at random times, as soon as there is room once they are due. */
+  private arrive(): void {
+    if (this.time < this.nextArrival || this.vehicles.length >= MOST_VEHICLES) return;
+    const last = this.vehicles.at(-1);
+    if (last && last.front - last.length - this.lane.start < ENTRY_ROOM) return;
+    const vehicle = this.makeVehicle(this.lane.start, ENTRY_SPEED);
+    const siren = this.typeOf(vehicle)?.siren;
+    if (siren && this.random() < siren.arriving) vehicle.siren = true;
+    this.vehicles.push(vehicle);
+    this.events.push({ type: "enter", vehicle });
+    this.nextArrival = this.time + this.arrivalGap();
+  }
+
+  /** A random wait around the average for how busy the road is. */
+  private arrivalGap(): number {
+    const average = ARRIVALS[this.busy - 1] ?? 3;
+    return average * (0.35 + this.random() * 1.3);
+  }
+
+  private typeOf(vehicle: Vehicle): VehicleType | undefined {
+    return this.fleet.find((type) => type.kind === vehicle.kind);
+  }
+
+  private makeVehicle(front: number, speed: number): Vehicle {
+    const total = this.fleet.reduce((sum, type) => sum + type.weight, 0);
+    let roll = this.random() * total;
+    let type = this.fleet[0];
+    for (const candidate of this.fleet) {
+      type = candidate;
+      roll -= candidate.weight;
+      if (roll < 0) break;
+    }
+    if (!type) throw new Error("The fleet is empty");
+    return { id: this.nextId++, kind: type.kind, length: type.length, front, speed };
+  }
+}

@@ -636,13 +636,18 @@ export const visitors: Visitor[] = [
     },
     reveal: { en: "It's a fire truck!", nl: "Het is een brandweerauto!" },
     questions: [
-      q("Nee naw! Siren on!", "Tatuu! Sirene aan!", [part("light", "flash")], {
-        sound: "fire-truck",
-      }),
+      q(
+        "Nee naw! Siren on!",
+        "Tatuu! Sirene aan!",
+        [part("light-red", "flash"), part("light-blue", "flash")],
+        {
+          sound: "fire-truck",
+        },
+      ),
       q(
         "Woooo eeeen! Here it comes!",
         "Woeoeoe iiieee! Daar komt hij!",
-        [part("light", "flash"), all("drive")],
+        [part("light-red", "flash"), part("light-blue", "flash"), all("drive")],
         {
           sound: "fire-truck-wail",
         },

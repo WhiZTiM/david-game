@@ -56,6 +56,9 @@ Adult: Esc menu, → ← step one at a time, Shift → ← skip a whole turn, �
    `context.player` is live: the ⚙ popup can change language or voice mid-game.
    Animate asset parts with `animate(svg, { part, move })` from `src/lib/motion.ts`. Stop
    timers on `context.signal`. Write words as `{ en, nl }`; Dutch is optional.
+   Give the game a `menu` with its buttons and keys; add options of its own with
+   `context.menu`. Anything that runs by itself, such as a timer, is an adult option that
+   starts off.
 4. Add the game to the registry, and an e2e test that plays one full round by keyboard.
 5. Playtest it in a real browser with the `playtest` skill.
 

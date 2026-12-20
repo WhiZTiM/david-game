@@ -23,7 +23,7 @@ function render(root: HTMLElement): void {
 
   if (game) {
     const player = loadPlayer();
-    const drawer = createDrawer(player);
+    const drawer = createDrawer(player, game.menu);
     const escapeKey: InputHandlers = {
       onAdult: (action) => {
         if (action !== "menu") return;
@@ -41,6 +41,7 @@ function render(root: HTMLElement): void {
       signal,
       audio: createAudio(player, signal),
       input: (handlers) => listen(handlers, signal),
+      menu: drawer.add,
     });
   } else {
     root.append(route === "gallery" ? galleryPage() : menuPage(games));

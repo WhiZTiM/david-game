@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>traffic light</title>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="88" y="180" width="24" height="20" fill="#6b5b7a"/>
+    <path d="M60 44 H44 Q44 24 60 22 M140 44 H156 Q156 24 140 22 M60 100 H44 Q44 80 60 78 M140 100 H156 Q156 80 140 78 M60 156 H44 Q44 136 60 134 M140 156 H156 Q156 136 140 134" fill="#4a4458"/>
+    <rect x="58" y="6" width="84" height="178" rx="18" fill="#4a4458"/>
+  </g>
+  <g data-part="lamp-red" stroke="#3b3346" stroke-width="5">
+    <circle cx="100" cy="40" r="24" fill="#e0605a"/>
+    <circle cx="92" cy="32" r="6" fill="#fff" stroke="none" opacity="0.6"/>
+  </g>
+  <g data-part="lamp-yellow" stroke="#3b3346" stroke-width="5">
+    <circle cx="100" cy="96" r="24" fill="#f2c33d"/>
+    <circle cx="92" cy="88" r="6" fill="#fff" stroke="none" opacity="0.6"/>
+  </g>
+  <g data-part="lamp-green" stroke="#3b3346" stroke-width="5">
+    <circle cx="100" cy="152" r="24" fill="#7dbb6b"/>
+    <circle cx="92" cy="144" r="6" fill="#fff" stroke="none" opacity="0.6"/>
+  </g>
+</svg>

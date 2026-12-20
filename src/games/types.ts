@@ -1,5 +1,5 @@
 import type { GameAudio } from "../lib/audio";
-import type { InputHandlers } from "../lib/input";
+import type { AdultAction, InputHandlers } from "../lib/input";
 import type { Player } from "../lib/player";
 
 export interface GameContext {
@@ -13,6 +13,16 @@ export interface GameContext {
   input: (handlers: InputHandlers) => void;
   /** Aborts when the game closes. Pass it to listeners; stop timers on it. */
   signal: AbortSignal;
+  /** Adds a section of the game's own options to the adult's menu. */
+  menu: (title: string, content: HTMLElement) => void;
+}
+
+/** What the adult's menu offers for a game. */
+export interface GameMenu {
+  /** Buttons that do what an adult key does. */
+  controls: [label: string, action: AdultAction][];
+  /** The keys and what they do, listed in the menu. */
+  keys: [keys: string, meaning: string][];
 }
 
 export interface Game {
@@ -22,5 +32,6 @@ export interface Game {
   /** Asset name for the menu card, e.g. "animals/cow" */
   icon: string;
   audience: "toddler" | "adult";
+  menu: GameMenu;
   start: (context: GameContext) => void;
 }

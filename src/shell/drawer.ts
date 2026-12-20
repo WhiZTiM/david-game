@@ -1,21 +1,13 @@
-import { type AdultAction, pauseChild, sendAdult } from "../lib/input";
+import type { GameMenu } from "../games/types";
+import { pauseChild, sendAdult } from "../lib/input";
 import type { Player } from "../lib/player";
 import { settingsForm } from "./settings";
-
-const KEYS: [string, string][] = [
-  ["Space or a letter", "The child's key: open, answer"],
-  ["→  ←", "One step forward or back"],
-  ["Shift + →  ←", "Next or previous door"],
-  ["↑  ↓", "Harder or easier"],
-  ["Enter", "Hear it again"],
-  ["Esc", "Close this menu, or go to the main menu"],
-];
 
 /**
  * The adult's menu, sliding in from the right: game controls, settings and keys.
  * While it is open the child's keys are paused.
  */
-export function createDrawer(player: Player) {
+export function createDrawer(player: Player, menu: GameMenu) {
   const root = document.createElement("div");
   root.className = "drawer";
 
@@ -40,16 +32,9 @@ export function createDrawer(player: Player) {
   const play = section("Play");
   const controls = document.createElement("div");
   controls.className = "drawer-buttons";
-  const actions: [string, AdultAction][] = [
-    ["← Back", "back"],
-    ["Next →", "next"],
-    ["⇤ Previous door", "skip-back"],
-    ["Next door ⇥", "skip"],
-    ["Easier", "easier"],
-    ["Harder", "harder"],
-  ];
-  for (const [label, action] of actions) controls.append(button(label, () => sendAdult(action)));
-  controls.append(button("Hear again", () => sendAdult("repeat")));
+  for (const [label, action] of menu.controls) {
+    controls.append(button(label, () => sendAdult(action)));
+  }
   controls.append(
     button("Main menu", () => {
       location.hash = "#/";
@@ -62,7 +47,8 @@ export function createDrawer(player: Player) {
 
   const keys = section("Keys");
   const list = document.createElement("dl");
-  for (const [key, meaning] of KEYS) {
+  const esc: [string, string] = ["Esc", "Close this menu, or go to the main menu"];
+  for (const [key, meaning] of [...menu.keys, esc]) {
     const term = document.createElement("dt");
     term.textContent = key;
     const description = document.createElement("dd");
@@ -71,7 +57,8 @@ export function createDrawer(player: Player) {
   }
   keys.append(list);
 
-  panel.append(close, play, settings, keys);
+  const own = document.createElement("div");
+  panel.append(close, play, own, settings, keys);
   root.append(toggle, backdrop, panel);
 
   const setOpen = (open: boolean) => {
@@ -91,6 +78,12 @@ export function createDrawer(player: Player) {
     root,
     isOpen: () => root.classList.contains("open"),
     close: () => setOpen(false),
+    /** A section of the game's own options, shown under the play buttons. */
+    add: (title: string, content: HTMLElement) => {
+      const part = section(title);
+      part.append(content);
+      own.append(part);
+    },
   };
 }
 

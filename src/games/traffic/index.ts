@@ -1,0 +1,257 @@
+import { svgAsset } from "../../lib/assets";
+import type { Step } from "../../lib/audio";
+import { animate } from "../../lib/motion";
+import { createPrompt } from "../../lib/prompt";
+import type { Text } from "../../lib/text";
+import type { Game, GameContext } from "../types";
+import type { Vehicle } from "./sim/driver";
+import type { Light } from "./sim/signal";
+import { Simulation, type VehicleType } from "./sim/simulation";
+import "./traffic.css";
+
+export const traffic: Game = {
+  id: "traffic",
+  title: "Traffic Lights",
+  icon: "props/traffic-light",
+  audience: "toddler",
+  menu: {
+    controls: [
+      ["← Previous light", "back"],
+      ["Next light →", "next"],
+      ["Quieter road", "easier"],
+      ["Busier road", "harder"],
+      ["Say it again", "repeat"],
+    ],
+    keys: [
+      ["Space or a letter", "The child's key: change the light"],
+      ["→  ←", "Next or previous light"],
+      ["↑  ↓", "Busier or quieter road"],
+      ["Click a car", "It honks"],
+      ["Enter", "Say it again"],
+    ],
+  },
+  start,
+};
+
+const SVG = "http://www.w3.org/2000/svg";
+const WIDTH = 1000;
+const HEIGHT = 560;
+/** Vehicles are drawn this big; their artwork fills a 200-unit square. */
+const SIZE = 150;
+/** Where each drawing's back and front bumpers sit in its 200-unit square. */
+const BUMPERS: Record<string, [back: number, front: number]> = {
+  "vehicles/car": [14, 186],
+  "vehicles/police-car": [14, 186],
+  "vehicles/fire-truck": [10, 192],
+};
+const WEIGHTS: Record<string, number> = {
+  "vehicles/car": 78,
+  "vehicles/police-car": 12,
+  "vehicles/fire-truck": 10,
+};
+/** Emergency vehicles sometimes arrive with the siren on, and turn it on if kept waiting. */
+const SIREN = { arriving: 0.3, patience: 5 };
+const FLEET: VehicleType[] = Object.entries(BUMPERS).map(([kind, [back, front]]) => ({
+  kind,
+  length: ((front - back) / 200) * SIZE,
+  weight: WEIGHTS[kind] ?? 1,
+  siren: kind === "vehicles/car" ? undefined : SIREN,
+}));
+/** Each kind's horn when clicked, and its siren. */
+const HONKS: Record<string, string> = {
+  "vehicles/car": "honk-car",
+  "vehicles/police-car": "honk-police",
+  "vehicles/fire-truck": "honk-fire-truck",
+};
+const SIRENS: Record<string, string[]> = {
+  "vehicles/police-car": ["police-car"],
+  "vehicles/fire-truck": ["fire-truck-wail", "fire-truck"],
+};
+const BUSY: Text[] = [
+  { en: "Very quiet road", nl: "Heel rustige weg" },
+  { en: "Quiet road", nl: "Rustige weg" },
+  { en: "Some cars", nl: "Een paar auto's" },
+  { en: "Busy road", nl: "Drukke weg" },
+  { en: "Very busy road", nl: "Heel drukke weg" },
+];
+/** Plain cars come in these colours, in turn. */
+const COLORS = ["#e0605a", "#6fb1dc", "#f2c33d", "#7dbb6b", "#a98bd0"];
+
+const WORDS: Record<Light, Text> = {
+  green: { en: "Green! Go!", nl: "Groen! Rijden!" },
+  yellow: { en: "Yellow! Slow down!", nl: "Oranje! Langzaam!" },
+  red: { en: "Red! Stop!", nl: "Rood! Stoppen!" },
+};
+
+function start({ stage, player, audio, input, signal, menu }: GameContext): void {
+  const sim = new Simulation({
+    lane: { start: -20, end: WIDTH + 20, stopLine: 612 },
+    fleet: FLEET,
+    light: "red",
+  });
+  // Start with cars waiting at red, so the first press sends them off.
+  sim.queueAtLine(2);
+
+  const scene = document.createElementNS(SVG, "svg");
+  scene.classList.add("traffic-scene");
+  scene.setAttribute("viewBox", `0 0 ${WIDTH} ${HEIGHT}`);
+  scene.setAttribute("preserveAspectRatio", "xMidYMax slice");
+  scene.innerHTML = `
+    <rect class="traffic-grass" x="-500" y="300" width="${WIDTH + 1000}" height="${HEIGHT}"/>
+    <rect class="traffic-road" x="650" y="300" width="130" height="${HEIGHT}"/>
+    <rect class="traffic-road" x="-500" y="360" width="${WIDTH + 1000}" height="120"/>
+    <path class="traffic-edge" d="M-500 360 H650 M780 360 H${WIDTH + 500} M-500 480 H650 M780 480 H${WIDTH + 500}"/>
+    <rect class="traffic-stop-line" x="${sim.lane.stopLine + 6}" y="364" width="12" height="112"/>
+    <rect class="traffic-pole" x="612" y="240" width="16" height="110" rx="4"/>
+  `;
+  const light = svgAsset("props/traffic-light");
+  for (const [name, value] of Object.entries({ x: 520, y: 40, width: 200, height: 210 })) {
+    light.setAttribute(name, String(value));
+  }
+  light.classList.add("traffic-light");
+  const road = document.createElementNS(SVG, "g");
+  scene.append(light, road);
+  stage.append(scene);
+  const prompt = createPrompt(stage, player, signal);
+
+  const drawn = new Map<number, SVGSVGElement>();
+
+  function vehicleElement(vehicle: Vehicle): SVGSVGElement {
+    const element = svgAsset(vehicle.kind);
+    element.setAttribute("width", String(SIZE));
+    element.setAttribute("height", String(SIZE));
+    element.setAttribute("y", "337");
+    element.classList.add("traffic-car");
+    if (vehicle.kind === "vehicles/car") {
+      const color = COLORS[vehicle.id % COLORS.length] ?? "#e0605a";
+      for (const part of element.querySelectorAll('[data-part="body"] [fill="#e0605a"]')) {
+        part.setAttribute("fill", color);
+      }
+    }
+    return element;
+  }
+
+  function draw(): void {
+    for (const vehicle of sim.vehicles) {
+      const element = drawn.get(vehicle.id);
+      if (!element) continue;
+      const [, front] = BUMPERS[vehicle.kind] ?? [0, 200];
+      element.setAttribute("x", (vehicle.front - (front / 200) * SIZE).toFixed(1));
+      element.dataset.front = vehicle.front.toFixed(0);
+      // Wheels turn with the distance driven.
+      const turn = (vehicle.front / (2 * Math.PI * 18)) * 360;
+      for (const wheel of element.querySelectorAll<SVGElement>('[data-part="wheel"]')) {
+        wheel.style.transform = `rotate(${turn.toFixed(1)}deg)`;
+      }
+    }
+  }
+
+  function add(vehicle: Vehicle): void {
+    const element = vehicleElement(vehicle);
+    // A group around the drawing, so it can hop when it honks.
+    const holder = document.createElementNS(SVG, "g");
+    holder.append(element);
+    holder.addEventListener("click", (event) => {
+      event.stopPropagation(); // a click on a car honks; it doesn't change the light
+      honk(vehicle.kind, holder);
+    });
+    road.append(holder);
+    drawn.set(vehicle.id, element);
+    if (vehicle.siren) sound(vehicle);
+  }
+
+  function honk(kind: string, holder: SVGGElement): void {
+    const clip = HONKS[kind];
+    if (clip) audio.play({ clip });
+    holder.animate(
+      [
+        { transform: "translateY(0)" },
+        { transform: "translateY(-10px)" },
+        { transform: "translateY(0)" },
+        { transform: "translateY(-5px)" },
+        { transform: "translateY(0)" },
+      ],
+      { duration: 450, easing: "ease-out" },
+    );
+  }
+
+  /** Turns on a vehicle's siren: its lights flash, and the siren sounds. */
+  function sound(vehicle: Vehicle): void {
+    drawn.get(vehicle.id)?.classList.add("siren");
+    const clips = SIRENS[vehicle.kind] ?? [];
+    const clip = clips[Math.floor(Math.random() * clips.length)];
+    if (clip) audio.play({ clip });
+  }
+
+  /** Shows the light, and with `announce` says it and plays its sound. */
+  function show(announce: boolean): void {
+    const color = sim.light;
+    scene.dataset.light = color;
+    for (const lamp of ["red", "yellow", "green"] as Light[]) {
+      light.querySelector(`[data-part="lamp-${lamp}"]`)?.classList.toggle("on", lamp === color);
+    }
+    prompt(WORDS[color], [
+      sim.signal.timed
+        ? { en: "Lights change by themselves", nl: "Lichten wisselen vanzelf" }
+        : { en: "Space: change the light", nl: "Spatie: ander licht" },
+      BUSY[sim.busy - 1] ?? { en: "" },
+    ]);
+    if (!announce) return;
+    animate(light, { part: `lamp-${color}`, move: "swell" });
+    const steps: Step[] = [{ say: WORDS[color] }];
+    if (color === "green") steps.push({ clip: "car-go" });
+    audio.play(...steps);
+  }
+
+  for (const vehicle of sim.vehicles) add(vehicle);
+  draw();
+  show(false);
+
+  let last = performance.now();
+  function frame(now: number): void {
+    if (signal.aborted) return;
+    const events = sim.update((now - last) / 1000);
+    last = now;
+    for (const event of events) {
+      if (event.type === "light") show(true);
+      if (event.type === "enter") add(event.vehicle);
+      if (event.type === "siren") sound(event.vehicle);
+      if (event.type === "leave") {
+        drawn.get(event.vehicle.id)?.parentElement?.remove();
+        drawn.delete(event.vehicle.id);
+      }
+    }
+    draw();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  const options = document.createElement("div");
+  options.className = "settings";
+  const label = document.createElement("label");
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.addEventListener("change", () => {
+    sim.setTimed(box.checked);
+    show(false);
+    box.blur(); // the child's Space must not toggle it
+  });
+  label.append("Change by themselves ", box);
+  options.append(label);
+  menu("Lights", options);
+
+  // Light changes show up as events on the next frame.
+  scene.addEventListener("click", () => sim.nextLight(), { signal });
+  input({
+    onChild: () => sim.nextLight(),
+    onAdult: (action) => {
+      if (action === "next" || action === "skip") sim.nextLight();
+      if (action === "back" || action === "skip-back") sim.previousLight();
+      if (action === "harder" || action === "easier") {
+        sim.setBusy(sim.busy + (action === "harder" ? 1 : -1));
+        show(false);
+      }
+      if (action === "repeat") show(true);
+    },
+  });
+}

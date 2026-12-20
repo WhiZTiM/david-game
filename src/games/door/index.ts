@@ -24,6 +24,24 @@ export const door: Game = {
   title: "Who's Behind the Door?",
   icon: "scenery/door",
   audience: "toddler",
+  menu: {
+    controls: [
+      ["← Back", "back"],
+      ["Next →", "next"],
+      ["⇤ Previous door", "skip-back"],
+      ["Next door ⇥", "skip"],
+      ["Easier", "easier"],
+      ["Harder", "harder"],
+      ["Hear again", "repeat"],
+    ],
+    keys: [
+      ["Space or a letter", "The child's key: open, answer"],
+      ["→  ←", "One step forward or back"],
+      ["Shift + →  ←", "Next or previous door"],
+      ["↑  ↓", "Harder or easier"],
+      ["Enter", "Hear it again"],
+    ],
+  },
   start,
 };
 
