@@ -86,6 +86,8 @@ const ears = (move: Motion["move"], origin = "100% 100%"): Motion[] => {
 };
 
 /** Opens the mouth for a moment, as when making its sound. */
+/** Legs that take turns stepping, for animals on two legs. */
+const steps = [part("leg-left", "step"), part("leg-right", "step", { mirror: true })];
 const openMouth = part("mouth-open", "open");
 
 export const visitors: Visitor[] = [
@@ -142,7 +144,7 @@ export const visitors: Visitor[] = [
         { sound: true },
       ),
       q("Flap your wings!", "Klap met je vleugels!", [part("wing", "flap")]),
-      q("Can you waddle like a duck?", "Kun jij waggelen als een eend?", [all("waddle")]),
+      q("Can you waddle like a duck?", "Kun jij waggelen als een eend?", [all("waddle"), ...steps]),
     ],
   },
   {
@@ -278,7 +280,7 @@ export const visitors: Visitor[] = [
         say: { en: "Hello! Hello!", nl: "Hallo! Hallo!" },
       }),
       q("Flap your wings!", "Klap met je vleugels!", [part("wing", "flap")]),
-      q("Can the parrot dance?", "Kan de papegaai dansen?", [all("bob")]),
+      q("Can the parrot dance?", "Kan de papegaai dansen?", [all("bob"), ...steps]),
     ],
   },
   {
@@ -290,7 +292,10 @@ export const visitors: Visitor[] = [
     },
     reveal: { en: "It's a penguin!", nl: "Het is een pinguïn!" },
     questions: [
-      q("Can you waddle like a penguin?", "Kun jij waggelen als een pinguïn?", [all("waddle")]),
+      q("Can you waddle like a penguin?", "Kun jij waggelen als een pinguïn?", [
+        all("waddle"),
+        ...steps,
+      ]),
       q("Flap your flippers!", "Klap met je vleugeltjes!", [
         part("wing-left", "flap"),
         part("wing-right", "flap", { mirror: true }),
@@ -316,7 +321,7 @@ export const visitors: Visitor[] = [
         { gift: "food/fish" },
       ),
       q("Flap your wings!", "Klap met je vleugels!", [part("wing", "flap")]),
-      q("Long legs! Can it walk?", "Lange poten! Kan hij lopen?", [all("waddle")]),
+      q("Long legs! Can it walk?", "Lange poten! Kan hij lopen?", [all("waddle"), ...steps]),
     ],
   },
   {

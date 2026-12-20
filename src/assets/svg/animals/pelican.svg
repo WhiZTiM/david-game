@@ -1,7 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
   <title>pelican</title>
-  <g data-part="legs" stroke="#d9822b" stroke-width="7" stroke-linecap="round" fill="none">
-    <path d="M74 150 V186 H62 M96 150 V186 H84"/>
+  <g data-part="leg-left" stroke="#d9822b" stroke-width="7" stroke-linecap="round" fill="none">
+    <path d="M74 150 V186 H62"/>
+  </g>
+  <g data-part="leg-right" stroke="#d9822b" stroke-width="7" stroke-linecap="round" fill="none">
+    <path d="M96 150 V186 H84"/>
   </g>
   <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
     <ellipse cx="82" cy="124" rx="56" ry="38" fill="#fff"/>

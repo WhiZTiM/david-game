@@ -24,6 +24,7 @@ export type Move =
   | "roll"
   | "shake"
   | "spin"
+  | "step"
   | "stretch"
   | "swim"
   | "swell"
@@ -247,6 +248,26 @@ const RECIPES: Record<Move, Recipe> = {
     origin: "50% 50%",
   },
   /** Stretches tall and back, like a giraffe's neck. */
+  /**
+   * Lifts a leg twice, in time with waddle. Mirrored, it lifts in between, so a
+   * `-left` and a mirrored `-right` leg take turns.
+   */
+  step: {
+    frames: (s) => {
+      const lifts = s > 0 ? [0.2, 0.6] : [0.4, 0.8];
+      return [
+        { transform: "translateY(0)", offset: 0 },
+        ...lifts.flatMap((at) => [
+          { transform: "translateY(0)", offset: at - 0.1 },
+          { transform: "translateY(-12px)", offset: at },
+          { transform: "translateY(0)", offset: at + 0.1 },
+        ]),
+        { transform: "translateY(0)", offset: 1 },
+      ];
+    },
+    duration: 1200,
+    origin: "50% 100%",
+  },
   stretch: {
     frames: () => t("scaleY(1)", "scaleY(1.25)", "scaleY(1.25)", "scaleY(1)"),
     duration: 1400,

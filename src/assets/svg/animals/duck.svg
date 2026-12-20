@@ -1,13 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
   <title>duck</title>
-  <g data-part="feet" fill="#d9822b" stroke="#3b3346" stroke-width="5" stroke-linejoin="round">
-    <path d="M82 162 V176 L66 186 H100 V162Z"/>
-    <path d="M116 162 V176 L104 186 H136 V162Z"/>
-  </g>
   <g data-part="body" fill="#f2c33d" stroke="#3b3346" stroke-width="5" stroke-linejoin="round">
     <path d="M20 92 Q40 108 78 102 H132 Q168 112 160 138 Q148 170 98 170 Q32 168 20 92Z"/>
     <circle cx="126" cy="62" r="46"/>
     <path d="M100 99 Q126 112 154 99 L150 116 H98Z" stroke="none"/>
+  </g>
+  <g data-part="leg-left" fill="#d9822b" stroke="#3b3346" stroke-width="5" stroke-linejoin="round">
+    <path d="M82 162 V176 L66 186 H100 V162Z"/>
+  </g>
+  <g data-part="leg-right" fill="#d9822b" stroke="#3b3346" stroke-width="5" stroke-linejoin="round">
+    <path d="M116 162 V176 L104 186 H136 V162Z"/>
   </g>
   <g data-part="wing">
     <path d="M56 120 Q88 112 116 124 Q104 154 78 150 Q60 144 56 120Z" fill="#fbe08a" stroke="#3b3346" stroke-width="5" stroke-linejoin="round"/>
