@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>woolly hat</title>
+  <g data-part="hat" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="100" cy="36" r="22" fill="#fff"/>
+    <path d="M28 146 Q26 56 100 54 Q174 56 172 146Z" fill="#e0605a"/>
+    <path d="M37 98 Q100 82 163 98 L167 120 Q100 104 33 120Z" fill="#f2c33d"/>
+    <rect x="20" y="132" width="160" height="40" rx="16" fill="#fff"/>
+    <path d="M44 140 V164 M68 140 V164 M92 140 V164 M116 140 V164 M140 140 V164 M160 140 V164" stroke-width="3" stroke="#9aa7b4"/>
+  </g>
+</svg>

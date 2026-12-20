@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>blanket</title>
+  <g data-part="blanket" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="18" y="48" width="164" height="112" rx="14" fill="#6b5b7a"/>
+    <path d="M58 50 V158 M100 50 V158 M142 50 V158 M20 86 H180 M20 122 H180" stroke="#f2c33d" stroke-width="10" stroke-linecap="butt" opacity="0.85"/>
+    <rect x="18" y="48" width="164" height="112" rx="14" fill="none"/>
+    <path d="M18 86 Q8 86 8 104 Q8 122 18 122 M18 122 Q8 122 8 140 Q8 158 18 158" fill="#6b5b7a"/>
+  </g>
+</svg>

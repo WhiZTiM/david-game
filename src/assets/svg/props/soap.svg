@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>soap</title>
+  <g data-part="soap" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M30 128 Q30 112 48 112 H152 Q170 112 170 128 V146 Q170 166 150 166 H50 Q30 166 30 146Z" fill="#e69a9a"/>
+    <rect x="30" y="100" width="140" height="44" rx="20" fill="#f4b6b6"/>
+    <ellipse cx="100" cy="122" rx="40" ry="10" fill="#fff" stroke="none" opacity="0.6"/>
+  </g>
+  <g data-part="bubbles" fill="#fff" stroke="#6fb1dc" stroke-width="4">
+    <circle cx="66" cy="76" r="16"/>
+    <circle cx="104" cy="56" r="20"/>
+    <circle cx="140" cy="78" r="12"/>
+    <circle cx="150" cy="40" r="9"/>
+    <path d="M58 70 Q62 64 68 64 M96 48 Q100 42 108 42" fill="none" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>scarf</title>
+  <g data-part="scarf" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M120 96 L150 92 L162 170 L130 176Z" fill="#7dbb6b"/>
+    <path d="M128 120 L155 116 M132 146 L159 142" stroke="#fff" stroke-width="9" stroke-linecap="butt"/>
+    <path d="M130 176 L128 192 M141 175 L141 191 M152 173 L154 189 M162 170 L166 186" stroke-width="4"/>
+    <path d="M20 62 Q100 102 180 62 L182 94 Q100 136 18 94Z" fill="#7dbb6b"/>
+    <path d="M60 77 L58 109 M100 84 V118 M140 77 L142 109" stroke="#fff" stroke-width="9" stroke-linecap="butt"/>
+    <path d="M20 62 Q100 102 180 62 L182 94 Q100 136 18 94Z" fill="none"/>
+    <path d="M104 92 Q126 86 132 100 Q126 116 104 114Z" fill="#7dbb6b"/>
+  </g>
+</svg>

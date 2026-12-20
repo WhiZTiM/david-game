@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>bowl</title>
+  <g data-part="steam" opacity="0" fill="none" stroke="#9aa7b4" stroke-width="6" stroke-linecap="round">
+    <path d="M78 50 Q68 38 78 26 Q88 14 78 2 M122 50 Q112 38 122 26 Q132 14 122 2"/>
+  </g>
+  <g data-part="bowl" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M28 98 Q36 58 100 56 Q164 58 172 98Z" fill="#f6e3b4"/>
+    <circle cx="86" cy="70" r="8" fill="#e0605a"/>
+    <circle cx="110" cy="66" r="8" fill="#6b5b7a"/>
+    <circle cx="126" cy="78" r="7" fill="#e0605a"/>
+    <path d="M14 98 H186 Q182 172 100 174 Q18 172 14 98Z" fill="#6fb1dc"/>
+    <path d="M44 124 Q100 140 156 124" fill="none" stroke="#fff" stroke-width="8"/>
+  </g>
+</svg>

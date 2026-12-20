@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>towel</title>
+  <g data-part="towel" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M48 40 H152 V172 H48Z" fill="#4f8fbf"/>
+    <path d="M56 172 V184 M70 172 V184 M84 172 V184 M98 172 V184 M112 172 V184 M126 172 V184 M140 172 V184" stroke-width="4"/>
+    <path d="M14 40 H186" stroke-width="10"/>
+    <path d="M40 40 Q40 26 54 26 H146 Q160 26 160 40 V138 H40Z" fill="#6fb1dc"/>
+    <path d="M42 108 H158 M42 122 H158" stroke="#fff" stroke-width="7" stroke-linecap="butt"/>
+    <path d="M40 40 Q40 26 54 26 H146 Q160 26 160 40 V138 H40Z" fill="none"/>
+    <path d="M48 138 V150 M62 138 V150 M76 138 V150 M90 138 V150 M104 138 V150 M118 138 V150 M132 138 V150 M146 138 V150" stroke-width="4"/>
+  </g>
+</svg>

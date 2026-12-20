@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>teddy</title>
+  <g stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <g data-part="ear-left">
+      <circle cx="56" cy="32" r="19" fill="#c98d55"/>
+      <circle cx="56" cy="32" r="9" fill="#f4b6b6" stroke="none"/>
+    </g>
+    <g data-part="ear-right">
+      <circle cx="144" cy="32" r="19" fill="#c98d55"/>
+      <circle cx="144" cy="32" r="9" fill="#f4b6b6" stroke="none"/>
+    </g>
+    <g data-part="body">
+      <ellipse cx="100" cy="142" rx="47" ry="44" fill="#c98d55"/>
+      <g data-part="tummy">
+        <ellipse cx="100" cy="148" rx="27" ry="27" fill="#f6e3b4"/>
+      </g>
+    </g>
+    <g data-part="arm-left">
+      <ellipse cx="54" cy="136" rx="15" ry="27" transform="rotate(32 54 136)" fill="#c98d55"/>
+      <ellipse cx="45" cy="150" rx="8" ry="7" fill="#f6e3b4" stroke="none"/>
+    </g>
+    <g data-part="arm-right">
+      <ellipse cx="146" cy="136" rx="15" ry="27" transform="rotate(-32 146 136)" fill="#c98d55"/>
+      <ellipse cx="155" cy="150" rx="8" ry="7" fill="#f6e3b4" stroke="none"/>
+    </g>
+    <g data-part="leg-left">
+      <ellipse cx="66" cy="174" rx="24" ry="19" fill="#c98d55"/>
+      <ellipse cx="64" cy="177" rx="12" ry="10" fill="#f6e3b4" stroke-width="3"/>
+    </g>
+    <g data-part="leg-right">
+      <ellipse cx="134" cy="174" rx="24" ry="19" fill="#c98d55"/>
+      <ellipse cx="136" cy="177" rx="12" ry="10" fill="#f6e3b4" stroke-width="3"/>
+    </g>
+    <g data-part="head">
+      <circle cx="100" cy="66" r="46" fill="#c98d55"/>
+      <ellipse cx="100" cy="86" rx="23" ry="17" fill="#f6e3b4"/>
+      <circle cx="68" cy="82" r="7" fill="#f4b6b6" stroke="none"/>
+      <circle cx="132" cy="82" r="7" fill="#f4b6b6" stroke="none"/>
+      <ellipse cx="100" cy="78" rx="9" ry="6.5" fill="#3b3346"/>
+      <path d="M100 84 V90 M90 90 Q95 96 100 90 Q105 96 110 90" fill="none" stroke-width="4"/>
+    </g>
+    <g data-part="eyes" stroke="none">
+      <circle cx="81" cy="60" r="7" fill="#3b3346"/>
+      <circle cx="119" cy="60" r="7" fill="#3b3346"/>
+      <circle cx="83.5" cy="57.5" r="2.6" fill="#fff"/>
+      <circle cx="121.5" cy="57.5" r="2.6" fill="#fff"/>
+    </g>
+    <g data-part="eyes-closed" opacity="0" fill="none" stroke-width="4">
+      <path d="M73 60 Q81 67 89 60 M111 60 Q119 67 127 60"/>
+    </g>
+    <g data-part="mouth-open" opacity="0">
+      <ellipse cx="100" cy="94" rx="10" ry="9" fill="#3b3346" stroke-width="3"/>
+      <ellipse cx="100" cy="98" rx="6" ry="4" fill="#e0605a" stroke="none"/>
+    </g>
+    <g data-part="mud" opacity="0" fill="#6b4a32" stroke="none">
+      <ellipse cx="72" cy="46" rx="9" ry="6" transform="rotate(-20 72 46)"/>
+      <circle cx="128" cy="96" r="6"/>
+      <ellipse cx="90" cy="140" rx="8" ry="6"/>
+      <circle cx="112" cy="160" r="5"/>
+      <ellipse cx="138" cy="122" rx="7" ry="5"/>
+      <ellipse cx="62" cy="180" rx="7" ry="5"/>
+      <circle cx="118" cy="34" r="5"/>
+    </g>
+    <g data-part="sweat" opacity="0" fill="#fff" stroke-width="3">
+      <path d="M60 46 Q53 58 60 61 Q67 58 60 46Z"/>
+      <path d="M144 52 Q137 64 144 67 Q151 64 144 52Z"/>
+    </g>
+    <g data-part="drips" opacity="0" fill="#6fb1dc" stroke-width="3">
+      <path d="M78 22 Q71 34 78 37 Q85 34 78 22Z"/>
+      <path d="M118 16 Q111 28 118 31 Q125 28 118 16Z"/>
+      <path d="M40 60 Q33 72 40 75 Q47 72 40 60Z"/>
+      <path d="M162 70 Q155 82 162 85 Q169 82 162 70Z"/>
+      <path d="M100 2 Q93 14 100 17 Q107 14 100 2Z"/>
+    </g>
+  </g>
+</svg>

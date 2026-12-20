@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>sunglasses</title>
+  <g data-part="frame" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M24 86 L8 74 M176 86 L192 74" fill="none" stroke-width="9"/>
+    <path d="M88 94 Q100 82 112 94" fill="none" stroke-width="9"/>
+    <rect x="16" y="76" width="78" height="58" rx="24" fill="#e0605a"/>
+    <rect x="106" y="76" width="78" height="58" rx="24" fill="#e0605a"/>
+    <rect x="26" y="86" width="58" height="38" rx="16" fill="#3b3346" stroke="none"/>
+    <rect x="116" y="86" width="58" height="38" rx="16" fill="#3b3346" stroke="none"/>
+    <path d="M38 112 L56 94 M128 112 L146 94" fill="none" stroke="#fff" stroke-width="6" opacity="0.8"/>
+  </g>
+</svg>

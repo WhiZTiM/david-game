@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>umbrella</title>
+  <g data-part="handle" fill="none" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 96 V166 Q100 186 118 186 Q134 186 134 170" stroke-width="13"/>
+    <path d="M100 96 V166 Q100 186 118 186 Q134 186 134 170" stroke="#a9744f" stroke-width="5"/>
+  </g>
+  <g data-part="canopy" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 6 V20"/>
+    <path d="M12 98 Q12 24 100 18 Q188 24 188 98 Q173 82 159 98 Q144 82 129 98 Q114 82 100 98 Q86 82 71 98 Q56 82 41 98 Q27 82 12 98Z" fill="#e0605a"/>
+    <path d="M100 18 Q74 40 71 98 Q86 82 100 98 Q114 82 129 98 Q126 40 100 18Z" fill="#f2c33d"/>
+    <path d="M100 18 Q30 40 12 98 M100 18 Q170 40 188 98" fill="none" stroke-width="3"/>
+  </g>
+</svg>

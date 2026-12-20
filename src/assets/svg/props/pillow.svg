@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>pillow</title>
+  <g data-part="pillow" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M18 54 Q100 70 182 54 Q168 100 182 146 Q100 130 18 146 Q32 100 18 54Z" fill="#fff"/>
+    <g fill="#6fb1dc" stroke="none">
+      <circle cx="62" cy="86" r="7"/><circle cx="100" cy="100" r="7"/><circle cx="138" cy="86" r="7"/>
+      <circle cx="62" cy="116" r="7"/><circle cx="138" cy="116" r="7"/>
+    </g>
+    <path d="M30 66 Q42 72 40 84 M170 66 Q158 72 160 84 M30 134 Q42 128 40 116 M170 134 Q158 128 160 116" fill="none" stroke="#9aa7b4" stroke-width="3"/>
+  </g>
+</svg>

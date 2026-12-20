@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>sun</title>
+  <g data-part="rays" stroke="#d9822b" stroke-width="12" stroke-linecap="round">
+    <path d="M100 8 V30 M100 170 V192 M8 100 H30 M170 100 H192 M35 35 L51 51 M149 149 L165 165 M165 35 L149 51 M51 149 L35 165"/>
+  </g>
+  <g data-part="face" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="100" cy="100" r="52" fill="#f2c33d"/>
+    <circle cx="82" cy="92" r="6" fill="#3b3346" stroke="none"/>
+    <circle cx="118" cy="92" r="6" fill="#3b3346" stroke="none"/>
+    <path d="M82 114 Q100 128 118 114" fill="none"/>
+    <circle cx="70" cy="110" r="6" fill="#f4b6b6" stroke="none"/>
+    <circle cx="130" cy="110" r="6" fill="#f4b6b6" stroke="none"/>
+  </g>
+</svg>
