@@ -5,7 +5,17 @@
  * side. A few edge keys belong to the adult. Holding or mashing counts as one press.
  */
 export type ChildSide = "left" | "right" | "middle";
-export type AdultAction = "menu" | "next" | "back" | "easier" | "harder" | "repeat";
+export type AdultAction =
+  | "menu"
+  /** One small step: the next question, opening a door, the next door. */
+  | "next"
+  | "back"
+  /** A whole turn at once: Shift with an arrow. */
+  | "skip"
+  | "skip-back"
+  | "easier"
+  | "harder"
+  | "repeat";
 
 const ADULT_KEYS: Record<string, AdultAction> = {
   Escape: "menu",
@@ -27,7 +37,9 @@ const RIGHT_KEYS = new Set(
   ),
 );
 
-export function adultAction(code: string): AdultAction | undefined {
+export function adultAction(code: string, shift = false): AdultAction | undefined {
+  if (shift && code === "ArrowRight") return "skip";
+  if (shift && code === "ArrowLeft") return "skip-back";
   return ADULT_KEYS[code];
 }
 
@@ -76,7 +88,7 @@ export function listen(handlers: InputHandlers, signal: AbortSignal): void {
     "keydown",
     (event) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return; // keep browser shortcuts
-      const action = adultAction(event.code);
+      const action = adultAction(event.code, event.shiftKey);
       const side = childSide(event.code);
       if (!action && !side) return;
       event.preventDefault(); // no scrolling or activating focused links

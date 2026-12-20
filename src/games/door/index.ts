@@ -35,6 +35,8 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
   let rounds = new Rounds(shuffle(visitors), TURNS);
   let open = false;
   let questions: Question[] = [];
+  /** Each visitor's question order, kept so going back shows the same order. */
+  const orders = new Map<Visitor, Question[]>();
   let asking = 0;
   let creature: SVGSVGElement | undefined;
   let gift: HTMLElement | undefined;
@@ -69,20 +71,22 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
       // On the riddle level, the adult can read the clue aloud when the voice is off.
       level === 3 ? visitor.clue : { en: "Who could it be?", nl: "Wie zou het zijn?" },
       {
-        en: `Space or any letter opens · Enter clue again · ↑↓ level ${level} · → skip · Esc menu`,
-        nl: `Letter of spatie opent · Enter nog eens · ↑↓ niveau ${level} · → volgende · Esc menu`,
+        en: `Space or any letter opens · → ← step · Shift → ← door · ↑↓ level ${level} · Enter clue again · Esc menu`,
+        nl: `Letter of spatie opent · → ← stap · Shift → ← deur · ↑↓ niveau ${level} · Enter nog eens · Esc menu`,
       },
     );
     audio.play(...before, ...clueFor(visitor, level));
   }
 
-  function openDoor(visitor: Visitor): void {
+  /** Opens the door at a question. Going back opens quietly, without the reveal. */
+  function openDoor(visitor: Visitor, at: "first" | "last" = "first"): void {
     open = true;
     scene.dataset.state = "open";
-    questions = shuffle(visitor.questions);
-    asking = 0;
+    questions = orders.get(visitor) ?? shuffle(visitor.questions);
+    orders.set(visitor, questions);
+    asking = at === "first" ? 0 : questions.length - 1;
     showQuestion();
-    reveal(visitor);
+    if (at === "first") reveal(visitor);
   }
 
   function reveal(visitor: Visitor): void {
@@ -97,8 +101,8 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
     const last = asking === questions.length - 1;
     const count = `${asking + 1}/${questions.length}`;
     prompt(question.ask, {
-      en: `Space or any letter: answer · → ${last ? "next door" : `next question ${count}`} · Enter hear again · Esc menu`,
-      nl: `Spatie of een letter: antwoord · → ${last ? "volgende deur" : `volgende vraag ${count}`} · Enter nog eens · Esc menu`,
+      en: `Space or any letter: answer · → ${last ? "next door" : `next question ${count}`} · ← back · Shift → ← door · Enter hear again · Esc menu`,
+      nl: `Spatie of een letter: antwoord · → ${last ? "volgende deur" : `volgende vraag ${count}`} · ← terug · Shift → ← deur · Enter nog eens · Esc menu`,
     });
   }
 
@@ -136,10 +140,10 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
       { en: "Who did we see today?", nl: "Wie hebben we gezien?" },
       rounds.canAddTurn
         ? {
-            en: "→ one more · Enter play again · Esc menu",
-            nl: "→ nog eentje · Enter opnieuw · Esc menu",
+            en: "→ one more · ← back · Enter play again · Esc menu",
+            nl: "→ nog eentje · ← terug · Enter opnieuw · Esc menu",
           }
-        : { en: "Enter play again · Esc menu", nl: "Enter opnieuw · Esc menu" },
+        : { en: "← back · Enter play again · Esc menu", nl: "← terug · Enter opnieuw · Esc menu" },
     );
     audio.play({
       say: {
@@ -156,11 +160,39 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
     if (rounds.current && !open) showTurn();
   }
 
+  /** One step: open the door, each question in turn, then the next door. */
   function next(): void {
-    if (open && asking < questions.length - 1) {
+    const visitor = rounds.current;
+    if (visitor && !open) openDoor(visitor);
+    else if (open && asking < questions.length - 1) {
       asking += 1;
       showQuestion();
     } else if (rounds.next()) showTurn();
+  }
+
+  /** The exact reverse of `next`, one step at a time. */
+  function back(): void {
+    if (open && asking > 0) {
+      asking -= 1;
+      showQuestion();
+    } else if (open) {
+      showTurn();
+    } else if (rounds.back()) {
+      showTurn();
+      const visitor = rounds.current;
+      if (visitor) openDoor(visitor, "last");
+    }
+  }
+
+  /** Straight to the next door, closed. */
+  function skip(): void {
+    if (rounds.next()) showTurn();
+  }
+
+  /** Restart an open door; from a closed one, go to the previous door, closed. */
+  function skipBack(): void {
+    if (open) showTurn();
+    else if (rounds.back()) showTurn();
   }
 
   /** The child's key, or the adult's click on the scene. */
@@ -181,7 +213,9 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
     onAdult: (action) => {
       const visitor = rounds.current;
       if (action === "next") next();
-      if (action === "back" && rounds.back()) showTurn();
+      if (action === "back") back();
+      if (action === "skip") skip();
+      if (action === "skip-back") skipBack();
       if (action === "harder") setLevel(1);
       if (action === "easier") setLevel(-1);
       if (action === "repeat") {

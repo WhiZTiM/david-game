@@ -153,3 +153,71 @@ test("the adult can click the door and the visitor", async ({ page }) => {
     )
     .toBeGreaterThan(0);
 });
+
+test("back is the exact reverse of next", async ({ page }) => {
+  await page.goto("/#/play/door");
+  const scene = page.locator(".door-scene");
+  const title = () => scene.locator(".door-visitor title").textContent();
+  const ask = () => page.locator(".prompt span").textContent();
+  await expect(scene).toHaveAttribute("data-state", "closed");
+  const first = await title();
+
+  await page.keyboard.press("Space");
+  const firstQuestion = await ask();
+  await page.keyboard.press("ArrowRight");
+  await expect(scene).toHaveAttribute("data-question", "1");
+  await page.keyboard.press("ArrowLeft");
+  await expect(scene).toHaveAttribute("data-question", "0");
+  expect(await ask()).toBe(firstQuestion);
+  await page.keyboard.press("ArrowLeft");
+  await expect(scene).toHaveAttribute("data-state", "closed");
+  expect(await title()).toBe(first);
+
+  // Through to the next door, then back to the first visitor's last question.
+  await page.waitForTimeout(450); // presses closer together count as mashing
+  await page.keyboard.press("Space");
+  await expect(scene).toHaveAttribute("data-state", "open");
+  while ((await scene.getAttribute("data-state")) === "open")
+    await page.keyboard.press("ArrowRight");
+  await expect(scene).toHaveAttribute("data-state", "closed");
+  expect(await title()).not.toBe(first);
+  await page.keyboard.press("ArrowLeft");
+  await expect(scene).toHaveAttribute("data-state", "open");
+  expect(await title()).toBe(first);
+  expect(Number(await scene.getAttribute("data-question"))).toBeGreaterThan(0);
+
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft"); // at the very start, nothing more happens
+  await expect(scene).toHaveAttribute("data-state", "closed");
+  expect(await title()).toBe(first);
+});
+
+test("→ opens a closed door, and Shift skips whole doors", async ({ page }) => {
+  await page.goto("/#/play/door");
+  const scene = page.locator(".door-scene");
+  const title = () => scene.locator(".door-visitor title").textContent();
+  await expect(scene).toHaveAttribute("data-state", "closed");
+  const first = await title();
+
+  await page.keyboard.press("ArrowRight");
+  await expect(scene).toHaveAttribute("data-state", "open");
+  await expect(scene).toHaveAttribute("data-question", "0");
+
+  await page.keyboard.press("Shift+ArrowRight");
+  await expect(scene).toHaveAttribute("data-state", "closed");
+  const second = await title();
+  expect(second).not.toBe(first);
+
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Shift+ArrowLeft"); // restarts the open door
+  await expect(scene).toHaveAttribute("data-state", "closed");
+  expect(await title()).toBe(second);
+
+  await page.keyboard.press("Shift+ArrowLeft"); // previous door, closed
+  await expect(scene).toHaveAttribute("data-state", "closed");
+  expect(await title()).toBe(first);
+});

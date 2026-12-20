@@ -18,7 +18,8 @@ engine. Ask before adding a runtime dependency.
 6. **Real words, said clearly.** Short, concrete words used in everyday life.
 
 Keys (defined in `src/lib/input.ts`): letters, numbers and space are the child's.
-Adult: Esc menu, → next, ← back, ↑ harder, ↓ easier, Enter repeat.
+Adult: Esc menu, → ← step one at a time, Shift → ← skip a whole turn, ↑ harder,
+↓ easier, Enter repeat.
 
 ## Layout
 

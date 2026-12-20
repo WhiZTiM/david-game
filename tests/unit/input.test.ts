@@ -8,6 +8,13 @@ describe("key mapping", () => {
     expect(childSide("Space")).toBe("middle");
   });
 
+  it("skips whole turns with Shift and an arrow", () => {
+    expect(adultAction("ArrowRight", true)).toBe("skip");
+    expect(adultAction("ArrowLeft", true)).toBe("skip-back");
+    expect(adultAction("ArrowRight")).toBe("next");
+    expect(adultAction("ArrowUp", true)).toBe("harder");
+  });
+
   it("keeps adult keys away from the child", () => {
     for (const code of ["Escape", "ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Enter"]) {
       expect(adultAction(code)).toBeDefined();
