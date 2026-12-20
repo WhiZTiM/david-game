@@ -1,0 +1,53 @@
+.takeoff-scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--sky);
+  cursor: pointer;
+}
+
+.takeoff-scene svg {
+  overflow: visible;
+}
+
+.takeoff-grass {
+  fill: #bfe0b0;
+}
+
+.takeoff-runway {
+  fill: #8d93a0;
+}
+
+.takeoff-edge,
+.takeoff-centre {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 6;
+}
+
+.takeoff-centre {
+  stroke-dasharray: 60 50;
+}
+
+.takeoff-light {
+  fill: #fff;
+}
+
+.takeoff-dark {
+  fill: #3b3346;
+}
+
+.takeoff-vehicle [data-part="wheel"] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.takeoff-ending {
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  width: 36vmin;
+  margin-left: -18vmin;
+  text-align: center;
+  font-size: 4vmin;
+}

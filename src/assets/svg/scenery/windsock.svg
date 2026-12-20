@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>windsock</title>
+  <g data-part="pole" stroke="#3b3346" stroke-width="5" stroke-linecap="round">
+    <path d="M44 186 V40" fill="none"/>
+    <path d="M30 186 H58" fill="none"/>
+  </g>
+  <g data-part="sock" stroke="#3b3346" stroke-width="5" stroke-linejoin="round">
+    <path d="M46 44 L82 48 V92 L46 98 Z" fill="#d9822b"/>
+    <path d="M82 48 L116 53 V86 L82 92 Z" fill="#fff"/>
+    <path d="M116 53 L150 58 V80 L116 86 Z" fill="#d9822b"/>
+    <path d="M150 58 L178 62 V76 L150 80 Z" fill="#fff"/>
+  </g>
+</svg>

@@ -31,7 +31,7 @@ export class Rounds<T> {
 
   /** Returns false when there was nowhere to go. */
   next(): boolean {
-    if (!this.current) {
+    if (this.current === undefined) {
       if (!this.canAddTurn) return false;
       this.planned += 1; // the index already points at the added turn
       return true;

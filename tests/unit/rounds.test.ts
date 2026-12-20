@@ -62,3 +62,11 @@ it("a new pass does not start with the item that ended the last", () => {
     expect(deck.upcoming()[0]).not.toBe(first[2]);
   }
 });
+
+it("counts 0 and other falsy items as turns, not as the end", () => {
+  const rounds = new Rounds([0, 1, 2], 3);
+  expect(rounds.current).toBe(0);
+  rounds.next();
+  expect(rounds.current).toBe(1);
+  expect(rounds.dealt).toEqual([0, 1]);
+});
