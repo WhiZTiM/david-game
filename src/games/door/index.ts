@@ -1,6 +1,6 @@
 import { svgAsset } from "../../lib/assets";
 import type { Step } from "../../lib/audio";
-import { animate } from "../../lib/motion";
+import { animate, resetMotion } from "../../lib/motion";
 import { createPrompt } from "../../lib/prompt";
 import { Rounds, shuffle } from "../../lib/rounds";
 import { withName } from "../../lib/text";
@@ -102,6 +102,7 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
     const question = questions[asking];
     if (!question) return;
     gift?.replaceChildren();
+    if (creature) resetMotion(creature); // a plane that flew away comes back
     scene.dataset.question = String(asking);
     prompt(question.ask, [
       {

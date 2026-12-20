@@ -363,7 +363,7 @@ export const visitors: Visitor[] = [
     },
     reveal: { en: "It's an airplane!", nl: "Het is een vliegtuig!" },
     questions: [
-      q("V1... rotate! Take off!", "V1... rotate! Opstijgen!", [all("fly")], { sound: true }),
+      q("V1... rotate! Take off!", "V1... rotate! Opstijgen!", [all("takeoff")], { sound: true }),
       q("Positive rate... gear up!", "Positive rate... gear up!", [part("gear", "fold")]),
       q("How many windows?", "Hoeveel raampjes?", [part("windows", "flash")]),
     ],

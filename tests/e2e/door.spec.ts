@@ -246,3 +246,52 @@ test("the menu drives the game and pauses the child's keys", async ({ page }) =>
   await page.keyboard.press("Space");
   await expect(scene).toHaveAttribute("data-state", "open");
 });
+
+test.describe("the airplane", () => {
+  test.beforeEach(async ({ page }) => {
+    // Make the airplane the first visitor, and keep its questions in order.
+    const index = visitors.findIndex((visitor) => visitor.id === "airplane");
+    await page.addInitScript((first) => {
+      let calls = 0;
+      Math.random = () => (calls++ === first ? 0 : 0.5);
+    }, index);
+    await page.goto("/#/play/door");
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator(".door-scene")).toHaveAttribute("data-state", "open");
+  });
+
+  const answer = async (page: import("@playwright/test").Page, ask: RegExp) => {
+    while (!ask.test((await page.locator(".prompt-ask").textContent()) ?? "")) {
+      await page.keyboard.press("ArrowRight");
+    }
+    await page.waitForTimeout(450);
+    await page.keyboard.press("Space");
+  };
+
+  test("gear up stays up", async ({ page }) => {
+    await answer(page, /gear up/);
+    await page.waitForTimeout(1500); // well after the fold has finished
+    const height = await page
+      .locator('.door-visitor [data-part="gear"]')
+      .evaluate((gear) => gear.getBoundingClientRect().height);
+    expect(height).toBeLessThan(5);
+
+    await page.keyboard.press("ArrowRight"); // the next question puts it back
+    const after = await page
+      .locator('.door-visitor [data-part="gear"]')
+      .evaluate((gear) => gear.getBoundingClientRect().height);
+    expect(after).toBeGreaterThan(20);
+  });
+
+  test("takes off, shrinks and leaves the screen", async ({ page }) => {
+    await answer(page, /rotate/);
+    const plane = page.locator(".door-visitor svg");
+    const start = await plane.boundingBox();
+    await page.waitForTimeout(5000);
+    const end = await plane.boundingBox();
+    if (!start || !end) throw new Error("no plane");
+    expect(end.width).toBeLessThan(start.width / 3);
+    const viewport = page.viewportSize();
+    expect(end.y + end.height < 0 || end.x > (viewport?.width ?? 0)).toBe(true);
+  });
+});

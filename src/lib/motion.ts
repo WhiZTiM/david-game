@@ -11,7 +11,6 @@ export type Move =
   | "drive"
   | "flap"
   | "flash"
-  | "fly"
   | "fold"
   | "grow"
   | "hop"
@@ -20,6 +19,7 @@ export type Move =
   | "shake"
   | "spin"
   | "swim"
+  | "takeoff"
   | "waddle"
   | "wiggle";
 
@@ -38,6 +38,9 @@ interface Recipe {
   frames: (s: number) => Keyframe[];
   duration: number;
   origin: string;
+  easing?: string;
+  /** Stays at the last frame, e.g. gear that is up stays up, until `resetMotion`. */
+  hold?: true;
 }
 
 const t = (...transforms: string[]): Keyframe[] => transforms.map((transform) => ({ transform }));
@@ -108,25 +111,12 @@ const RECIPES: Record<Move, Recipe> = {
     duration: 1000,
     origin: "50% 50%",
   },
-  fly: {
-    frames: (s) => [
-      { transform: "translate(0, 0) rotate(0)" },
-      { transform: `translate(${10 * s}%, 0) rotate(${-12 * s}deg)`, offset: 0.25 },
-      { transform: `translate(${30 * s}%, -45%) rotate(${-12 * s}deg)`, offset: 0.6 },
-      { transform: "translate(0, 0) rotate(0)" },
-    ],
-    duration: 2600,
-    origin: "50% 50%",
-  },
+  /** Folds up and stays up, like landing gear. */
   fold: {
-    frames: () => [
-      { transform: "scaleY(1)" },
-      { transform: "scaleY(0.05)", offset: 0.25 },
-      { transform: "scaleY(0.05)", offset: 0.75 },
-      { transform: "scaleY(1)" },
-    ],
-    duration: 2400,
+    frames: () => t("scaleY(1)", "scaleY(0.05)"),
+    duration: 900,
     origin: "50% 0%",
+    hold: true,
   },
   grow: { frames: () => t("scale(1)", "scale(1.3)", "scale(1)"), duration: 900, origin: "50% 50%" },
   hop: {
@@ -183,6 +173,22 @@ const RECIPES: Record<Move, Recipe> = {
     duration: 1800,
     origin: "50% 50%",
   },
+  /** Rolls, lifts the nose, climbs off the screen while getting smaller, and stays gone. */
+  takeoff: {
+    frames: (s) => [
+      // the take-off roll speeds up; the rest keeps a steady pace
+      { transform: "translate(0, 0) rotate(0) scale(1)", easing: "ease-in" },
+      { transform: `translate(${25 * s}%, 0) rotate(0) scale(1)`, offset: 0.3 },
+      { transform: `translate(${40 * s}%, 0) rotate(${-12 * s}deg) scale(1)`, offset: 0.45 },
+      { transform: `translate(${90 * s}%, -45%) rotate(${-15 * s}deg) scale(0.7)`, offset: 0.65 },
+      { transform: `translate(${320 * s}%, -260%) rotate(${-15 * s}deg) scale(0.15)` },
+    ],
+    duration: 4000,
+    // pivot on the main wheels, so the nose lifts
+    origin: "43% 77%",
+    easing: "linear",
+    hold: true,
+  },
   waddle: {
     frames: () =>
       t("rotate(0)", "rotate(-9deg)", "rotate(9deg)", "rotate(-9deg)", "rotate(9deg)", "rotate(0)"),
@@ -214,11 +220,19 @@ export function animate(svg: SVGSVGElement, motion: Motion): Animation[] {
     const style = (target as SVGElement).style;
     style.transformBox = "fill-box";
     style.transformOrigin = motion.origin ?? recipe.origin;
+    // Pressing again replays a held move from the start.
+    if (recipe.hold) for (const old of target.getAnimations()) old.cancel();
     return target.animate(recipe.frames(motion.mirror ? -1 : 1), {
       duration: recipe.duration,
-      easing: "ease-in-out",
+      easing: recipe.easing ?? "ease-in-out",
+      fill: recipe.hold ? "forwards" : "none",
     });
   });
+}
+
+/** Puts every part back where it started, ending held moves. */
+export function resetMotion(svg: SVGSVGElement): void {
+  for (const animation of svg.getAnimations({ subtree: true })) animation.cancel();
 }
 
 export const moves = Object.keys(RECIPES) as Move[];
