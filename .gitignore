@@ -166,3 +166,8 @@ playwright-report/
 
 # Family photos and voice recordings
 src/assets/private/
+
+# Editors
+.idea/
+.vscode/
+*.swp
