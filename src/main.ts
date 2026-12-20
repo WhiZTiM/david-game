@@ -3,6 +3,7 @@ import { createAudio } from "./lib/audio";
 import { type InputHandlers, listen } from "./lib/input";
 import { loadPlayer } from "./lib/player";
 import { galleryPage, menuPage } from "./shell/pages";
+import { settingsButton } from "./shell/settings";
 import "./style.css";
 
 const app = document.querySelector<HTMLElement>("#app");
@@ -10,11 +11,11 @@ if (!app) throw new Error("#app is missing from index.html");
 
 let session = new AbortController();
 
-function render(stage: HTMLElement): void {
+function render(root: HTMLElement): void {
   session.abort();
   session = new AbortController();
   const { signal } = session;
-  stage.replaceChildren();
+  root.replaceChildren();
 
   const [, route, id] = location.hash.split("/");
   const game = route === "play" ? games.find((candidate) => candidate.id === id) : undefined;
@@ -27,15 +28,18 @@ function render(stage: HTMLElement): void {
     };
     listen(goToMenu, signal);
     const player = loadPlayer();
+    const stage = document.createElement("div");
+    stage.className = "stage";
+    root.append(stage, settingsButton(player));
     game.start({
       stage,
       player,
       signal,
-      audio: createAudio(player.language, signal),
+      audio: createAudio(player, signal),
       input: (handlers) => listen(handlers, signal),
     });
   } else {
-    stage.append(route === "gallery" ? galleryPage() : menuPage(games));
+    root.append(route === "gallery" ? galleryPage() : menuPage(games));
   }
 }
 

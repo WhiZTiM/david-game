@@ -6,6 +6,8 @@ export interface Player {
   /** Most recent first. */
   recentNames: string[];
   language: Language;
+  /** Spoken words. Off by default: the adult does the talking, the game makes the sounds. */
+  voice: boolean;
 }
 
 const KEY = "player";
@@ -24,6 +26,7 @@ export function parsePlayer(json: string | null): Player {
       ? saved.recentNames.filter((name) => typeof name === "string")
       : [],
     language: saved.language === "nl" ? "nl" : "en",
+    voice: saved.voice === true,
   };
 }
 

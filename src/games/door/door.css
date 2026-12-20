@@ -10,10 +10,12 @@
 .door-scene svg {
   display: block;
   width: 100%;
+  overflow: visible; /* growing parts may leave the picture's square */
 }
 
 .door-panel,
 .door-visitor,
+.door-gift,
 .door-ending {
   position: absolute;
   left: 50%;
@@ -39,12 +41,23 @@
   transform: translateX(4vmin) scale(1.25);
 }
 
-.door-scene[data-level="1"][data-state="closed"] .door-visitor {
+.door-scene[data-peek="true"][data-state="closed"] .door-visitor {
   transform: translateX(16vmin);
 }
 
 .door-scene[data-state="open"] .door-panel {
   transform: rotateY(-105deg);
+}
+
+/* Food or a toy that appears beside the visitor. */
+.door-gift {
+  width: 22vmin;
+  bottom: 16%;
+  margin-left: 30vmin;
+}
+
+.door-gift:empty {
+  display: none;
 }
 
 .door-ending {

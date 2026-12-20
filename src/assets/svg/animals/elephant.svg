@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>elephant</title>
+  <g data-part="ear-left" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="42" cy="86" r="40" fill="#9aa7b4"/>
+    <circle cx="44" cy="88" r="24" fill="#f4b6b6" stroke="none"/>
+  </g>
+  <g data-part="ear-right" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="158" cy="86" r="40" fill="#9aa7b4"/>
+    <circle cx="156" cy="88" r="24" fill="#f4b6b6" stroke="none"/>
+  </g>
+  <g data-part="head" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="100" cy="86" r="56" fill="#9aa7b4"/>
+    <path d="M78 122 Q68 140 80 148 Q84 136 90 128Z M122 122 Q132 140 120 148 Q116 136 110 128Z" fill="#fff"/>
+  </g>
+  <g data-part="trunk" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M86 112 Q84 160 98 186 Q112 192 116 180 Q104 160 114 112Z" fill="#9aa7b4"/>
+    <path d="M94 150 H106 M96 166 H108" fill="none" stroke-width="4"/>
+  </g>
+  <g data-part="eyes" fill="#3b3346">
+    <circle cx="80" cy="80" r="8"/>
+    <circle cx="120" cy="80" r="8"/>
+  </g>
+</svg>

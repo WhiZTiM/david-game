@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>whale</title>
+  <g data-part="spout" opacity="0" fill="none" stroke="#6fb1dc" stroke-width="7" stroke-linecap="round">
+    <path d="M112 56 V24 M112 30 Q96 10 82 22 M112 30 Q128 10 142 22"/>
+  </g>
+  <g data-part="tail" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M52 122 Q32 118 24 96 Q16 82 6 86 Q14 110 26 126 Q14 142 6 160 Q18 164 30 150 Q42 136 54 134Z" fill="#6fb1dc"/>
+  </g>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M40 112 Q40 60 112 60 Q188 60 190 120 Q186 158 120 158 Q68 158 48 132Z" fill="#6fb1dc"/>
+    <path d="M66 142 Q122 168 184 136 Q170 158 120 158 Q84 158 66 142Z" fill="#cfeafa"/>
+    <path d="M98 126 Q110 146 126 134" fill="none"/>
+  </g>
+  <g data-part="eyes" fill="#3b3346">
+    <circle cx="152" cy="104" r="7"/>
+  </g>
+  <g data-part="mouth">
+    <path d="M164 128 Q176 130 184 120" fill="none" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

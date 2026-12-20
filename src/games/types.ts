@@ -5,6 +5,7 @@ import type { Player } from "../lib/player";
 export interface GameContext {
   /** Empty full-window element; the game owns everything inside it. */
   stage: HTMLElement;
+  /** Live: the settings popup can change language or voice mid-game. */
   player: Player;
   /** Speaks and plays clips in the player's language. Stops when the game closes. */
   audio: GameAudio;

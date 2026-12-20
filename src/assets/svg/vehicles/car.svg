@@ -11,10 +11,14 @@
   <g data-part="lights" stroke="#3b3346" stroke-width="5">
     <circle cx="174" cy="114" r="8" fill="#fbe08a"/>
   </g>
-  <g data-part="wheels" stroke="#3b3346" stroke-width="5">
+  <g data-part="wheel" stroke="#3b3346" stroke-width="5">
     <circle cx="56" cy="142" r="24" fill="#6b5b7a"/>
+    <circle cx="56" cy="142" r="10" fill="#fff"/>
+    <path d="M56 126 V158 M40 142 H72" stroke-width="4"/>
+  </g>
+  <g data-part="wheel" stroke="#3b3346" stroke-width="5">
     <circle cx="144" cy="142" r="24" fill="#6b5b7a"/>
-    <circle cx="56" cy="142" r="9" fill="#fff"/>
-    <circle cx="144" cy="142" r="9" fill="#fff"/>
+    <circle cx="144" cy="142" r="10" fill="#fff"/>
+    <path d="M144 126 V158 M128 142 H160" stroke-width="4"/>
   </g>
 </svg>

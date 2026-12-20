@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>shark</title>
+  <g data-part="tail" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M48 110 L12 58 Q34 70 40 100 Q34 126 14 160Z" fill="#9aa7b4"/>
+  </g>
+  <g data-part="fin" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M90 80 Q100 50 112 30 Q118 56 130 80Z" fill="#9aa7b4"/>
+  </g>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M36 110 Q68 72 132 74 Q178 78 194 108 Q178 136 130 138 Q70 142 36 110Z" fill="#9aa7b4"/>
+    <path d="M58 122 Q130 148 188 116 Q174 136 130 138 Q84 140 58 122Z" fill="#fff"/>
+    <path d="M118 94 Q112 106 118 118 M106 96 Q100 106 106 116" fill="none"/>
+    <path d="M76 124 L94 150 L104 128" fill="#9aa7b4"/>
+  </g>
+  <g data-part="eyes" fill="#3b3346">
+    <circle cx="160" cy="96" r="7"/>
+  </g>
+  <g data-part="mouth" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M146 116 Q168 128 186 114 Q170 134 146 116Z" fill="#e0605a"/>
+    <path d="M152 119 L156 125 L161 121 L165 127 L170 122 L175 126 L180 119" fill="#fff" stroke-width="3"/>
+  </g>
+</svg>

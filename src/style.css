@@ -80,3 +80,40 @@ body {
   gap: 3vmin;
   font-size: max(16px, 2vmin);
 }
+
+.stage {
+  height: 100%;
+}
+
+.game-settings {
+  position: fixed;
+  top: 1.5vmin;
+  right: 1.5vmin;
+  text-align: right;
+}
+
+.game-settings button {
+  border: 0;
+  background: none;
+  color: var(--ink);
+  opacity: 0.35;
+  font-size: max(22px, 3vmin);
+  cursor: pointer;
+}
+
+.game-settings button:hover {
+  opacity: 1;
+}
+
+.game-settings-panel {
+  padding: 1em;
+  border-radius: 1em;
+  background: var(--card);
+  box-shadow: 0 0.3em 1.2em #3b334633;
+}
+
+.game-settings-panel .settings {
+  margin: 0;
+  flex-direction: column;
+  align-items: flex-end;
+}

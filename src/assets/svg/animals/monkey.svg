@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>monkey</title>
+  <g data-part="ears" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="36" cy="98" r="22" fill="#a9744f"/>
+    <circle cx="164" cy="98" r="22" fill="#a9744f"/>
+    <circle cx="36" cy="98" r="11" fill="#f4b6b6" stroke="none"/>
+    <circle cx="164" cy="98" r="11" fill="#f4b6b6" stroke="none"/>
+  </g>
+  <g data-part="head">
+    <circle cx="100" cy="98" r="66" fill="#a9744f" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="80" cy="88" r="26" fill="#f6e3b4"/>
+    <circle cx="120" cy="88" r="26" fill="#f6e3b4"/>
+    <ellipse cx="100" cy="128" rx="46" ry="32" fill="#f6e3b4"/>
+    <circle cx="94" cy="116" r="4" fill="#3b3346"/>
+    <circle cx="106" cy="116" r="4" fill="#3b3346"/>
+  </g>
+  <g data-part="eyes" fill="#3b3346">
+    <circle cx="82" cy="88" r="8"/>
+    <circle cx="118" cy="88" r="8"/>
+  </g>
+  <g data-part="mouth">
+    <path d="M76 132 Q100 156 124 132" fill="none" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

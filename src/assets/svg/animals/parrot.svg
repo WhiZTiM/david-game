@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>parrot</title>
+  <g data-part="tail" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M72 128 L44 194 L64 192 L90 136Z" fill="#6fb1dc"/>
+    <path d="M84 132 L72 196 L92 192 L102 136Z" fill="#f2c33d"/>
+  </g>
+  <g data-part="feet" stroke="#3b3346" stroke-width="6" stroke-linecap="round">
+    <path d="M94 162 V180 M112 160 V178" fill="none"/>
+  </g>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="102" cy="116" rx="40" ry="54" fill="#e0605a"/>
+    <circle cx="122" cy="58" r="34" fill="#e0605a"/>
+    <ellipse cx="132" cy="54" rx="14" ry="12" fill="#fff" stroke="none"/>
+  </g>
+  <g data-part="wing" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M80 92 Q122 96 120 150 Q98 170 72 150 Q66 114 80 92Z" fill="#7dbb6b"/>
+    <path d="M76 136 Q96 150 116 138" fill="none"/>
+  </g>
+  <g data-part="beak" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M148 46 Q180 44 176 82 Q164 70 150 72Z" fill="#f6e3b4"/>
+  </g>
+  <g data-part="eyes" fill="#3b3346">
+    <circle cx="134" cy="54" r="6"/>
+  </g>
+</svg>

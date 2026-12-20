@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>grass</title>
+  <g data-part="body" fill="#7dbb6b" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M24 186 Q28 130 52 92 Q48 140 62 186Z"/>
+    <path d="M56 186 Q66 100 100 40 Q90 120 104 186Z"/>
+    <path d="M96 186 Q118 110 160 72 Q128 140 140 186Z"/>
+    <path d="M132 186 Q150 140 182 118 Q164 156 172 186Z"/>
+  </g>
+</svg>

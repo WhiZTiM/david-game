@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>tiger</title>
+  <g data-part="ears" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="48" cy="52" r="22" fill="#e8913a"/>
+    <circle cx="152" cy="52" r="22" fill="#e8913a"/>
+    <circle cx="48" cy="52" r="10" fill="#3b3346" stroke="none"/>
+    <circle cx="152" cy="52" r="10" fill="#3b3346" stroke="none"/>
+  </g>
+  <g data-part="head" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="100" cy="108" rx="76" ry="70" fill="#e8913a"/>
+    <ellipse cx="100" cy="140" rx="40" ry="30" fill="#fff" stroke="none"/>
+  </g>
+  <g data-part="stripes" fill="none" stroke="#3b3346" stroke-width="7" stroke-linecap="round">
+    <path d="M100 42 V62 M84 46 L88 62 M116 46 L112 62 M28 100 L50 104 M30 122 L50 118 M172 100 L150 104 M170 122 L150 118"/>
+  </g>
+  <g data-part="eyes" fill="#3b3346">
+    <circle cx="76" cy="96" r="8"/>
+    <circle cx="124" cy="96" r="8"/>
+  </g>
+  <g data-part="mouth" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M88 120 H112 L100 134Z" fill="#3b3346"/>
+    <path d="M82 144 Q92 156 100 144 Q108 156 118 144 M100 134 V144" fill="none"/>
+  </g>
+</svg>

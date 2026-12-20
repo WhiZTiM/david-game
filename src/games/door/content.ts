@@ -1,89 +1,406 @@
 import type { Step } from "../../lib/audio";
+import type { Motion } from "../../lib/motion";
 import type { Text } from "../../lib/text";
 
+/** Something for the adult to ask. The child's next press acts out the answer. */
+export interface Question {
+  ask: Text;
+  moves: Motion[];
+  /** Play the visitor's own sound. */
+  sound?: boolean;
+  /** Words to speak, when spoken words are on. */
+  say?: Text;
+  /** A picture that appears beside the visitor, e.g. "food/grass". */
+  gift?: string;
+}
+
 export interface Visitor {
-  /** Also the name of its sound clip. */
   id: string;
   icon: string;
+  /** Sound clip name, when we have a recording. */
+  clip?: string;
   /** Spoken clue for the hardest level. Never names the visitor. */
   clue: Text;
   reveal: Text;
-  /** For the adult to ask once the door is open. */
-  ask: Text;
+  questions: Question[];
 }
 
 export const TURNS = 3;
 
-/** 1: sound and a peek. 2: sound only. 3: spoken clue only. */
+/** 1: sound and a peek. 2: sound only (a peek if there is no sound). 3: spoken clue. */
 export type Level = 1 | 2 | 3;
 
 export function changeLevel(level: Level, step: 1 | -1): Level {
   return Math.min(3, Math.max(1, level + step)) as Level;
 }
 
-export function clueFor(visitor: Visitor, level: Level): Step {
-  return level === 3 ? { say: visitor.clue } : { clip: visitor.id };
+export function clueFor(visitor: Visitor, level: Level): Step[] {
+  if (level === 3) return [{ say: visitor.clue }];
+  return visitor.clip ? [{ clip: visitor.clip }] : [];
 }
+
+export function peeks(visitor: Visitor, level: Level): boolean {
+  return level === 1 || (level === 2 && !visitor.clip);
+}
+
+const q = (
+  en: string,
+  nl: string,
+  moves: Motion[],
+  extra: Omit<Question, "ask" | "moves"> = {},
+): Question => ({
+  ask: { en, nl },
+  moves,
+  ...extra,
+});
+
+const all = (move: Motion["move"]): Motion => ({ move });
+const part = (name: string, move: Motion["move"], more: Partial<Motion> = {}): Motion => ({
+  part: name,
+  move,
+  ...more,
+});
 
 export const visitors: Visitor[] = [
   {
     id: "cow",
     icon: "animals/cow",
+    clip: "cow",
     clue: {
       en: "It's big. It eats grass, and it gives us milk.",
       nl: "Het is groot. Het eet gras, en het geeft ons melk.",
     },
     reveal: { en: "It's a cow!", nl: "Het is een koe!" },
-    ask: { en: "What does a cow like to eat?", nl: "Wat eet een koe graag?" },
+    questions: [
+      q("What does the cow say?", "Wat zegt de koe?", [part("mouth", "chomp")], { sound: true }),
+      q("What does a cow eat?", "Wat eet een koe?", [all("nod")], { gift: "food/grass" }),
+      q("Can the cow wiggle its ears?", "Kan de koe met haar oren wiebelen?", [
+        part("ears", "wiggle"),
+      ]),
+    ],
   },
   {
     id: "dog",
     icon: "animals/dog",
+    clip: "dog",
     clue: {
       en: "It has a tail. It likes to run and catch a ball.",
       nl: "Het heeft een staart. Het rent graag achter een bal aan.",
     },
     reveal: { en: "It's a dog!", nl: "Het is een hond!" },
-    ask: { en: "What is the dog doing with its tongue?", nl: "Wat doet de hond met zijn tong?" },
+    questions: [
+      q("What does the dog say?", "Wat zegt de hond?", [part("mouth", "chomp")], { sound: true }),
+      q("Throw the ball!", "Gooi de bal!", [all("hop")], { gift: "toys/ball" }),
+      q("What does a dog like to chew?", "Waar kauwt een hond graag op?", [all("nod")], {
+        gift: "food/bone",
+      }),
+      q("Floppy ears! Can they wiggle?", "Flaporen! Kunnen ze wiebelen?", [part("ears", "wiggle")]),
+    ],
   },
   {
     id: "duck",
     icon: "animals/duck",
+    clip: "duck",
     clue: {
       en: "It is yellow. It swims in the water.",
       nl: "Het is geel. Het zwemt in het water.",
     },
     reveal: { en: "It's a duck!", nl: "Het is een eend!" },
-    ask: { en: "Where does a duck swim?", nl: "Waar zwemt een eend?" },
+    questions: [
+      q("What does the duck say?", "Wat zegt de eend?", [part("beak", "chomp")], { sound: true }),
+      q("Flap your wings!", "Klap met je vleugels!", [part("wing", "flap")]),
+      q("Can you waddle like a duck?", "Kun jij waggelen als een eend?", [all("waddle")]),
+    ],
   },
   {
     id: "lion",
     icon: "animals/lion",
+    clip: "lion",
     clue: {
       en: "It is a big cat. It has lots of hair around its face.",
       nl: "Het is een grote kat. Het heeft veel haar om zijn gezicht.",
     },
     reveal: { en: "It's a lion!", nl: "Het is een leeuw!" },
-    ask: { en: "Can you roar like a lion?", nl: "Kun jij brullen als een leeuw?" },
+    questions: [
+      q(
+        "How does a lion roar?",
+        "Hoe brult een leeuw?",
+        [part("mane", "grow"), part("mouth", "chomp")],
+        { sound: true },
+      ),
+      q("Sleepy lion. Can it blink?", "Slaperige leeuw. Kan hij knipperen?", [
+        part("eyes", "blink"),
+      ]),
+      q("Shake that big mane!", "Schud die grote manen!", [all("shake")]),
+    ],
+  },
+  {
+    id: "tiger",
+    icon: "animals/tiger",
+    clip: "tiger",
+    clue: {
+      en: "It is a big orange cat with black stripes.",
+      nl: "Het is een grote oranje kat met zwarte strepen.",
+    },
+    reveal: { en: "It's a tiger!", nl: "Het is een tijger!" },
+    questions: [
+      q("How does a tiger roar?", "Hoe brult een tijger?", [part("mouth", "chomp")], {
+        sound: true,
+      }),
+      q("Where are the stripes?", "Waar zijn de strepen?", [part("stripes", "flash")]),
+      q("Can the tiger wiggle its ears?", "Kan de tijger met zijn oren wiebelen?", [
+        part("ears", "wiggle"),
+      ]),
+    ],
+  },
+  {
+    id: "zebra",
+    icon: "animals/zebra",
+    clue: {
+      en: "It looks like a horse, with black and white stripes.",
+      nl: "Het lijkt op een paard, met zwarte en witte strepen.",
+    },
+    reveal: { en: "It's a zebra!", nl: "Het is een zebra!" },
+    questions: [
+      q("Black and white! Where are the stripes?", "Zwart en wit! Waar zijn de strepen?", [
+        part("stripes", "flash"),
+      ]),
+      q("What does a zebra eat?", "Wat eet een zebra?", [all("nod")], { gift: "food/grass" }),
+      q("Can the zebra wiggle its ears?", "Kan de zebra met zijn oren wiebelen?", [
+        part("ears", "wiggle"),
+      ]),
+    ],
+  },
+  {
+    id: "elephant",
+    icon: "animals/elephant",
+    clip: "elephant",
+    clue: {
+      en: "It is very big and grey, with a long, long nose.",
+      nl: "Het is heel groot en grijs, met een lange, lange neus.",
+    },
+    reveal: { en: "It's an elephant!", nl: "Het is een olifant!" },
+    questions: [
+      q(
+        "What does the elephant say?",
+        "Wat zegt de olifant?",
+        [part("trunk", "wiggle", { origin: "50% 0%" })],
+        { sound: true },
+      ),
+      q("Big ears! Flap them!", "Grote oren! Laat ze wapperen!", [
+        part("ear-left", "wiggle"),
+        part("ear-right", "wiggle", { mirror: true }),
+      ]),
+      q("What does an elephant eat?", "Wat eet een olifant?", [all("nod")], {
+        gift: "food/banana",
+      }),
+    ],
+  },
+  {
+    id: "monkey",
+    icon: "animals/monkey",
+    clue: {
+      en: "It climbs trees and loves bananas.",
+      nl: "Het klimt in bomen en houdt van bananen.",
+    },
+    reveal: { en: "It's a monkey!", nl: "Het is een aap!" },
+    questions: [
+      q("What does the monkey like to eat?", "Wat eet de aap graag?", [part("mouth", "chomp")], {
+        gift: "food/banana",
+      }),
+      q("Ooh ooh, aah aah! Jump, monkey!", "Oe oe, aa aa! Spring, aapje!", [all("hop")], {
+        say: { en: "Ooh ooh, aah aah!", nl: "Oe oe, aa aa!" },
+      }),
+      q("Can the monkey wiggle its ears?", "Kan de aap met zijn oren wiebelen?", [
+        part("ears", "wiggle"),
+      ]),
+    ],
+  },
+  {
+    id: "frog",
+    icon: "animals/frog",
+    clip: "frog",
+    clue: { en: "It is green and it jumps.", nl: "Het is groen en het springt." },
+    reveal: { en: "It's a frog!", nl: "Het is een kikker!" },
+    questions: [
+      q("What does the frog say?", "Wat zegt de kikker?", [part("mouth", "chomp")], {
+        sound: true,
+      }),
+      q("Jump, frog, jump!", "Spring, kikker, spring!", [all("hop")]),
+      q("Big eyes! Can the frog blink?", "Grote ogen! Kan de kikker knipperen?", [
+        part("eyes", "blink"),
+      ]),
+    ],
+  },
+  {
+    id: "parrot",
+    icon: "animals/parrot",
+    clip: "parrot",
+    clue: {
+      en: "It is a colourful bird that can talk.",
+      nl: "Het is een kleurige vogel die kan praten.",
+    },
+    reveal: { en: "It's a parrot!", nl: "Het is een papegaai!" },
+    questions: [
+      q("What does the parrot say?", "Wat zegt de papegaai?", [part("beak", "chomp")], {
+        sound: true,
+        say: { en: "Hello! Hello!", nl: "Hallo! Hallo!" },
+      }),
+      q("Flap your wings!", "Klap met je vleugels!", [part("wing", "flap")]),
+      q("Can the parrot dance?", "Kan de papegaai dansen?", [all("bob")]),
+    ],
+  },
+  {
+    id: "penguin",
+    icon: "animals/penguin",
+    clue: {
+      en: "It is a black and white bird. It cannot fly, but it swims.",
+      nl: "Het is een zwart-witte vogel. Hij kan niet vliegen, maar wel zwemmen.",
+    },
+    reveal: { en: "It's a penguin!", nl: "Het is een pinguïn!" },
+    questions: [
+      q("Can you waddle like a penguin?", "Kun jij waggelen als een pinguïn?", [all("waddle")]),
+      q("Flap your flippers!", "Klap met je vleugeltjes!", [
+        part("wing-left", "flap"),
+        part("wing-right", "flap", { mirror: true }),
+      ]),
+      q("What does a penguin eat?", "Wat eet een pinguïn?", [part("beak", "chomp")], {
+        gift: "food/fish",
+      }),
+    ],
+  },
+  {
+    id: "pelican",
+    icon: "animals/pelican",
+    clue: {
+      en: "It is a bird with a giant beak for catching fish.",
+      nl: "Het is een vogel met een reuzensnavel om vis te vangen.",
+    },
+    reveal: { en: "It's a pelican!", nl: "Het is een pelikaan!" },
+    questions: [
+      q(
+        "Big beak! Catch a fish!",
+        "Grote snavel! Vang een vis!",
+        [part("beak", "chomp", { origin: "0% 50%" })],
+        { gift: "food/fish" },
+      ),
+      q("Flap your wings!", "Klap met je vleugels!", [part("wing", "flap")]),
+      q("Long legs! Can it walk?", "Lange poten! Kan hij lopen?", [all("waddle")]),
+    ],
+  },
+  {
+    id: "whale",
+    icon: "animals/whale",
+    clue: { en: "It is the biggest animal in the sea.", nl: "Het is het grootste dier in de zee." },
+    reveal: { en: "It's a whale!", nl: "Het is een walvis!" },
+    questions: [
+      q("Whoosh! What comes out of its head?", "Woesj! Wat komt er uit zijn hoofd?", [
+        part("spout", "appear"),
+      ]),
+      q("Splash with the tail!", "Spetter met de staart!", [
+        part("tail", "wiggle", { origin: "100% 50%" }),
+      ]),
+      q("Is a whale big or small?", "Is een walvis groot of klein?", [all("grow")]),
+    ],
+  },
+  {
+    id: "shark",
+    icon: "animals/shark",
+    clue: {
+      en: "It swims in the sea and has lots of sharp teeth.",
+      nl: "Het zwemt in de zee en heeft veel scherpe tanden.",
+    },
+    reveal: { en: "It's a shark!", nl: "Het is een haai!" },
+    questions: [
+      q("Show me the big teeth! Chomp chomp!", "Laat de tanden zien! Hap hap!", [
+        part("mouth", "chomp"),
+      ]),
+      q("Swim, shark, swim!", "Zwem, haai, zwem!", [all("swim")]),
+      q("Where is the fin?", "Waar is de vin?", [part("fin", "wiggle", { origin: "50% 100%" })]),
+      q("What does a shark eat?", "Wat eet een haai?", [part("mouth", "chomp")], {
+        gift: "food/fish",
+      }),
+    ],
   },
   {
     id: "car",
     icon: "vehicles/car",
+    clip: "car",
     clue: {
       en: "It has four wheels. It drives on the road.",
       nl: "Het heeft vier wielen. Het rijdt op de weg.",
     },
     reveal: { en: "It's a car!", nl: "Het is een auto!" },
-    ask: { en: "Where shall we drive the car?", nl: "Waar rijden we naartoe met de auto?" },
+    questions: [
+      q("Beep beep! Press the horn!", "Toet toet! Druk op de toeter!", [all("bounce")], {
+        sound: true,
+      }),
+      q("Let's drive!", "Rijden maar!", [part("wheel", "spin"), all("drive")]),
+      q("Lights on!", "Lichten aan!", [part("lights", "grow")]),
+    ],
   },
   {
     id: "airplane",
     icon: "vehicles/airplane",
+    clip: "airplane",
     clue: {
       en: "It has two wings. It flies high in the sky.",
       nl: "Het heeft twee vleugels. Het vliegt hoog in de lucht.",
     },
     reveal: { en: "It's an airplane!", nl: "Het is een vliegtuig!" },
-    ask: { en: "Where are the wheels? Where is it flying to?", nl: "Waar zijn de wielen?" },
+    questions: [
+      q("V1... rotate! Take off!", "V1... rotate! Opstijgen!", [all("fly")], { sound: true }),
+      q("Positive rate... gear up!", "Positive rate... gear up!", [part("gear", "fold")]),
+      q("How many windows?", "Hoeveel raampjes?", [part("windows", "flash")]),
+    ],
+  },
+  {
+    id: "train",
+    icon: "vehicles/train",
+    clip: "train",
+    clue: {
+      en: "It runs on tracks and pulls lots of carriages.",
+      nl: "Het rijdt over rails en trekt veel wagons.",
+    },
+    reveal: { en: "It's a train!", nl: "Het is een trein!" },
+    questions: [
+      q(
+        "Choo choo! Here comes the smoke!",
+        "Tsjoek tsjoek! Daar komt de rook!",
+        [part("smoke", "appear")],
+        { sound: true },
+      ),
+      q("The wheels go round and round.", "De wielen gaan rond en rond.", [part("wheel", "spin")]),
+      q("All aboard! Let's go!", "Instappen! Daar gaan we!", [part("wheel", "spin"), all("drive")]),
+    ],
+  },
+  {
+    id: "boat",
+    icon: "vehicles/boat",
+    clip: "boat",
+    clue: { en: "It floats on the water.", nl: "Het drijft op het water." },
+    reveal: { en: "It's a boat!", nl: "Het is een boot!" },
+    questions: [
+      q("Toot toot! What does the boat say?", "Toet toet! Wat zegt de boot?", [all("bob")], {
+        sound: true,
+      }),
+      q("Sail away!", "Wegvaren!", [all("swim")]),
+      q("Wave the flag!", "Zwaai met de vlag!", [part("flag", "wiggle", { origin: "0% 50%" })]),
+    ],
+  },
+  {
+    id: "ball",
+    icon: "toys/ball",
+    clip: "ball",
+    clue: {
+      en: "It is round. You can throw it and kick it.",
+      nl: "Het is rond. Je kunt het gooien en schoppen.",
+    },
+    reveal: { en: "It's a ball!", nl: "Het is een bal!" },
+    questions: [
+      q("Bounce the ball!", "Laat de bal stuiteren!", [all("bounce")], { sound: true }),
+      q("Roll the ball!", "Rol de bal!", [all("roll")]),
+      q("What colours can you see?", "Welke kleuren zie je?", [all("spin")]),
+    ],
   },
 ];

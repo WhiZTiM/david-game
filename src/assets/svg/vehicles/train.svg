@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>train</title>
+  <g data-part="smoke" opacity="0" fill="#fff" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="150" cy="38" r="13"/>
+    <circle cx="170" cy="22" r="10"/>
+    <circle cx="186" cy="10" r="7"/>
+  </g>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M138 90 V60 H130 V50 H166 V60 H158 V90Z" fill="#6b5b7a"/>
+    <rect x="84" y="86" width="96" height="60" rx="10" fill="#e0605a"/>
+    <rect x="20" y="56" width="70" height="90" rx="6" fill="#6fb1dc"/>
+    <rect x="12" y="44" width="86" height="18" rx="7" fill="#6b5b7a"/>
+    <rect x="36" y="74" width="38" height="30" rx="5" fill="#cfeafa"/>
+    <path d="M180 132 L194 148 V156 H180Z" fill="#f2c33d"/>
+    <rect x="14" y="142" width="170" height="14" rx="6" fill="#6b5b7a"/>
+  </g>
+  <g data-part="wheel" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="50" cy="164" r="22" fill="#3b3346"/>
+    <path d="M50 146 V182 M32 164 H68" stroke="#fff" stroke-width="4"/>
+  </g>
+  <g data-part="wheel" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="104" cy="168" r="18" fill="#3b3346"/>
+    <path d="M104 154 V182 M90 168 H118" stroke="#fff" stroke-width="4"/>
+  </g>
+  <g data-part="wheel" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="150" cy="168" r="18" fill="#3b3346"/>
+    <path d="M150 154 V182 M136 168 H164" stroke="#fff" stroke-width="4"/>
+  </g>
+</svg>

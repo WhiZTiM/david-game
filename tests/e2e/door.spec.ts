@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { visitors } from "../../src/games/door/content";
 
 test("plays a full round by keyboard", async ({ page }) => {
   const errors: string[] = [];
@@ -11,7 +12,11 @@ test("plays a full round by keyboard", async ({ page }) => {
     await expect(scene).toHaveAttribute("data-state", "closed");
     await page.keyboard.press("Space", { delay: 450 });
     await expect(scene).toHaveAttribute("data-state", "open");
-    await page.keyboard.press("ArrowRight");
+    // Answer each question, then move on, until the next door closes.
+    while ((await scene.getAttribute("data-state")) === "open") {
+      await page.keyboard.press("Space", { delay: 450 });
+      await page.keyboard.press("ArrowRight");
+    }
   }
   await expect(scene).toHaveAttribute("data-state", "done");
   await expect(page.getByText("All done!")).toBeVisible();
@@ -57,4 +62,77 @@ test("remembers the name and language", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Let's play, Sam!" })).toBeVisible();
   await page.getByRole("link", { name: "Who's Behind the Door?" }).click();
   await expect(page.getByText("Wie zou het zijn?")).toBeVisible();
+});
+
+for (const voice of [false, true]) {
+  test(`speaks only when spoken words are ${voice ? "on" : "off"}`, async ({ page }) => {
+    await page.addInitScript(() => {
+      const spoken: string[] = [];
+      Object.assign(window, { spoken });
+      window.speechSynthesis.speak = (utterance) => {
+        spoken.push(utterance.text);
+      };
+    });
+    await page.goto("/");
+    if (voice) await page.getByLabel("Spoken words").check();
+    await expect(page.getByLabel("Spoken words")).toBeChecked({ checked: voice });
+    await page.getByRole("link", { name: "Who's Behind the Door?" }).click();
+    await expect(page.locator(".door-scene")).toHaveAttribute("data-state", "closed");
+    await page.keyboard.press("Space");
+    await expect(page.locator(".door-scene")).toHaveAttribute("data-state", "open");
+    const spoken = () => page.evaluate(() => (window as unknown as { spoken: string[] }).spoken);
+    if (voice) await expect.poll(spoken).toContain("Hello!");
+    else expect(await spoken()).toEqual([]);
+  });
+}
+
+test("shows the riddle to the adult on the hardest level", async ({ page }) => {
+  await page.goto("/#/play/door");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  const title = await page.locator(".door-visitor title").textContent();
+  const clue = visitors.find((visitor) => visitor.icon.endsWith(`/${title}`))?.clue.en;
+  await expect(page.locator(".prompt span")).toHaveText(clue ?? "missing clue");
+});
+
+test("a press acts out the answer to the question", async ({ page }) => {
+  await page.goto("/#/play/door");
+  const scene = page.locator(".door-scene");
+  await page.keyboard.press("Space", { delay: 450 });
+  await expect(scene).toHaveAttribute("data-question", "0");
+  const running = () =>
+    page.evaluate(
+      () =>
+        document
+          .querySelector(".door-visitor svg")
+          ?.getAnimations({ subtree: true })
+          .filter((animation) => animation.playState === "running").length ?? 0,
+    );
+  const before = await page.locator(".prompt span").textContent();
+  await page.waitForTimeout(1000); // let the door finish opening
+  await page.keyboard.press("Space");
+  await expect.poll(running).toBeGreaterThan(0);
+  await page.keyboard.press("ArrowRight");
+  await expect(scene).toHaveAttribute("data-question", "1");
+  await expect(page.locator(".prompt span")).not.toHaveText(before ?? "");
+});
+
+test("settings change mid-game without restarting it", async ({ page }) => {
+  await page.goto("/#/play/door");
+  const scene = page.locator(".door-scene");
+  await page.keyboard.press("Space");
+  await expect(scene).toHaveAttribute("data-state", "open");
+  const visitor = await scene.locator(".door-visitor title").textContent();
+
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByLabel("Language").selectOption("nl");
+  await page.getByLabel("Spoken words").check();
+  await page.keyboard.press("Space"); // the child's key must not untick the box
+  await expect(page.getByLabel("Spoken words")).toBeChecked();
+  await expect(page.locator(".prompt small")).toContainText("Druk voor het antwoord");
+  await expect(scene.locator(".door-visitor title")).toHaveText(visitor ?? "");
+
+  await page.reload();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByLabel("Spoken words")).toBeChecked();
 });

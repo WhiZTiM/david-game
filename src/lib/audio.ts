@@ -1,3 +1,4 @@
+import type { Player } from "./player";
 import { type Language, localize, type Text } from "./text";
 
 /** Every clip under src/assets/audio, keyed by file name, e.g. "cow". */
@@ -22,7 +23,11 @@ export interface GameAudio {
   readonly playing: boolean;
 }
 
-export function createAudio(language: Language, signal: AbortSignal): GameAudio {
+/**
+ * Reads the player's language and voice setting at each `play`, so changes made in the
+ * settings popup apply straight away. With the voice off, only clips play.
+ */
+export function createAudio(player: Player, signal: AbortSignal): GameAudio {
   let current: AbortController | undefined;
 
   signal.addEventListener("abort", () => current?.abort());
@@ -34,10 +39,13 @@ export function createAudio(language: Language, signal: AbortSignal): GameAudio 
     play(...steps) {
       current?.abort();
       if (signal.aborted) return;
+      const { language, voice } = player;
+      const audible = voice ? steps : steps.filter((step) => "clip" in step);
+      if (audible.length === 0) return;
       const run = new AbortController();
       current = run;
       void (async () => {
-        for (const step of steps) {
+        for (const step of audible) {
           if (run.signal.aborted) return;
           if ("clip" in step) await playClip(step.clip, run.signal);
           else await speak(step.say, language, run.signal);

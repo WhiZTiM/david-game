@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>bone</title>
+  <g data-part="body" fill="#fff" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="46" cy="80" r="24"/>
+    <circle cx="46" cy="120" r="24"/>
+    <circle cx="154" cy="80" r="24"/>
+    <circle cx="154" cy="120" r="24"/>
+    <path d="M50 84 H150 V116 H50Z" stroke="none"/>
+    <path d="M66 84 H134 M66 116 H134" fill="none"/>
+  </g>
+</svg>

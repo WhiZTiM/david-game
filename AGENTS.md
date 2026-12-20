@@ -50,7 +50,10 @@ Adult: Esc menu, → next, ← back, ↑ harder, ↓ easier, Enter repeat.
 1. Look in `src/lib/` and the gallery first, and reuse what is there.
 2. Keep rules and content (rounds, choices, levels) in pure functions or data with unit
    tests. Keep DOM code thin.
-3. Register input through `context.input`. Use `context.audio` for speech and clips. Stop
+3. Register input through `context.input`. Use `context.audio` for speech and clips.
+   Spoken words are off by default, so a game must still work with only its clips.
+   `context.player` is live: the ⚙ popup can change language or voice mid-game.
+   Animate asset parts with `animate(svg, { part, move })` from `src/lib/motion.ts`. Stop
    timers on `context.signal`. Write words as `{ en, nl }`; Dutch is optional.
 4. Add the game to the registry, and an e2e test that plays one full round by keyboard.
 5. Playtest it in a real browser with the `playtest` skill.

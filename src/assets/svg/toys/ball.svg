@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>ball</title>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="100" cy="102" r="80" fill="#e0605a"/>
+    <path d="M22 88 Q100 118 178 88 Q182 104 178 120 Q100 150 22 120 Q18 104 22 88Z" fill="#fff"/>
+    <path d="M100 22 Q70 60 72 104 M100 22 Q130 60 128 104" fill="none"/>
+    <path d="M52 52 Q62 40 78 36" fill="none" stroke="#fff" stroke-width="8"/>
+  </g>
+</svg>

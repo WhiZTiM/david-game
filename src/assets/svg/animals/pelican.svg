@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>pelican</title>
+  <g data-part="legs" stroke="#d9822b" stroke-width="7" stroke-linecap="round" fill="none">
+    <path d="M74 150 V186 H62 M96 150 V186 H84"/>
+  </g>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="82" cy="124" rx="56" ry="38" fill="#fff"/>
+    <path d="M100 104 Q114 70 116 46 L142 46 Q138 84 124 114Z" fill="#fff"/>
+    <circle cx="130" cy="42" r="24" fill="#fff"/>
+  </g>
+  <g data-part="wing" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M34 112 Q78 98 112 116 Q84 146 30 134Z" fill="#cdd5dd"/>
+  </g>
+  <g data-part="beak" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M150 54 L196 56 Q176 100 148 68Z" fill="#d9822b"/>
+    <path d="M148 36 L198 52 L150 58Z" fill="#f2c33d"/>
+  </g>
+  <g data-part="eyes" fill="#3b3346">
+    <circle cx="134" cy="36" r="6"/>
+  </g>
+</svg>

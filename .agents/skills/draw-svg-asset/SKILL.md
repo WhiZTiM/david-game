@@ -19,13 +19,15 @@ and `src/assets/svg/props/boots.svg`.
   the game needs one.
 - Palette: cream `#f6e3b4`, pink `#f4b6b6`, yellow `#f2c33d`, orange `#d9822b`,
   red `#e0605a`, green `#7dbb6b`, blue `#6fb1dc`, purple `#6b5b7a`, brown `#a9744f`,
-  white `#fff`. Use natural colours where colour helps naming.
+  grey `#9aa7b4`, white `#fff`. Use natural colours where colour helps naming.
 
 ## Format
 
 - Save as `src/assets/svg/<category>/<name>.svg`, lowercase with hyphens.
 - First child is `<title>`: the file name with spaces for hyphens.
-- Group movable pieces as `<g data-part="eyes">`. Never use `id`, `<style>`, scripts,
+- Group movable pieces as `<g data-part="eyes">`, so games can animate them. Repeat a name
+  for pieces that move alike (each `wheel`); use `-left`/`-right` for mirrored pairs.
+  A piece that only appears in an animation (smoke, a spout) gets `opacity="0"`. Never use `id`, `<style>`, scripts,
   raster images or links, because assets are inlined many times on a page.
 - Under 8 KB.
 

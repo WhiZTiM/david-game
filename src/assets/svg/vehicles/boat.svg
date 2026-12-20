@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>boat</title>
+  <g data-part="waves" fill="none" stroke="#6fb1dc" stroke-width="7" stroke-linecap="round">
+    <path d="M6 178 Q28 164 50 178 T94 178 T138 178 T182 178"/>
+  </g>
+  <g data-part="sail" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 18 V126" fill="none"/>
+    <path d="M106 30 L106 120 L170 120Z" fill="#fff"/>
+    <path d="M94 44 L94 120 L44 120Z" fill="#f2c33d"/>
+  </g>
+  <g data-part="flag">
+    <path d="M100 14 L126 22 L100 30Z" fill="#7dbb6b" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M18 126 H182 L158 166 H42Z" fill="#e0605a"/>
+    <path d="M28 142 H172" fill="none"/>
+  </g>
+</svg>
