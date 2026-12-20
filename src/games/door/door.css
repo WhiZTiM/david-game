@@ -21,6 +21,11 @@
   left: 50%;
 }
 
+.door-panel,
+.door-visitor {
+  cursor: pointer;
+}
+
 .door-panel {
   width: 76vmin;
   bottom: 14%;

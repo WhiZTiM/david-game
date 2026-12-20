@@ -69,7 +69,7 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
       // On the riddle level, the adult can read the clue aloud when the voice is off.
       level === 3 ? visitor.clue : { en: "Who could it be?", nl: "Wie zou het zijn?" },
       {
-        en: `Any letter or space opens · Enter clue again · ↑↓ level ${level} · → skip · Esc menu`,
+        en: `Space or any letter opens · Enter clue again · ↑↓ level ${level} · → skip · Esc menu`,
         nl: `Letter of spatie opent · Enter nog eens · ↑↓ niveau ${level} · → volgende · Esc menu`,
       },
     );
@@ -97,8 +97,8 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
     const last = asking === questions.length - 1;
     const count = `${asking + 1}/${questions.length}`;
     prompt(question.ask, {
-      en: `Press for the answer · → ${last ? "next door" : `next question ${count}`} · Enter hear again · Esc menu`,
-      nl: `Druk voor het antwoord · → ${last ? "volgende deur" : `volgende vraag ${count}`} · Enter nog eens · Esc menu`,
+      en: `Space or any letter: answer · → ${last ? "next door" : `next question ${count}`} · Enter hear again · Esc menu`,
+      nl: `Spatie of een letter: antwoord · → ${last ? "volgende deur" : `volgende vraag ${count}`} · Enter nog eens · Esc menu`,
     });
   }
 
@@ -163,13 +163,21 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
     } else if (rounds.next()) showTurn();
   }
 
+  /** The child's key, or the adult's click on the scene. */
+  function press(): void {
+    const visitor = rounds.current;
+    if (!visitor) return;
+    if (!open) openDoor(visitor);
+    else answer(visitor);
+  }
+
+  scene.addEventListener("click", (event) => {
+    const target = event.target as Element;
+    if (target.closest(".door-panel, .door-visitor")) press();
+  });
+
   input({
-    onChild: () => {
-      const visitor = rounds.current;
-      if (!visitor) return;
-      if (!open) openDoor(visitor);
-      else answer(visitor);
-    },
+    onChild: press,
     onAdult: (action) => {
       const visitor = rounds.current;
       if (action === "next") next();

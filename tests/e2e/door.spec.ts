@@ -129,10 +129,27 @@ test("settings change mid-game without restarting it", async ({ page }) => {
   await page.getByLabel("Spoken words").check();
   await page.keyboard.press("Space"); // the child's key must not untick the box
   await expect(page.getByLabel("Spoken words")).toBeChecked();
-  await expect(page.locator(".prompt small")).toContainText("Druk voor het antwoord");
+  await expect(page.locator(".prompt small")).toContainText("Spatie of een letter: antwoord");
   await expect(scene.locator(".door-visitor title")).toHaveText(visitor ?? "");
 
   await page.reload();
   await page.getByRole("button", { name: "Settings" }).click();
   await expect(page.getByLabel("Spoken words")).toBeChecked();
+});
+
+test("the adult can click the door and the visitor", async ({ page }) => {
+  await page.goto("/#/play/door");
+  const scene = page.locator(".door-scene");
+  await scene.locator(".door-panel").click();
+  await expect(scene).toHaveAttribute("data-state", "open");
+  await page.waitForTimeout(1000); // let the door finish opening
+  await scene.locator(".door-visitor").click();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          document.querySelector(".door-visitor svg")?.getAnimations({ subtree: true }).length ?? 0,
+      ),
+    )
+    .toBeGreaterThan(0);
 });
