@@ -41,7 +41,7 @@ Adult: Esc menu, → ← step one at a time, Shift → ← skip a whole turn, �
 
 `make` lists shortcuts for all of these; `make check` runs every check in parallel.
 
-- `npm run dev` starts the app. Routes: `#/`, `#/play/<id>`, `#/gallery`.
+- `npm run dev` starts the app at http://localhost:5180 (fixed, so open tabs reconnect). Routes: `#/`, `#/play/<id>`, `#/gallery`.
 - `npm run fix` formats and applies safe lint fixes.
 - `npm run check` runs typecheck, lint, unit and e2e. The four parts are independent,
   so they can run in parallel. E2E uses the installed Google Chrome.

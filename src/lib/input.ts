@@ -37,6 +37,19 @@ const RIGHT_KEYS = new Set(
   ),
 );
 
+const ADULT_EVENT = "adult-action";
+let childPaused = false;
+
+/** Lets buttons, such as the menu's, do what an adult key does. */
+export function sendAdult(action: AdultAction): void {
+  window.dispatchEvent(new CustomEvent<AdultAction>(ADULT_EVENT, { detail: action }));
+}
+
+/** While the adult's menu is open, the child's keys do nothing. */
+export function pauseChild(paused: boolean): void {
+  childPaused = paused;
+}
+
 export function adultAction(code: string, shift = false): AdultAction | undefined {
   if (shift && code === "ArrowRight") return "skip";
   if (shift && code === "ArrowLeft") return "skip-back";
@@ -94,7 +107,9 @@ export function listen(handlers: InputHandlers, signal: AbortSignal): void {
       event.preventDefault(); // no scrolling or activating focused links
       if (event.repeat) return;
       if (action) handlers.onAdult?.(action);
-      else if (side && gate.press(event.code, event.timeStamp)) handlers.onChild?.(side);
+      else if (side && !childPaused && gate.press(event.code, event.timeStamp)) {
+        handlers.onChild?.(side);
+      }
     },
     { signal },
   );
@@ -108,4 +123,9 @@ export function listen(handlers: InputHandlers, signal: AbortSignal): void {
     { signal },
   );
   window.addEventListener("blur", () => gate.reset(), { signal });
+  window.addEventListener(
+    ADULT_EVENT,
+    (event) => handlers.onAdult?.((event as CustomEvent<AdultAction>).detail),
+    { signal },
+  );
 }

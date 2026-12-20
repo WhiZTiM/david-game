@@ -6,7 +6,7 @@ Simple games to play together with a 2-3 year old on a laptop or desktop.
 make dev
 ```
 
-This installs what is needed and opens the browser. Run `make` to see the other commands.
+This installs what is needed and opens http://localhost:5180 in the browser. Run `make` to see the other commands.
 
 Letters, numbers and space are for the child.
 For the adult: Esc menu, → ← step, Shift → ← skip a whole turn, ↑ harder, ↓ easier,

@@ -1,9 +1,9 @@
 import { games } from "./games/registry";
 import { createAudio } from "./lib/audio";
-import { type InputHandlers, listen } from "./lib/input";
+import { type InputHandlers, listen, pauseChild } from "./lib/input";
 import { loadPlayer } from "./lib/player";
+import { createDrawer } from "./shell/drawer";
 import { galleryPage, menuPage } from "./shell/pages";
-import { settingsButton } from "./shell/settings";
 import "./style.css";
 
 const app = document.querySelector<HTMLElement>("#app");
@@ -16,21 +16,25 @@ function render(root: HTMLElement): void {
   session = new AbortController();
   const { signal } = session;
   root.replaceChildren();
+  pauseChild(false);
 
   const [, route, id] = location.hash.split("/");
   const game = route === "play" ? games.find((candidate) => candidate.id === id) : undefined;
 
   if (game) {
-    const goToMenu: InputHandlers = {
+    const player = loadPlayer();
+    const drawer = createDrawer(player);
+    const escapeKey: InputHandlers = {
       onAdult: (action) => {
-        if (action === "menu") location.hash = "#/";
+        if (action !== "menu") return;
+        if (drawer.isOpen()) drawer.close();
+        else location.hash = "#/";
       },
     };
-    listen(goToMenu, signal);
-    const player = loadPlayer();
+    listen(escapeKey, signal);
     const stage = document.createElement("div");
     stage.className = "stage";
-    root.append(stage, settingsButton(player));
+    root.append(stage, drawer.root);
     game.start({
       stage,
       player,

@@ -70,10 +70,10 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
     prompt(
       // On the riddle level, the adult can read the clue aloud when the voice is off.
       level === 3 ? visitor.clue : { en: "Who could it be?", nl: "Wie zou het zijn?" },
-      {
-        en: `Space or any letter opens · → ← step · Shift → ← door · ↑↓ level ${level} · Enter clue again · Esc menu`,
-        nl: `Letter of spatie opent · → ← stap · Shift → ← deur · ↑↓ niveau ${level} · Enter nog eens · Esc menu`,
-      },
+      [
+        { en: `Level ${level}`, nl: `Niveau ${level}` },
+        { en: "Space: open the door", nl: "Spatie: deur open" },
+      ],
     );
     audio.play(...before, ...clueFor(visitor, level));
   }
@@ -98,12 +98,13 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
     if (!question) return;
     gift?.replaceChildren();
     scene.dataset.question = String(asking);
-    const last = asking === questions.length - 1;
-    const count = `${asking + 1}/${questions.length}`;
-    prompt(question.ask, {
-      en: `Space or any letter: answer · → ${last ? "next door" : `next question ${count}`} · ← back · Shift → ← door · Enter hear again · Esc menu`,
-      nl: `Spatie of een letter: antwoord · → ${last ? "volgende deur" : `volgende vraag ${count}`} · ← terug · Shift → ← deur · Enter nog eens · Esc menu`,
-    });
+    prompt(question.ask, [
+      {
+        en: `Question ${asking + 1} of ${questions.length}`,
+        nl: `Vraag ${asking + 1} van ${questions.length}`,
+      },
+      { en: "Space: answer", nl: "Spatie: antwoord" },
+    ]);
   }
 
   /** The child's press: act out the answer to the current question. */
@@ -136,15 +137,10 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
     scene.replaceChildren(star);
     scene.dataset.state = "done";
     delete scene.dataset.question;
-    prompt(
-      { en: "Who did we see today?", nl: "Wie hebben we gezien?" },
-      rounds.canAddTurn
-        ? {
-            en: "→ one more · ← back · Enter play again · Esc menu",
-            nl: "→ nog eentje · ← terug · Enter opnieuw · Esc menu",
-          }
-        : { en: "← back · Enter play again · Esc menu", nl: "← terug · Enter opnieuw · Esc menu" },
-    );
+    prompt({ en: "Who did we see today?", nl: "Wie hebben we gezien?" }, [
+      ...(rounds.canAddTurn ? [{ en: "→ one more", nl: "→ nog eentje" }] : []),
+      { en: "Enter: play again", nl: "Enter: opnieuw" },
+    ]);
     audio.play({
       say: {
         en: `All done! ${withName("Well done", player.name)}`,

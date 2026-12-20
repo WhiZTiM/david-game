@@ -72,48 +72,141 @@ body {
 .prompt {
   position: fixed;
   inset: auto 0 0;
-  margin: 0;
   padding: 1.5vmin 3vmin;
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 3vmin;
-  font-size: max(16px, 2vmin);
+}
+
+.prompt-ask {
+  margin: 0;
+  font-size: max(20px, 3vmin);
+  font-weight: bold;
+}
+
+.prompt-labels {
+  display: flex;
+  gap: 1vmin;
+  flex-shrink: 0;
+}
+
+.prompt-label {
+  padding: 0.4em 0.9em;
+  border-radius: 999px;
+  background: #ffffffb3;
+  font-size: max(14px, 1.8vmin);
+  white-space: nowrap;
 }
 
 .stage {
   height: 100%;
 }
 
-.game-settings {
+/* The adult's menu */
+.drawer-toggle {
   position: fixed;
   top: 1.5vmin;
   right: 1.5vmin;
-  text-align: right;
-}
-
-.game-settings button {
+  padding: 0.5em 1em;
   border: 0;
-  background: none;
+  border-radius: 999px;
+  background: #ffffffb3;
   color: var(--ink);
-  opacity: 0.35;
-  font-size: max(22px, 3vmin);
+  font: inherit;
   cursor: pointer;
 }
 
-.game-settings button:hover {
-  opacity: 1;
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: #3b334633;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
 }
 
-.game-settings-panel {
-  padding: 1em;
-  border-radius: 1em;
+.drawer-panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(360px, 85vw);
+  padding: 1.2em 1.4em;
+  overflow-y: auto;
   background: var(--card);
-  box-shadow: 0 0.3em 1.2em #3b334633;
+  box-shadow: -0.3em 0 1.5em #3b334633;
+  transform: translateX(105%);
+  transition: transform 0.25s ease-out;
 }
 
-.game-settings-panel .settings {
+.drawer.open .drawer-backdrop {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.drawer.open .drawer-panel {
+  transform: none;
+}
+
+.drawer-close {
+  float: right;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 1.4em;
+  cursor: pointer;
+}
+
+.drawer-panel h2 {
+  margin: 0.8em 0 0.5em;
+  font-size: 1.1em;
+}
+
+.drawer-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5em;
+}
+
+.drawer-buttons button {
+  padding: 0.6em;
+  border: 2px solid var(--ink);
+  border-radius: 0.7em;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.drawer-buttons button:hover {
+  background: var(--sky);
+}
+
+.drawer-panel .settings {
   margin: 0;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: flex-start;
+}
+
+.drawer-panel dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4em 1em;
+  margin: 0;
+  font-size: 0.9em;
+}
+
+.drawer-panel dt {
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.drawer-panel dd {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-panel,
+  .drawer-backdrop {
+    transition: none;
+  }
 }

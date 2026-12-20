@@ -92,7 +92,7 @@ test("shows the riddle to the adult on the hardest level", async ({ page }) => {
   await page.keyboard.press("ArrowUp");
   const title = await page.locator(".door-visitor title").textContent();
   const clue = visitors.find((visitor) => visitor.icon.endsWith(`/${title}`))?.clue.en;
-  await expect(page.locator(".prompt span")).toHaveText(clue ?? "missing clue");
+  await expect(page.locator(".prompt-ask")).toHaveText(clue ?? "missing clue");
 });
 
 test("a press acts out the answer to the question", async ({ page }) => {
@@ -108,13 +108,13 @@ test("a press acts out the answer to the question", async ({ page }) => {
           ?.getAnimations({ subtree: true })
           .filter((animation) => animation.playState === "running").length ?? 0,
     );
-  const before = await page.locator(".prompt span").textContent();
+  const before = await page.locator(".prompt-ask").textContent();
   await page.waitForTimeout(1000); // let the door finish opening
   await page.keyboard.press("Space");
   await expect.poll(running).toBeGreaterThan(0);
   await page.keyboard.press("ArrowRight");
   await expect(scene).toHaveAttribute("data-question", "1");
-  await expect(page.locator(".prompt span")).not.toHaveText(before ?? "");
+  await expect(page.locator(".prompt-ask")).not.toHaveText(before ?? "");
 });
 
 test("settings change mid-game without restarting it", async ({ page }) => {
@@ -124,16 +124,16 @@ test("settings change mid-game without restarting it", async ({ page }) => {
   await expect(scene).toHaveAttribute("data-state", "open");
   const visitor = await scene.locator(".door-visitor title").textContent();
 
-  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "☰ Menu" }).click();
   await page.getByLabel("Language").selectOption("nl");
   await page.getByLabel("Spoken words").check();
   await page.keyboard.press("Space"); // the child's key must not untick the box
   await expect(page.getByLabel("Spoken words")).toBeChecked();
-  await expect(page.locator(".prompt small")).toContainText("Spatie of een letter: antwoord");
+  await expect(page.locator(".prompt-labels")).toContainText("Spatie: antwoord");
   await expect(scene.locator(".door-visitor title")).toHaveText(visitor ?? "");
 
   await page.reload();
-  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "☰ Menu" }).click();
   await expect(page.getByLabel("Spoken words")).toBeChecked();
 });
 
@@ -158,7 +158,7 @@ test("back is the exact reverse of next", async ({ page }) => {
   await page.goto("/#/play/door");
   const scene = page.locator(".door-scene");
   const title = () => scene.locator(".door-visitor title").textContent();
-  const ask = () => page.locator(".prompt span").textContent();
+  const ask = () => page.locator(".prompt-ask").textContent();
   await expect(scene).toHaveAttribute("data-state", "closed");
   const first = await title();
 
@@ -220,4 +220,29 @@ test("→ opens a closed door, and Shift skips whole doors", async ({ page }) =>
   await page.keyboard.press("Shift+ArrowLeft"); // previous door, closed
   await expect(scene).toHaveAttribute("data-state", "closed");
   expect(await title()).toBe(first);
+});
+
+test("the menu drives the game and pauses the child's keys", async ({ page }) => {
+  await page.goto("/#/play/door");
+  const scene = page.locator(".door-scene");
+  await expect(scene).toHaveAttribute("data-state", "closed");
+  await page.getByRole("button", { name: "☰ Menu" }).click();
+  const menu = page.getByRole("complementary", { name: "Menu" });
+  await expect(menu).toBeInViewport();
+
+  await page.keyboard.press("Space"); // paused while the menu is open
+  await expect(scene).toHaveAttribute("data-state", "closed");
+
+  await menu.getByRole("button", { name: "Next →" }).click();
+  await expect(scene).toHaveAttribute("data-state", "open");
+  await menu.getByRole("button", { name: "Harder" }).click();
+  await menu.getByRole("button", { name: "Next door ⇥" }).click();
+  await expect(scene).toHaveAttribute("data-state", "closed");
+  await expect(scene).toHaveAttribute("data-level", "2");
+
+  await page.keyboard.press("Escape"); // closes the menu, stays in the game
+  await expect(menu).not.toBeInViewport();
+  await expect(scene).toBeVisible();
+  await page.keyboard.press("Space");
+  await expect(scene).toHaveAttribute("data-state", "open");
 });

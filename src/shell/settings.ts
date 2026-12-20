@@ -55,26 +55,6 @@ export function settingsForm(player: Player, options: { withName: boolean }): HT
   return form;
 }
 
-/** A quiet corner button that opens the settings over a running game. */
-export function settingsButton(player: Player): HTMLElement {
-  const root = document.createElement("div");
-  root.className = "game-settings";
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = "⚙";
-  button.setAttribute("aria-label", "Settings");
-  const panel = document.createElement("div");
-  panel.className = "game-settings-panel";
-  panel.hidden = true;
-  panel.append(settingsForm(player, { withName: false }));
-  button.addEventListener("click", () => {
-    panel.hidden = !panel.hidden;
-    button.blur();
-  });
-  root.append(button, panel);
-  return root;
-}
-
 function labelled(text: string, control: HTMLElement): HTMLElement {
   const label = document.createElement("label");
   label.append(`${text} `, control);
