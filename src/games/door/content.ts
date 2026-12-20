@@ -370,6 +370,7 @@ export const visitors: Visitor[] = [
     questions: [
       q("What does the cat say?", "Wat zegt de kat?", [openMouth], { sound: true }),
       q("Twitch your whiskers!", "Trillen met je snorharen!", [part("whiskers", "wiggle")]),
+      q("Little kitten! Mew!", "Klein poesje! Miauw!", [openMouth], { sound: "cat-kitten" }),
       q("Sleepy cat. Can it blink?", "Slaperige kat. Kan hij knipperen?", [part("eyes", "blink")]),
       q(
         "Can the cat wiggle its ears?",
