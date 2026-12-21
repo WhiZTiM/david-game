@@ -306,49 +306,154 @@
   opacity: 0.7;
 }
 
-.phone-pad {
+/* The adult's main row: Back, Again, and a wide Next, the one used most. */
+.phone-main {
   display: grid;
-  grid-template-columns: 1fr 0.8fr 1fr;
-  gap: 0.6rem;
+  grid-template-columns: 1fr 1fr 1.7fr;
+  gap: 0.5rem;
 }
 
-.phone .phone-pad button {
-  min-height: 5.5rem;
-  padding: 0.5rem 0.3rem;
+.phone-main[data-count="2"] {
+  grid-template-columns: 1fr 1.7fr;
+}
+
+.phone .phone-main button {
+  min-height: 3.5rem;
+  padding: 0.2rem 0.4rem;
+  font-size: clamp(0.85rem, 4.2vw, 1rem);
+  font-weight: bold;
+  line-height: 1.15;
+}
+
+.phone .phone-main [data-action="next"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* The child's row: always the same height, whatever the game puts in it. */
+.phone-child {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  height: 6.5rem;
+}
+
+.phone-child[data-count="1"] {
+  grid-template-columns: 1fr;
+}
+
+.phone-child[data-count="3"],
+.phone-child[data-count="pad"] {
+  grid-template-columns: 1fr 0.8fr 1fr;
+}
+
+.phone .phone-child button {
+  height: 100%;
+  min-height: 0;
+  padding: 0.5rem 0.6rem;
   font-size: clamp(1rem, 5vw, 1.3rem);
   font-weight: bold;
+  line-height: 1.15;
 }
 
-.phone .phone-pad [data-side="left"] {
+.phone .phone-child .phone-one {
+  font-size: 1.5rem;
+}
+
+.phone .phone-child [data-pick] {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.phone .phone-child [data-pick][data-side="right"] {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.phone .phone-child [data-pick][data-side="middle"] {
+  align-items: center;
+  text-align: center;
+}
+
+.phone-where {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.phone-what {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.phone .phone-child [data-side="left"] {
   background: #bfe3f7;
 }
 
-.phone .phone-pad [data-side="middle"] {
+.phone .phone-child [data-side="middle"] {
   background: #f9e3a3;
 }
 
-.phone .phone-pad [data-side="right"] {
+.phone .phone-child [data-side="right"] {
   background: #c9e8bd;
 }
 
-.phone-picks {
+/* Level and Round: small, at the top of the middle, used now and then. */
+.phone-steppers {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-  gap: 0.6rem;
+  gap: 0.3rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.55);
 }
 
-/* Four to a row, so seven buttons take two rows. */
-.phone-controls {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.4rem;
+.phone-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.phone .phone-controls button {
-  min-height: 2.8rem;
-  padding: 0.2rem 0.3rem;
-  font-size: 0.85rem;
-  line-height: 1.15;
+.phone-stepper-name {
+  flex: none;
+  width: 3.4rem;
+  font-size: 0.75rem;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.phone-stepper-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: bold;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.phone .phone-stepper button {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+
+.phone-stepper button:disabled {
+  visibility: hidden;
+}
+
+.phone .phone-bar .phone-leave[data-confirm="true"] {
+  background: #f9e3a3;
 }
 
 .phone-options {
@@ -369,6 +474,19 @@
 
 .phone-settings {
   margin-top: 1rem;
+}
+
+/* In a game, the settings sit at the bottom of the middle, out of the way. */
+.phone-middle > .phone-settings {
+  margin-top: auto;
+  padding: 0 0.8rem;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.55);
+}
+
+.phone-middle > .phone-settings[open] {
+  padding-bottom: 0.8rem;
+  background: var(--card);
 }
 
 .phone-settings summary {

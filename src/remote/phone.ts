@@ -1,4 +1,6 @@
 import { svgAsset } from "../lib/assets";
+import { groupControls, type Pair } from "../lib/controls";
+import type { AdultAction } from "../lib/input";
 import { connect } from "./link";
 import type { RemoteInput, RemoteSettings, ScreenState, Side, ToPhone } from "./protocol";
 
@@ -97,7 +99,7 @@ export function phonePage(signal: AbortSignal, code?: string): HTMLElement {
     root.dataset.view = playing ? "game" : "list";
     if (playing) {
       if (status.parentElement !== bar) bar.insertBefore(status, goBack);
-      if (notStarted.parentElement !== middle) middle.prepend(notStarted);
+      if (notStarted.parentElement !== middle) steppers.after(notStarted);
       if (settings.parentElement !== middle) middle.append(settings);
     } else {
       if (status.parentElement !== root) root.prepend(status);
@@ -118,7 +120,7 @@ export function phonePage(signal: AbortSignal, code?: string): HTMLElement {
       listed = "";
       return;
     }
-    built = { controls: "", picks: "", options: "" };
+    built = { controls: "", child: "", options: "" };
     const shape = JSON.stringify(state.games);
     if (shape === listed) return;
     listed = shape;
@@ -143,15 +145,36 @@ export function phonePage(signal: AbortSignal, code?: string): HTMLElement {
     games.replaceChildren(heading, grid);
   }
 
-  // The game view: a top bar, a middle that scrolls, and a dock at the bottom with the
-  // adult's buttons and the child's keys. The bar and the dock keep their size during a
-  // game, so the buttons stay where the thumb remembers them. Each part is rebuilt only
-  // when it changes, so a tap or an open list is not lost.
+  // The game view: a top bar, a middle that scrolls, and a dock at the bottom. The
+  // dock holds the adult's main row (back, again, next) and the child's row, which the
+  // game shapes: one big key, the things on the TV by name, or Left, Middle and Right.
+  // The bar and the dock keep their size during a game, so the buttons stay where the
+  // thumb remembers them. Each part is rebuilt only when it changes.
   const title = document.createElement("h2");
-  const goBack = button("Games", () => send({ kind: "go" }));
+  const goBack = button("Games", () => {
+    // A mistaken tap must not end the game: the first tap asks, the second leaves.
+    if (goBack.dataset.confirm === "true") {
+      send({ kind: "go" });
+      return;
+    }
+    goBack.dataset.confirm = "true";
+    goBack.textContent = "Leave?";
+    setTimeout(resetGoBack, 3000);
+  });
+  goBack.classList.add("phone-leave");
+  const resetGoBack = () => {
+    delete goBack.dataset.confirm;
+    goBack.textContent = "Games";
+  };
   const bar = document.createElement("div");
   bar.className = "phone-bar";
   bar.append(title, goBack);
+
+  const levelRow = stepper("Level");
+  const roundRow = stepper("Round");
+  const steppers = document.createElement("div");
+  steppers.className = "phone-steppers";
+  steppers.append(levelRow.root, roundRow.root);
 
   const ask = document.createElement("p");
   ask.className = "phone-ask";
@@ -160,70 +183,102 @@ export function phonePage(signal: AbortSignal, code?: string): HTMLElement {
   const prompt = document.createElement("div");
   prompt.className = "phone-prompt";
   prompt.append(ask, labels);
-  const picks = document.createElement("div");
-  const options = document.createElement("div");
   const middle = document.createElement("div");
   middle.className = "phone-middle";
-  middle.append(prompt, picks, options);
+  middle.append(steppers, prompt);
 
-  const controls = document.createElement("div");
-  controls.className = "phone-controls";
-  const pad = document.createElement("div");
-  pad.className = "phone-pad";
-  for (const [side, label] of SIDES) {
-    const press = button(label, () => send({ kind: "child", side }));
-    press.dataset.side = side;
-    pad.append(press);
-  }
+  const main = document.createElement("div");
+  main.className = "phone-main";
+  const child = document.createElement("div");
+  child.className = "phone-child";
   const dock = document.createElement("div");
   dock.className = "phone-dock";
-  dock.append(controls, pad);
+  dock.append(main, child);
   game.append(bar, middle, dock);
 
-  let built = { controls: "", picks: "", options: "" };
+  let built = { controls: "", child: "", options: "" };
 
   function showGame(state: ScreenState): void {
     if (!state.game) return;
     title.textContent = state.game.title;
     title.title = state.game.title;
     ask.textContent = state.prompt?.ask ?? "";
-    labels.textContent = state.prompt?.labels.join(" · ") ?? "";
+    // The level is in its stepper already.
+    labels.textContent = (state.prompt?.labels ?? [])
+      .filter((label) => !/^(Level|Niveau) \d/.test(label))
+      .join(" · ");
+    levelRow.say(state.status.level ?? "");
+    roundRow.say(state.status.round ?? "");
 
     const shape = {
       controls: JSON.stringify([state.game.id, state.controls]),
-      picks: JSON.stringify(state.picks),
+      child: JSON.stringify([state.game.childKey, state.picks]),
       options: JSON.stringify(state.options),
     };
     if (shape.controls !== built.controls) {
-      controls.replaceChildren(
-        ...state.controls.map(([label, action]) => {
+      resetGoBack();
+      const groups = groupControls(state.controls);
+      main.replaceChildren(
+        ...groups.main.map(([label, action]) => {
           const control = button(label, () => send({ kind: "adult", action }));
           control.dataset.action = action;
           return control;
         }),
       );
+      main.dataset.count = String(groups.main.length);
+      levelRow.set(groups.level, (action) => send({ kind: "adult", action }));
+      roundRow.set(groups.round, (action) => send({ kind: "adult", action }));
+      steppers.hidden = [...groups.level, ...groups.round].every((each) => !each);
     }
-    if (shape.picks !== built.picks) showPicks(state.picks);
+    if (shape.child !== built.child) showChild(state);
     if (shape.options !== built.options) showOptions(state.options);
     built = shape;
   }
 
-  function showPicks(names: string[]): void {
-    if (names.length === 0) {
-      picks.replaceChildren();
+  function showChild(state: ScreenState): void {
+    const childKey = state.game?.childKey;
+    if (childKey) {
+      const key = button(childKey, () => send({ kind: "child", side: "middle" }));
+      key.dataset.side = "middle";
+      key.classList.add("phone-one");
+      child.replaceChildren(key);
+      child.dataset.count = "1";
       return;
     }
-    const grid = document.createElement("div");
-    grid.className = "phone-picks";
-    names.forEach((name, index) => {
-      const label = name.replace(/^./, (first) => first.toUpperCase());
-      const pick = button(label, () => send({ kind: "pick", index }));
-      pick.dataset.pick = String(index);
-      grid.append(pick);
-    });
-    picks.replaceChildren(heading("Tap what is pointed at"), grid);
+    if (state.picks.length > 0 && state.picks.length <= 3) {
+      // The things on the TV, by name, in the same order left to right.
+      const sides = state.picks.length === 3 ? SIDES : [SIDES[0], SIDES[2]];
+      child.replaceChildren(
+        ...state.picks.map((name, index) => {
+          const [side, hint] = sides[index] ?? SIDES[1] ?? ["middle", ""];
+          const pick = button("", () => send({ kind: "pick", index }));
+          pick.dataset.pick = String(index);
+          pick.dataset.side = side;
+          const where = document.createElement("span");
+          where.className = "phone-where";
+          where.textContent = hint;
+          const what = document.createElement("span");
+          what.className = "phone-what";
+          what.textContent = name.replace(/^./, (first) => first.toUpperCase());
+          pick.append(where, what);
+          return pick;
+        }),
+      );
+      child.dataset.count = String(state.picks.length);
+      return;
+    }
+    child.replaceChildren(
+      ...SIDES.map(([side, label]) => {
+        const press = button(label, () => send({ kind: "child", side }));
+        press.dataset.side = side;
+        return press;
+      }),
+    );
+    child.dataset.count = "pad";
   }
 
+  // The game's own options, at the top of the folded-away settings.
+  const options = document.createElement("div");
   function showOptions(list: ScreenState["options"]): void {
     if (list.length === 0) {
       options.replaceChildren();
@@ -252,7 +307,7 @@ export function phonePage(signal: AbortSignal, code?: string): HTMLElement {
       }
       form.append(label);
     }
-    options.replaceChildren(heading("Options"), form);
+    options.replaceChildren(heading("This game"), form);
   }
 
   // Built once, so typing a name is not interrupted by updates from the TV.
@@ -278,7 +333,7 @@ export function phonePage(signal: AbortSignal, code?: string): HTMLElement {
     toggle.box.addEventListener("change", () => change({ [key]: toggle.box.checked }));
   }
   const summary = document.createElement("summary");
-  summary.textContent = "Settings";
+  summary.textContent = "⚙ Settings";
   const form = document.createElement("div");
   form.className = "phone-options";
   const nameLabel = document.createElement("label");
@@ -298,7 +353,7 @@ export function phonePage(signal: AbortSignal, code?: string): HTMLElement {
     pairing.say(UNPAIRED.new ?? "");
     show();
   });
-  settings.append(summary, form, forget);
+  settings.append(summary, options, heading("Every game"), form, forget);
 
   function showSettings(state: RemoteSettings): void {
     if (document.activeElement !== name) name.value = state.name;
@@ -352,8 +407,49 @@ function button(label: string, onClick: () => void): HTMLButtonElement {
   const element = document.createElement("button");
   element.type = "button";
   element.textContent = label;
-  element.addEventListener("click", onClick);
+  element.addEventListener("click", () => {
+    navigator.vibrate?.(12); // a small tap to feel, where the phone allows it
+    onClick();
+  });
   return element;
+}
+
+/** A row such as Level: −, its name, +. Each button does an adult action. */
+function stepper(name: string) {
+  const root = document.createElement("div");
+  root.className = "phone-stepper";
+  root.dataset.stepper = name.toLowerCase();
+  const label = document.createElement("span");
+  label.className = "phone-stepper-name";
+  label.textContent = name;
+  const value = document.createElement("span");
+  value.className = "phone-stepper-value";
+  root.append(label, value);
+  return {
+    root,
+    say: (text: string) => {
+      value.textContent = text;
+    },
+    set: (controls: Pair, press: (action: AdultAction) => void) => {
+      root.hidden = controls.every((each) => !each);
+      root.querySelectorAll("button").forEach((each) => {
+        each.remove();
+      });
+      const [down, up] = controls;
+      const make = (control: [string, AdultAction] | undefined, symbol: string) => {
+        const element = button(symbol, () => control && press(control[1]));
+        element.disabled = !control;
+        if (control) {
+          element.setAttribute("aria-label", control[0]);
+          element.dataset.action = control[1];
+        }
+        return element;
+      };
+      const isLevel = name === "Level";
+      value.before(make(down, isLevel ? "−" : "⇤"));
+      value.after(make(up, isLevel ? "+" : "⇥"));
+    },
+  };
 }
 
 function heading(text: string): HTMLElement {

@@ -75,7 +75,9 @@ Adult: Esc menu, → ← step one at a time, Shift → ← skip a whole turn, �
    `context.toggle` and `context.choice`, which also appear on the phone remote. Anything
    that runs by itself, such as a timer, is an adult option that starts off. If a click
    on the screen picks one of several things, name them with `context.picks(names)` and
-   handle `onPick(index)` in `context.input`, so the phone can pick them too.
+   handle `onPick(index)` in `context.input`, so the phone can pick them too. A game where
+   the child has one key gives it a name with `menu.childKey`. Report the level and round
+   with `context.status`, for the phone's steppers.
 4. Add the game to the registry, and an e2e test that plays one full round by keyboard.
 5. Playtest it in a real browser with the `playtest` skill.
 

@@ -37,16 +37,27 @@ The TV remembers that it is a TV. After a restart, opening the games' address is
 
 ## What the phone does
 
-- **The child's keys:** big Left, Middle and Right buttons. They do what the left half of
-  the keyboard, Space and the right half do. Mashing still counts as one press.
-- **The adult's buttons:** the same as the game's menu, such as Back, Next, Easier, Harder
-  and Help, plus "Games" for the main menu.
-- **Tap what is pointed at:** in Where's Bunny? and Build a Bridge, the places or bridges
-  appear as buttons, like a click on them on the TV.
-- **The prompt:** the question to ask, as on the TV. Under Settings, "Hide the prompt on
-  the TV" keeps the TV calmer and leaves the words on the phone only.
-- **Options and settings:** the game's own options, such as Bunny's room, and the name,
-  language, spoken words and mute.
+The buttons are in the same places in every game, and none of them moves during one.
+
+- **The child's row,** at the bottom, has big buttons shaped by the game:
+  - one key, such as "Open · Answer" in Who's Behind the Door?;
+  - the things on the TV by name, left to right, such as "The plant" and "The cupboard"
+    in Where's Bunny? and Build a Bridge;
+  - otherwise Left, Middle and Right, which do what the left half of the keyboard, Space
+    and the right half do.
+
+  Mashing still counts as one press.
+- **The main row,** just above it: Back, Again, and a wide Next. Each game names them,
+  such as "Find Bunny →" or "Say it again".
+- **Level and Round,** at the top: − and + for easier and harder, ⇤ and ⇥ for the
+  previous and next turn, with where the game is now, such as "1 · Bunny peeks" and
+  "3 of 6".
+- **The prompt:** the question to ask, as on the TV.
+- **⚙ Settings,** folded away: the game's own options, such as Bunny's room, then the
+  name, language, spoken words, mute, and "Hide the prompt on the TV", which keeps the TV
+  calmer and leaves the words on the phone only.
+- **Games** goes back to the list. It asks "Leave?" first, so a stray tap does not end
+  the game.
 
 ## Pairing and safety
 
