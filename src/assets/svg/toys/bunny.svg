@@ -31,4 +31,7 @@
     <circle cx="83.8" cy="83.2" r="3" fill="#fff"/>
     <circle cx="121.8" cy="83.2" r="3" fill="#fff"/>
   </g>
+  <g data-part="eyes-closed" opacity="0" fill="none" stroke="#3b3346" stroke-width="5" stroke-linecap="round">
+    <path d="M72 86 Q81 94 90 86 M110 86 Q119 94 128 86"/>
+  </g>
 </svg>

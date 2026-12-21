@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>washing machine</title>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="28" y="182" width="20" height="10" rx="3" fill="#9aa7b4"/>
+    <rect x="152" y="182" width="20" height="10" rx="3" fill="#9aa7b4"/>
+    <path data-part="paint" fill-rule="evenodd" d="M15 25 Q15 17 23 17 H177 Q185 17 185 25 V178 Q185 186 177 186 H23 Q15 186 15 178Z M50 122 A50 50 0 1 0 150 122 A50 50 0 1 0 50 122Z" fill="#fff"/>
+    <path d="M15 56 H185" fill="none"/>
+    <rect x="28" y="28" width="46" height="18" rx="4" fill="#dfe8f0"/>
+    <circle cx="94" cy="37" r="5" fill="#7dbb6b"/>
+    <circle cx="112" cy="37" r="5" fill="#f2c33d"/>
+    <circle cx="156" cy="37" r="12" fill="#c9d1d9"/>
+    <path d="M156 37 V28" fill="none"/>
+  </g>
+  <g data-part="door" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="100" cy="122" r="54" fill="#9aa7b4"/>
+    <circle cx="100" cy="122" r="38" fill="#bfe3f7"/>
+    <path d="M78 108 Q84 96 98 92" fill="none" stroke="#fff" stroke-width="6"/>
+    <rect x="144" y="110" width="12" height="24" rx="5" fill="#c9d1d9"/>
+  </g>
+</svg>

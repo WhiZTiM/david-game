@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>toy car</title>
+  <g data-part="steering-wheel" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <path d="M146 112 L128 80" stroke="#3b3346" stroke-width="13"/>
+    <path d="M146 112 L128 80" stroke="#9aa7b4" stroke-width="4"/>
+    <ellipse cx="126" cy="76" rx="10" ry="24" transform="rotate(-24 126 76)" stroke="#3b3346" stroke-width="15"/>
+    <ellipse cx="126" cy="76" rx="10" ry="24" transform="rotate(-24 126 76)" stroke="#6b5b7a" stroke-width="5"/>
+    <circle cx="127" cy="78" r="5" fill="#3b3346"/>
+  </g>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path data-part="paint" d="M10 114 Q10 100 24 100 H130 L150 112 H176 Q192 114 192 132 V156 Q192 168 180 168 H22 Q10 168 10 156Z" fill="#e0605a"/>
+    <path d="M14 112 Q14 104 24 104 H128" fill="none" stroke="#fff" stroke-width="5" opacity="0.6"/>
+    <path d="M150 112 V140" fill="none" opacity="0.3"/>
+    <circle cx="96" cy="134" r="14" fill="#fff"/>
+    <circle cx="96" cy="134" r="5" fill="#f2c33d" stroke-width="3"/>
+  </g>
+  <g data-part="lights" stroke="#3b3346" stroke-width="5">
+    <circle cx="180" cy="128" r="8" fill="#fbe08a"/>
+  </g>
+  <g data-part="wheel" stroke="#3b3346" stroke-width="5">
+    <circle cx="48" cy="166" r="24" fill="#6b5b7a"/>
+    <circle cx="48" cy="166" r="10" fill="#fff"/>
+  </g>
+  <g data-part="wheel" stroke="#3b3346" stroke-width="5">
+    <circle cx="154" cy="166" r="24" fill="#6b5b7a"/>
+    <circle cx="154" cy="166" r="10" fill="#fff"/>
+  </g>
+</svg>

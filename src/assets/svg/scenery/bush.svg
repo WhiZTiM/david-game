@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>bush</title>
+  <g data-part="leaves" stroke-linejoin="round">
+    <g fill="#6aab5a" stroke="#3b3346" stroke-width="10">
+      <circle cx="100" cy="94" r="44"/>
+      <circle cx="56" cy="116" r="38"/>
+      <circle cx="144" cy="116" r="38"/>
+      <circle cx="40" cy="160" r="32"/>
+      <circle cx="160" cy="160" r="32"/>
+      <circle cx="100" cy="140" r="34"/>
+      <rect x="10" y="140" width="180" height="52" rx="6"/>
+    </g>
+    <g fill="#6aab5a">
+      <circle cx="100" cy="94" r="44"/>
+      <circle cx="56" cy="116" r="38"/>
+      <circle cx="144" cy="116" r="38"/>
+      <circle cx="40" cy="160" r="32"/>
+      <circle cx="160" cy="160" r="32"/>
+      <circle cx="100" cy="140" r="34"/>
+      <rect x="10" y="140" width="180" height="52" rx="6"/>
+    </g>
+    <path d="M30 128 Q42 118 56 124 M128 126 Q144 118 160 128 M84 172 Q100 162 116 172 M90 72 Q102 64 116 70" fill="none" stroke="#3b3346" stroke-width="4" stroke-linecap="round" opacity="0.35"/>
+  </g>
+  <g data-part="flowers" stroke="#3b3346" stroke-width="3.5">
+    <circle cx="74" cy="100" r="6" fill="#fff"/>
+    <circle cx="84" cy="100" r="6" fill="#fff"/>
+    <circle cx="79" cy="92" r="6" fill="#fff"/>
+    <circle cx="79" cy="96" r="4" fill="#f2c33d"/>
+    <circle cx="136" cy="96" r="6" fill="#fff"/>
+    <circle cx="146" cy="96" r="6" fill="#fff"/>
+    <circle cx="141" cy="88" r="6" fill="#fff"/>
+    <circle cx="141" cy="92" r="4" fill="#f2c33d"/>
+    <circle cx="44" cy="152" r="6" fill="#fff"/>
+    <circle cx="54" cy="152" r="6" fill="#fff"/>
+    <circle cx="49" cy="144" r="6" fill="#fff"/>
+    <circle cx="49" cy="148" r="4" fill="#f2c33d"/>
+    <circle cx="146" cy="160" r="6" fill="#fff"/>
+    <circle cx="156" cy="160" r="6" fill="#fff"/>
+    <circle cx="151" cy="152" r="6" fill="#fff"/>
+    <circle cx="151" cy="156" r="4" fill="#f2c33d"/>
+    <circle cx="104" cy="132" r="6" fill="#fff"/>
+    <circle cx="114" cy="132" r="6" fill="#fff"/>
+    <circle cx="109" cy="124" r="6" fill="#fff"/>
+    <circle cx="109" cy="128" r="4" fill="#f2c33d"/>
+  </g>
+</svg>

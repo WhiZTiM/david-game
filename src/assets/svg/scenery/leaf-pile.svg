@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>leaf pile</title>
+  <g data-part="heap" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M12 190 Q16 124 60 96 Q98 56 140 96 Q184 124 188 190Z" fill="#a9744f"/>
+    <path transform="translate(24 177) rotate(-90)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#d9822b"/>
+    <path transform="translate(52 174) rotate(120)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#d9822b"/>
+    <path transform="translate(75 177) rotate(90)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#a9744f"/>
+    <path transform="translate(101 178) rotate(-75)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#f2c33d"/>
+    <path transform="translate(127 173) rotate(-120)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#e0605a"/>
+    <path transform="translate(152 173) rotate(-105)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#d9822b"/>
+    <path transform="translate(179 176) rotate(-120)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#f2c33d"/>
+    <path transform="translate(29 157) rotate(-60)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#e0605a"/>
+    <path transform="translate(52 154) rotate(120)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#d9822b"/>
+    <path transform="translate(79 156) rotate(-30)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#d9822b"/>
+    <path transform="translate(102 159) rotate(-105)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#f2c33d"/>
+    <path transform="translate(126 156) rotate(-30)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#e0605a"/>
+    <path transform="translate(148 158) rotate(30)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#e0605a"/>
+    <path transform="translate(175 154) rotate(120)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#a9744f"/>
+    <path transform="translate(38 138) rotate(75)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#a9744f"/>
+    <path transform="translate(62 139) rotate(30)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#f2c33d"/>
+    <path transform="translate(90 136) rotate(75)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#e0605a"/>
+    <path transform="translate(115 133) rotate(75)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#d9822b"/>
+    <path transform="translate(140 139) rotate(90)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#f2c33d"/>
+    <path transform="translate(159 134) rotate(120)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#f2c33d"/>
+    <path transform="translate(55 117) rotate(-75)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#d9822b"/>
+    <path transform="translate(74 115) rotate(60)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#a9744f"/>
+    <path transform="translate(104 113) rotate(-75)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#a9744f"/>
+    <path transform="translate(128 119) rotate(-105)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#f2c33d"/>
+    <path transform="translate(149 116) rotate(-105)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#d9822b"/>
+    <path transform="translate(65 98) rotate(60)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#d9822b"/>
+    <path transform="translate(89 98) rotate(60)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#f2c33d"/>
+    <path transform="translate(116 96) rotate(75)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#e0605a"/>
+    <path transform="translate(138 98) rotate(105)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#e0605a"/>
+    <path transform="translate(83 79) rotate(120)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#d9822b"/>
+    <path transform="translate(101 76) rotate(90)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#f2c33d"/>
+    <path transform="translate(121 75) rotate(-60)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#f2c33d"/>
+    <path transform="translate(95 60) rotate(-60)" d="M0-22C14-12 14 10 0 22C-14 10-14-12 0-22ZM0-16V18" fill="#d9822b"/>
+  </g>
+</svg>

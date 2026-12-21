@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>bucket</title>
+  <g data-part="bucket" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path data-part="paint" d="M48 52 Q100 38 152 52 L176 172 H24Z" fill="#6fb1dc"/>
+    <path d="M48 52 Q100 66 152 52" fill="none"/>
+    <path d="M64 68 L50 164" fill="none" stroke="#fff" stroke-width="8" opacity="0.5"/>
+    <rect x="16" y="168" width="168" height="24" rx="8" fill="#6fb1dc"/>
+    <circle cx="36" cy="146" r="7" fill="#9aa7b4"/>
+    <circle cx="164" cy="146" r="7" fill="#9aa7b4"/>
+  </g>
+  <g data-part="handle" fill="none" stroke-linecap="round">
+    <path d="M36 146 Q100 220 164 146" stroke="#3b3346" stroke-width="13"/>
+    <path d="M36 146 Q100 220 164 146" stroke="#c9d1d9" stroke-width="5"/>
+  </g>
+</svg>

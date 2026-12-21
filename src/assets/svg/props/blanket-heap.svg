@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>blanket heap</title>
+  <g data-part="blanket" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M10 186 L2 194 M10 186 L8 196 M190 186 L198 194 M190 186 L192 196" fill="none" stroke-width="4"/>
+    <path data-part="paint" d="M10 186 Q20 164 30 150 Q24 100 62 82 Q76 50 106 52 Q140 48 150 82 Q180 96 172 148 Q180 164 190 186 Q100 196 10 186 Z" fill="#e0605a"/>
+    <g fill="none" stroke="#fff" stroke-width="10" stroke-linecap="butt" opacity="0.55">
+      <path d="M58 88 Q50 140 56 188 M102 56 Q98 120 102 190 M146 86 Q154 140 148 188"/>
+      <path d="M22 168 Q100 152 178 168 M32 126 Q100 110 170 124 M62 88 Q100 76 148 86"/>
+    </g>
+    <path d="M10 186 Q20 164 30 150 Q24 100 62 82 Q76 50 106 52 Q140 48 150 82 Q180 96 172 148 Q180 164 190 186 Q100 196 10 186 Z" fill="none"/>
+    <path d="M30 150 Q50 154 60 172 M150 82 Q138 98 140 120 M172 148 Q152 154 146 172 M62 82 Q76 90 80 106" fill="none" opacity="0.4"/>
+  </g>
+</svg>

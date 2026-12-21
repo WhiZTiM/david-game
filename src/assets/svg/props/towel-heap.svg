@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>towel heap</title>
+  <g data-part="towel" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M22 188 V197 M36 188 V197 M50 188 V197 M64 188 V197 M78 188 V197 M92 188 V197 M106 188 V197 M120 188 V197 M134 188 V197 M148 188 V197 M162 188 V197 M176 188 V197" fill="none" stroke-width="4"/>
+    <path data-part="paint" d="M16 190 Q26 156 34 140 Q38 96 66 84 Q78 60 104 64 Q118 54 134 66 Q160 80 158 116 Q176 140 184 190 Q150 184 120 191 Q80 184 50 191 Q30 186 16 190 Z" fill="#6fb1dc"/>
+    <path d="M24 164 Q50 156 70 164 Q100 154 128 162 Q156 154 178 162 M20 177 Q50 169 72 177 Q100 167 126 175 Q156 167 182 175" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="butt"/>
+    <path d="M16 190 Q26 156 34 140 Q38 96 66 84 Q78 60 104 64 Q118 54 134 66 Q160 80 158 116 Q176 140 184 190 Q150 184 120 191 Q80 184 50 191 Q30 186 16 190 Z" fill="none"/>
+    <path d="M104 64 Q96 92 106 120 M66 84 Q80 104 72 130 M158 116 Q140 120 134 140 M34 140 Q50 140 58 152" fill="none" opacity="0.4"/>
+  </g>
+</svg>

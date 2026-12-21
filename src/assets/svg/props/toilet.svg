@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>toilet</title>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="#fff">
+    <rect x="36" y="44" width="128" height="66" rx="8"/>
+    <rect x="30" y="34" width="140" height="16" rx="6"/>
+    <rect x="88" y="26" width="24" height="10" rx="4" fill="#c9d1d9"/>
+    <path d="M44 62 H62" fill="none" stroke-width="7"/>
+    <path d="M28 120 Q30 156 72 164 L66 190 H134 L128 164 Q170 156 172 120Z"/>
+    <path d="M66 190 H134" fill="none"/>
+    <ellipse cx="100" cy="120" rx="76" ry="16" fill="#dfe8f0"/>
+    <ellipse cx="100" cy="120" rx="50" ry="8" fill="#bfe3f7"/>
+  </g>
+</svg>

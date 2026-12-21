@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>toy chest</title>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <rect data-part="paint" x="16" y="100" width="168" height="90" rx="4" fill="#e0605a"/>
+    <path d="M16 118 H184" fill="none" opacity="0.3"/>
+    <rect x="16" y="100" width="20" height="90" rx="4" fill="#a9744f"/>
+    <rect x="164" y="100" width="20" height="90" rx="4" fill="#a9744f"/>
+    <path d="M100 128 L109 146 L128 148 L114 161 L118 180 L100 170 L82 180 L86 161 L72 148 L91 146Z" fill="#f2c33d"/>
+  </g>
+  <g data-part="lid" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M10 102 V90 Q10 78 24 78 H176 Q190 78 190 90 V102Z" fill="#a9744f"/>
+    <rect x="88" y="96" width="24" height="14" rx="3" fill="#f2c33d"/>
+  </g>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>tree</title>
+  <g data-part="trunk" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M46 192 Q60 180 60 156 V100 H140 V156 Q140 180 154 192Z" fill="#a9744f"/>
+    <path d="M84 176 Q80 150 86 128 M116 182 Q122 160 114 140" fill="none" opacity="0.35"/>
+    <ellipse cx="112" cy="158" rx="7" ry="9" fill="#6b4a33"/>
+  </g>
+  <g data-part="crown" stroke-linejoin="round">
+    <g fill="#7dbb6b" stroke="#3b3346" stroke-width="10">
+      <circle cx="100" cy="56" r="46"/>
+      <circle cx="54" cy="80" r="38"/>
+      <circle cx="146" cy="80" r="38"/>
+      <circle cx="70" cy="110" r="30"/>
+      <circle cx="130" cy="110" r="30"/>
+      <circle cx="100" cy="108" r="30"/>
+    </g>
+    <g fill="#7dbb6b">
+      <circle cx="100" cy="56" r="46"/>
+      <circle cx="54" cy="80" r="38"/>
+      <circle cx="146" cy="80" r="38"/>
+      <circle cx="70" cy="110" r="30"/>
+      <circle cx="130" cy="110" r="30"/>
+      <circle cx="100" cy="108" r="30"/>
+    </g>
+    <path d="M60 64 Q70 54 82 56 M120 46 Q132 40 142 48" fill="none" stroke="#3b3346" stroke-width="4" stroke-linecap="round" opacity="0.35"/>
+  </g>
+  <g data-part="apples" stroke="#3b3346" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="62" cy="98" r="10" fill="#e0605a"/>
+    <circle cx="112" cy="80" r="10" fill="#e0605a"/>
+    <circle cx="150" cy="108" r="10" fill="#e0605a"/>
+    <circle cx="88" cy="34" r="10" fill="#e0605a"/>
+    <path d="M62 88 V84 M112 70 V66 M150 98 V94 M88 24 V20" fill="none"/>
+  </g>
+</svg>

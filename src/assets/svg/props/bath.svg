@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>bath</title>
+  <g data-part="tap" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M18 92 V58 Q18 46 32 46 H44 V58" stroke="#3b3346" stroke-width="14"/>
+    <path d="M18 92 V58 Q18 46 32 46 H44 V58" stroke="#c9d1d9" stroke-width="5"/>
+  </g>
+  <g data-part="bubbles" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="#e4f3fc">
+    <circle cx="44" cy="84" r="18"/>
+    <circle cx="158" cy="84" r="20"/>
+    <circle cx="74" cy="66" r="24"/>
+    <circle cx="128" cy="64" r="26"/>
+    <circle cx="100" cy="52" r="26"/>
+    <circle cx="100" cy="84" r="22"/>
+    <circle cx="150" cy="34" r="8"/>
+    <circle cx="58" cy="30" r="6"/>
+  </g>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M34 176 L28 192 M166 176 L172 192" fill="none"/>
+    <path data-part="paint" d="M14 98 H186 Q186 172 146 176 H54 Q14 172 14 98Z" fill="#fff"/>
+    <rect x="6" y="88" width="188" height="18" rx="9" fill="#fff"/>
+  </g>
+</svg>

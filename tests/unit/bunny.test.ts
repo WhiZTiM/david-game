@@ -7,8 +7,14 @@ import {
   emptyText,
   foundText,
   friends,
+  hidingWays,
   type Level,
+  nextRoom,
+  type Opening,
   places,
+  ROOMS,
+  type RoomId,
+  roomWays,
   Search,
   type Spot,
   TURNS,
@@ -27,31 +33,87 @@ const LEVELS: Level[] = [1, 2, 3];
 const svg = (icon: string) => readFileSync(`src/assets/svg/${icon}.svg`, "utf8");
 
 describe("places and friends", () => {
-  it("has two places for each word: in, under and behind", () => {
+  it("hides in, under and behind, in several places each", () => {
     for (const relation of ["in", "under", "behind"]) {
-      expect(places.filter((p) => p.relation === relation)).toHaveLength(2);
+      const ways = hidingWays.filter((h) => h.way.relation === relation);
+      expect(new Set(ways.map((h) => h.place)).size, relation).toBeGreaterThanOrEqual(3);
+    }
+    // A place has each word at most once.
+    for (const place of places) {
+      const words = place.ways.map((w) => w.relation);
+      expect(new Set(words).size, place.id).toBe(words.length);
     }
   });
 
   it("draws every place with a colour to change and a cover that opens", () => {
-    const covers = {
+    const covers: Partial<Record<Opening, string[]>> = {
       flaps: ["flap-left", "flap-right"],
       lift: ["cover"],
       part: ["curtain-left", "curtain-right"],
-      none: [],
+      lid: ["lid"],
+      scatter: ["heap"],
     };
-    for (const place of places) {
+    for (const { place, way } of hidingWays) {
+      const name = `${way.relation} the ${place.id}`;
       const art = svg(place.icon);
-      expect(art, place.id).toContain('data-part="paint"');
-      for (const part of covers[place.opening])
-        expect(art, place.id).toContain(`data-part="${part}"`);
+      if (place.painted) expect(art, name).toContain('data-part="paint"');
+      if (way.opening === "doors") expect(art, name).toMatch(/data-part="door(-left)?"/);
+      if (way.opening === "bubbles") expect(art, name).toMatch(/data-part="(bubbles|heap)"/);
+      for (const part of covers[way.opening] ?? [])
+        expect(art, name).toContain(`data-part="${part}"`);
       // Whoever hides there stands inside the picture.
-      expect(place.hide.y).toBeLessThanOrEqual(200);
-      expect(place.hide.size).toBeGreaterThan(60);
-      // Places it rises out of peek less than it rises.
-      if (place.rise) expect(place.peek).toBeLessThan(place.rise);
-      else expect(place.peek).toBeLessThan(1);
+      expect(way.hide.y, name).toBeLessThanOrEqual(200);
+      expect(way.hide.size, name).toBeGreaterThan(60);
+      // Bunny peeks out less than it comes out.
+      if (way.rise) expect(way.peek, name).toBeLessThan(way.rise);
+      else if (["slide", "raise", "toss"].includes(way.opening))
+        expect(way.peek, name).toBeLessThan(100);
+      else expect(way.peek, name).toBeLessThan(1);
     }
+  });
+
+  it("has every word in every room, at different places, and colours to tell apart", () => {
+    for (const room of ROOMS) {
+      const ways = roomWays(room.id);
+      for (const relation of ["in", "under", "behind"]) {
+        expect(
+          ways.some((h) => h.way.relation === relation),
+          `${relation} in the ${room.id}`,
+        ).toBe(true);
+      }
+      expect(new Set(ways.map((h) => h.place)).size, room.id).toBeGreaterThanOrEqual(5);
+      expect(
+        ways.some((h) => h.place.painted),
+        room.id,
+      ).toBe(true);
+    }
+  });
+
+  it("searches in the room asked for, or a new room each time", () => {
+    const random = seeded(8);
+    for (const room of ROOMS) {
+      for (const level of LEVELS) {
+        for (let i = 0; i < 30; i++) {
+          const search = new Search(level, random, undefined, room.id);
+          expect(search.room).toBe(room);
+          for (const spot of search.spots) expect(spot.place.rooms).toContain(room.id);
+        }
+      }
+    }
+    let last: RoomId | undefined;
+    for (let i = 0; i < 50; i++) {
+      const next = nextRoom("all", random, last);
+      expect(next).not.toBe(last);
+      last = next;
+    }
+    expect(nextRoom("garden", random, "garden")).toBe("garden");
+    expect(clueText(new Search(1, random, undefined, "kitchen")).en).toContain("in the kitchen");
+  });
+
+  it("sleeps in the bed, with eyes that close", () => {
+    const bed = hidingWays.find((h) => h.place.id === "bed" && h.way.relation === "in");
+    expect(bed?.way.doing?.en).toBe("sleeping");
+    expect(svg(BUNNY)).toContain('data-part="eyes-closed"');
   });
 
   it("has friends that make a sound, and a Bunny with ears to wiggle", () => {
@@ -95,7 +157,7 @@ describe("a search", () => {
     const random = seeded(3);
     for (let i = 0; i < 100; i++) {
       const search = new Search(2, random);
-      expect(new Set(search.spots.map((s) => s.place.relation)).size).toBe(3);
+      expect(new Set(search.spots.map((s) => s.way.relation)).size).toBe(3);
       expect(clueText(search).en).toMatch(/^Bunny is (in|under|behind) something\./);
     }
   });

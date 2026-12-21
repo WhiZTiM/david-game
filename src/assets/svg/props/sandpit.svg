@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>sandpit</title>
+  <g data-part="back" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <rect data-part="paint" x="16" y="146" width="168" height="20" rx="4" fill="#6fb1dc"/>
+  </g>
+  <g data-part="heap" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M14 176 C28 130 54 60 100 60 C146 60 172 130 186 176Z" fill="#f2d27a"/>
+    <g fill="#d9b25a" stroke="none">
+      <circle cx="84" cy="90" r="3"/>
+      <circle cx="112" cy="102" r="3"/>
+      <circle cx="70" cy="132" r="3"/>
+      <circle cx="132" cy="140" r="3"/>
+      <circle cx="98" cy="126" r="3"/>
+    </g>
+  </g>
+  <g data-part="spade" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M170 92 L162 140" fill="none" stroke-width="14"/>
+    <path d="M170 92 L162 140" fill="none" stroke="#f2c33d" stroke-width="6"/>
+    <path d="M162 90 H180" fill="none" stroke-width="14"/>
+    <path d="M162 90 H180" fill="none" stroke="#f2c33d" stroke-width="6"/>
+    <path d="M150 136 H176 L172 162 Q164 172 154 162Z" fill="#e0605a"/>
+  </g>
+  <g data-part="front" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <rect data-part="paint" x="6" y="160" width="188" height="32" rx="5" fill="#6fb1dc"/>
+    <path d="M14 176 H186" fill="none" opacity="0.3"/>
+    <rect x="6" y="150" width="16" height="42" rx="4" fill="#a9744f"/>
+    <rect x="178" y="150" width="16" height="42" rx="4" fill="#a9744f"/>
+  </g>
+</svg>

@@ -88,3 +88,23 @@ test("colours at level 3, and the adult steps forward and back", async ({ page }
   await page.keyboard.press("Shift+ArrowLeft"); // back to the first, closed
   await expect(page.locator('.bunny-place[data-open="true"]')).toHaveCount(0);
 });
+
+test("the adult picks the room Bunny hides in", async ({ page }) => {
+  await page.goto("/#/play/bunny");
+  await expect(scene(page)).toHaveAttribute("data-phase", "seek");
+  await page.locator(".drawer-toggle").click();
+  await page.getByLabel("Where Bunny hides").selectOption("garden");
+  await page.keyboard.press("Escape");
+  await expect(scene(page)).toHaveAttribute("data-room", "garden");
+  await expect(ask(page)).toContainText("in the garden");
+  const garden = ["tree", "bush", "doghouse", "sandpit", "leaf-pile", "toy-car", "bucket"];
+  for (let turn = 0; turn < 3; turn++) {
+    for (const place of await page
+      .locator(".bunny-place")
+      .evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.place))) {
+      expect(garden).toContain(place);
+    }
+    await page.keyboard.press("Shift+ArrowRight");
+    await expect(scene(page)).toHaveAttribute("data-room", "garden");
+  }
+});

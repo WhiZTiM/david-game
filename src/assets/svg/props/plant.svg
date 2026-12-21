@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>plant</title>
+  <g data-part="leaves" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path transform="translate(100 146) rotate(-70)" d="M0 0C36-18 36-62 0-90C-36-62 -36-18 0 0ZM0-8V-76" fill="#5a9a4f"/>
+    <path transform="translate(100 146) rotate(70)" d="M0 0C36-18 36-62 0-90C-36-62 -36-18 0 0ZM0-8V-76" fill="#5a9a4f"/>
+    <path transform="translate(98 140) rotate(-42)" d="M0 0C44-22 44-78 0-112C-44-78 -44-22 0 0ZM0-8V-98" fill="#7dbb6b"/>
+    <path transform="translate(102 140) rotate(42)" d="M0 0C44-22 44-78 0-112C-44-78 -44-22 0 0ZM0-8V-98" fill="#7dbb6b"/>
+    <path transform="translate(100 150) rotate(-92)" d="M0 0C31-15 31-54 0-78C-31-54 -31-15 0 0ZM0-8V-64" fill="#7dbb6b"/>
+    <path transform="translate(100 150) rotate(92)" d="M0 0C31-15 31-54 0-78C-31-54 -31-15 0 0ZM0-8V-64" fill="#7dbb6b"/>
+    <path transform="translate(100 140) rotate(-16)" d="M0 0C52-26 52-91 0-130C-52-91 -52-26 0 0ZM0-8V-116" fill="#5a9a4f"/>
+    <path transform="translate(100 140) rotate(18)" d="M0 0C49-24 49-86 0-124C-49-86 -49-24 0 0ZM0-8V-110" fill="#7dbb6b"/>
+    <path transform="translate(100 146) rotate(-56)" d="M0 0C30-15 30-53 0-76C-30-53 -30-15 0 0ZM0-8V-62" fill="#7dbb6b"/>
+    <path transform="translate(100 146) rotate(56)" d="M0 0C30-15 30-53 0-76C-30-53 -30-15 0 0ZM0-8V-62" fill="#7dbb6b"/>
+    <path transform="translate(100 150) rotate(-2)" d="M0 0C38-19 38-67 0-96C-38-67 -38-19 0 0ZM0-8V-82" fill="#7dbb6b"/>
+  </g>
+  <g data-part="pot" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path data-part="paint" d="M56 150 H144 L134 190 H66Z" fill="#d9822b"/>
+    <rect x="48" y="138" width="104" height="18" rx="6" fill="#d9822b"/>
+  </g>
+</svg>

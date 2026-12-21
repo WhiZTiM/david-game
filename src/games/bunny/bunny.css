@@ -79,3 +79,65 @@
   font-size: 4vmin;
   pointer-events: none;
 }
+
+.bunny-duvet {
+  stroke: #3b3346;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.bunny-inside {
+  fill: #6b4a36;
+  stroke: #3b3346;
+  stroke-width: 4;
+}
+
+.bunny-lit {
+  fill: #fdf6d8;
+}
+
+.bunny-tile {
+  stroke: #3b3346;
+  stroke-width: 2;
+  opacity: 0.12;
+}
+
+.bunny-mirror {
+  fill: #dff1fb;
+  stroke: #9aa7b4;
+  stroke-width: 10;
+}
+
+.bunny-fence {
+  fill: #f6e3b4;
+  stroke: #3b3346;
+  stroke-width: 4;
+}
+
+.bunny-scene[data-room="bedroom"] .bunny-wall {
+  fill: #e3ecf7;
+}
+
+.bunny-scene[data-room="bathroom"] .bunny-wall {
+  fill: #e4f3f1;
+}
+
+.bunny-scene[data-room="bathroom"] .bunny-floor {
+  fill: #b9c7cf;
+}
+
+.bunny-scene[data-room="kitchen"] .bunny-wall {
+  fill: #fbf0c9;
+}
+
+.bunny-scene[data-room="kitchen"] .bunny-floor {
+  fill: #d8a77a;
+}
+
+.bunny-scene[data-room="garden"] .bunny-wall {
+  fill: #cfe8f9;
+}
+
+.bunny-scene[data-room="garden"] .bunny-floor {
+  fill: #8cc96f;
+}

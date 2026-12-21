@@ -14,7 +14,9 @@ import {
   type Friend,
   foundText,
   type Level,
-  type Place,
+  nextRoom,
+  ROOMS,
+  type RoomId,
   Search,
   type Spot,
   TURNS,
@@ -80,7 +82,7 @@ function spotsAt(count: number): { x: number; size: number }[] {
 /** "seek": looking for Bunny. "found": Bunny is out. */
 type Phase = "seek" | "found";
 
-function start({ stage, player, audio, input, signal }: GameContext): void {
+function start({ stage, player, audio, input, signal, menu }: GameContext): void {
   const scene = document.createElementNS(SVG, "svg");
   scene.classList.add("bunny-scene");
   scene.setAttribute("viewBox", `0 0 ${WIDTH} ${HEIGHT}`);
@@ -92,6 +94,8 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
   const effects = audio.layer();
 
   let level: Level = 1;
+  /** The room chosen in the menu, or every room in turn. */
+  let roomChoice: RoomId | "all" = "all";
   /** Each turn's search, kept so going back shows the same places. */
   const searches = new Map<number, Search>();
   let rounds = new Rounds(
@@ -138,20 +142,49 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
 
   // ---- The room ----
 
-  /** The wall and floor, with a picture on the wall unless the words need the space. */
-  function room(picture = true): SVGGElement {
+  /**
+   * The room: its wall and floor, with something on the wall unless the words need the
+   * space. The colours are in the CSS, by the scene's data-room.
+   */
+  function room(id: RoomId, picture = true): SVGGElement {
+    scene.dataset.room = id;
     const g = el("g", { class: "bunny-room" });
     el("rect", { class: "bunny-wall", x: -400, y: -100, width: 2000, height: FLOOR + 100 }, g);
-    el("rect", { class: "bunny-floor", x: -400, y: FLOOR, width: 2000, height: 400 }, g);
-    for (const y of [FLOOR + 34, FLOOR + 76]) {
-      el("path", { class: "bunny-board", d: `M-400 ${y} H1600` }, g);
+    if (id === "bathroom" || id === "kitchen") {
+      // Tiles: all over the bathroom, a band behind the kitchen worktop.
+      const from = id === "bathroom" ? -100 : FLOOR - 300;
+      for (let y = from; y < FLOOR; y += 60)
+        el("path", { class: "bunny-tile", d: `M-400 ${y} H1600` }, g);
+      for (let x = -400; x < 1600; x += 60) {
+        el("path", { class: "bunny-tile", d: `M${x} ${Math.max(from, -100)} V${FLOOR}` }, g);
+      }
     }
-    el("rect", { class: "bunny-skirting", x: -400, y: FLOOR - 16, width: 2000, height: 18 }, g);
+    el("rect", { class: "bunny-floor", x: -400, y: FLOOR, width: 2000, height: 400 }, g);
+    if (id === "garden") {
+      // Grass, and a fence along the back.
+      for (let x = -390; x < 1600; x += 70) {
+        el("rect", { class: "bunny-fence", x, y: FLOOR - 120, width: 46, height: 126, rx: 8 }, g);
+      }
+      el("rect", { class: "bunny-fence", x: -400, y: FLOOR - 92, width: 2000, height: 18 }, g);
+    } else {
+      for (const y of [FLOOR + 34, FLOOR + 76]) {
+        el("path", { class: "bunny-board", d: `M-400 ${y} H1600` }, g);
+      }
+      el("rect", { class: "bunny-skirting", x: -400, y: FLOOR - 16, width: 2000, height: 18 }, g);
+    }
     if (!picture) return g;
-    // A picture on the wall, up high and out of the way.
-    el("rect", { class: "bunny-frame", x: 540, y: 40, width: 120, height: 96, rx: 6 }, g);
-    const flower = sized(svgAsset("scenery/flower"), 562, 50, 76);
-    g.append(flower);
+    // Something up high and out of the way, that says which room this is.
+    if (id === "garden") {
+      g.append(sized(svgAsset("scenery/sun"), 980, 20, 120));
+      g.append(sized(svgAsset("scenery/cloud"), 300, 30, 130));
+    } else if (id === "kitchen") {
+      g.append(sized(svgAsset("props/clock"), 550, 30, 100));
+    } else if (id === "bathroom") {
+      el("ellipse", { class: "bunny-mirror", cx: 600, cy: 90, rx: 56, ry: 66 }, g);
+    } else {
+      el("rect", { class: "bunny-frame", x: 540, y: 40, width: 120, height: 96, rx: 6 }, g);
+      g.append(sized(svgAsset(id === "bedroom" ? "scenery/moon" : "scenery/flower"), 562, 50, 76));
+    }
     return g;
   }
 
@@ -159,7 +192,7 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
 
   /** Who is in a place, as a picture in a group that can rise. */
   function occupant(spot: Spot, x: number, top: number, k: number): SVGGElement {
-    const { hide } = spot.place;
+    const { hide } = spot.way;
     const size = hide.size * k;
     const icon = spot.who === "bunny" ? BUNNY : spot.who.icon;
     const g = el("g", { class: "bunny-who" });
@@ -183,6 +216,8 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
     g.dataset.place = spot.place.id;
     g.dataset.paint = spot.paint;
     g.dataset.k = String(k);
+    g.dataset.x = String(x);
+    g.dataset.way = spot.way.relation; // for tests
     if (spot.place.id === "curtain") {
       // A window behind the curtain, so there is something to see when it opens.
       el(
@@ -206,10 +241,48 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
         g,
       );
     }
-    g.append(occupant(spot, x, top, k));
+    const inside = spot.place.inside;
+    if (inside) {
+      // The inside, seen through the open door, behind whoever is in it.
+      const shape = el(
+        "rect",
+        {
+          class: "bunny-inside",
+          x: x + (inside.x - 100) * k,
+          y: top + inside.y * k,
+          width: inside.width * k,
+          height: inside.height * k,
+          rx: inside.round ? (inside.width * k) / 2 : 4,
+        },
+        g,
+      );
+      if (inside.lit) shape.classList.add("bunny-lit");
+    }
+    const who = occupant(spot, x, top, k);
+    g.append(who);
     const art = sized(svgAsset(spot.place.icon), x - size / 2, top, size);
     art.classList.add("bunny-thing");
     g.append(art);
+    if (spot.way.opening === "raise") {
+      // Upside down over whoever is under it: a box with its flaps tucked in.
+      for (const flap of art.querySelectorAll<SVGElement>('[data-part^="flap"]')) {
+        flap.style.display = "none";
+      }
+    }
+    if (spot.way.opening === "duvet") {
+      // Tucked in: a duvet over whoever is in bed, in the bed's colour.
+      const u = (px: number, py: number) => `${x + (px - 100) * k} ${top + py * k}`;
+      el(
+        "path",
+        {
+          class: "bunny-duvet",
+          "data-part": "paint",
+          d: `M${u(52, 114)} Q${u(46, 6)} ${u(118, 4)} Q${u(190, 6)} ${u(184, 114)}Z`,
+        },
+        g,
+      );
+      if (spot.who === "bunny") sleep(who, true);
+    }
     // An invisible box so a click anywhere on the place counts.
     el(
       "rect",
@@ -219,68 +292,137 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
     return g;
   }
 
-  /** The cover's parts and how they look at `amount` open, for each kind of opening. */
-  function coverMoves(place: Place, closedness: number): [string, string, string][] {
-    switch (place.opening) {
+  /** Sets a transform on an element, sliding there over `ms` if given. */
+  function move(
+    target: SVGElement,
+    transform: string,
+    origin: string,
+    ms: number,
+    easing = "ease-in-out",
+  ): void {
+    target.style.transformBox = "fill-box";
+    target.style.transformOrigin = origin;
+    const from = target.style.transform || "none";
+    target.style.transform = transform;
+    if (ms) target.animate([{ transform: from }, { transform }], { duration: ms, easing });
+  }
+
+  /**
+   * Shows a place closed, with a bit of Bunny peeking out, or open with whoever was in it
+   * showing. Each way to hide opens its own way.
+   */
+  function pose(g: SVGGElement, spot: Spot, state: "closed" | "peek" | "open", ms = 0): void {
+    const way = spot.way;
+    const k = Number(g.dataset.k);
+    const art = g.querySelector<SVGSVGElement>(".bunny-thing");
+    const who = g.querySelector<SVGGElement>(".bunny-who");
+    if (!art || !who) return;
+    const open = state === "open";
+    const amount = (opened: number) => (open ? opened : state === "peek" ? way.peek : 0);
+    /** How shut a cover is: 1 shut, the peek, or nearly folded away. */
+    const shut = (opened: number) => (open ? opened : state === "peek" ? way.peek : 1);
+    const parts = (name: string) => [...art.querySelectorAll<SVGElement>(`[data-part="${name}"]`)];
+    g.dataset.open = String(open);
+
+    let rise = 0;
+    let side = 0;
+    switch (way.opening) {
       case "flaps": {
-        const turn = (1 - closedness) * 100;
-        return [
-          ["flap-left", "0% 100%", `rotate(${-turn}deg)`],
-          ["flap-right", "100% 100%", `rotate(${turn}deg)`],
-        ];
+        rise = amount(way.rise);
+        const turn = open ? 100 : 0;
+        for (const flap of parts("flap-left")) move(flap, `rotate(${-turn}deg)`, "0% 100%", ms);
+        for (const flap of parts("flap-right")) move(flap, `rotate(${turn}deg)`, "100% 100%", ms);
+        break;
+      }
+      case "none":
+        rise = amount(way.rise);
+        break;
+      case "lid":
+        rise = amount(way.rise);
+        for (const lid of parts("lid")) move(lid, `rotate(${open ? -110 : 0}deg)`, "0% 100%", ms);
+        break;
+      case "bubbles":
+        rise = amount(way.rise);
+        for (const foam of [...parts("bubbles"), ...parts("heap")]) {
+          move(foam, `scale(${open ? 0.55 : 1})`, "50% 100%", ms);
+        }
+        break;
+      case "scatter":
+        // The leaves blow down flat, and whoever was under them is there.
+        for (const heap of parts("heap")) {
+          move(heap, `scale(${open ? 1.3 : 1}, ${shut(0.2)})`, "50% 100%", ms);
+        }
+        break;
+      case "toss": {
+        // Pulled up and a little aside, like a blanket. Nested pictures only move: a turn
+        // or a scale would pivot on the scene's corner.
+        const t = open ? 1 : state === "peek" ? way.peek / 100 : 0;
+        const outward = Number(g.dataset.x) > WIDTH / 2 + 10 ? 1 : -1;
+        move(art, `translate(${outward * 36 * k * t}px, ${-132 * k * t}px)`, "50% 100%", ms);
+        break;
       }
       case "lift":
-        return [["cover", "50% 0%", `scaleY(${closedness})`]];
+        for (const cover of parts("cover")) move(cover, `scaleY(${shut(0.22)})`, "50% 0%", ms);
+        break;
       case "part":
-        return [
-          ["curtain-left", "0% 50%", `scaleX(${closedness})`],
-          ["curtain-right", "100% 50%", `scaleX(${closedness})`],
-        ];
-      default:
-        return [];
-    }
-  }
-
-  /** Opens a place's cover part way (1 is closed, 0 wide open), animated or at once. */
-  function setCover(g: SVGGElement, place: Place, closedness: number, ms = 0): void {
-    const art = g.querySelector<SVGSVGElement>(".bunny-thing");
-    if (!art) return;
-    for (const [part, origin, transform] of coverMoves(place, closedness)) {
-      for (const piece of art.querySelectorAll<SVGElement>(`[data-part="${part}"]`)) {
-        piece.style.transformBox = "fill-box";
-        piece.style.transformOrigin = origin;
-        const from = piece.style.transform || "none";
-        piece.style.transform = transform;
-        if (ms)
-          piece.animate([{ transform: from }, { transform }], {
-            duration: ms,
-            easing: "ease-in-out",
-          });
+        for (const [name, origin] of [
+          ["curtain-left", "0% 50%"],
+          ["curtain-right", "100% 50%"],
+        ] as const) {
+          for (const half of parts(name)) move(half, `scaleX(${shut(0.3)})`, origin, ms);
+        }
+        break;
+      case "doors":
+        for (const [name, origin] of [
+          ["door-left", "0% 50%"],
+          ["door-right", "100% 50%"],
+          ["door", "0% 50%"],
+        ] as const) {
+          for (const door of parts(name)) move(door, `scaleX(${shut(0.12)})`, origin, ms);
+        }
+        break;
+      case "raise":
+        move(art, `translateY(${-amount(124) * k}px)`, "50% 100%", ms);
+        break;
+      case "slide":
+        side = amount(100);
+        break;
+      case "duvet": {
+        const duvet = g.querySelector<SVGElement>(".bunny-duvet");
+        if (duvet) move(duvet, `scaleY(${shut(0.2)})`, "50% 100%", ms);
+        break;
       }
     }
+    // Steps out towards the edge of the room, where there is space, and in front.
+    const x = Number(g.dataset.x);
+    const outward = x > WIDTH / 2 + 10 ? 1 : -1;
+    // ...but no further than the edge of the room.
+    const middle = x + (way.hide.x - 100) * k;
+    const room = WIDTH / 2 - Math.abs(middle - WIDTH / 2) - way.hide.size * k * 0.5 - 16;
+    const step = Math.min(side * k, Math.max(0, room));
+    const delay = ms && rise ? ms * 0.4 : 0;
+    later(delay, () =>
+      move(
+        who,
+        `translate(${outward * step}px, ${-rise * k}px)`,
+        "50% 100%",
+        ms,
+        rise ? "cubic-bezier(0.3, 1.5, 0.6, 1)" : "ease-in-out",
+      ),
+    );
+    if (open && way.opening === "slide") later(ms / 2, () => g.insertBefore(who, art.nextSibling));
   }
 
-  /** Moves whoever is in a place up by `rise` of the place's units, animated or at once. */
-  function setRise(g: SVGGElement, rise: number, ms = 0): void {
-    const who = g.querySelector<SVGGElement>(".bunny-who");
-    if (!who) return;
-    const k = Number(g.dataset.k);
-    const transform = `translateY(${-rise * k}px)`;
-    const from = who.style.transform || "translateY(0px)";
-    who.style.transform = transform;
-    if (ms) {
-      who.animate([{ transform: from }, { transform }], {
-        duration: ms,
-        easing: "cubic-bezier(0.3, 1.5, 0.6, 1)", // a little overshoot, like popping up
-      });
+  /** Bunny asleep, eyes shut, or awake again. */
+  function sleep(who: SVGGElement, asleep: boolean): void {
+    for (const [part, shown] of [
+      ["eyes", !asleep],
+      ["eyes-closed", asleep],
+    ] as const) {
+      for (const piece of who.querySelectorAll<SVGElement>(`[data-part="${part}"]`)) {
+        piece.style.opacity = shown ? "1" : "0";
+      }
     }
-  }
-
-  /** A place as it looks open, with whoever was in it showing. */
-  function showOpen(g: SVGGElement, spot: Spot, ms = 0): void {
-    g.dataset.open = "true";
-    setCover(g, spot.place, spot.place.opening === "lift" ? 0.22 : 0.3, ms);
-    if (spot.place.rise) later(ms ? ms * 0.4 : 0, () => setRise(g, spot.place.rise, ms));
   }
 
   function whoArt(g: SVGGElement): SVGSVGElement | null {
@@ -296,11 +438,13 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
     if (!search) return;
     const current = search;
     const places = current.spots.map((spot, i) => drawSpot(spot, i, current.spots.length));
-    scene.replaceChildren(room(), ...places);
+    scene.replaceChildren(room(current.room.id), ...places);
     current.spots.forEach((spot, i) => {
       const g = places[i] as SVGGElement;
-      if (current.isOpen(i)) showOpen(g, spot);
-      else if (i === current.bunny && current.level === 1) peek(g, spot);
+      if (current.isOpen(i)) {
+        pose(g, spot, "open");
+        sleep(g.querySelector(".bunny-who") as SVGGElement, false);
+      } else if (i === current.bunny && current.level === 1) pose(g, spot, "peek");
     });
     scene.dataset.phase = phase;
     scene.dataset.level = String(current.level);
@@ -308,12 +452,6 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
     scene.dataset.bunny =
       current.bunny === 0 ? "left" : current.bunny === count - 1 ? "right" : "middle";
     showPrompt();
-  }
-
-  /** At the easiest level, a bit of Bunny shows: ears, or feet. */
-  function peek(g: SVGGElement, spot: Spot): void {
-    if (spot.place.rise) setRise(g, spot.place.peek);
-    else setCover(g, spot.place, spot.place.peek);
   }
 
   function showPrompt(note?: Text): void {
@@ -352,7 +490,8 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
     if (!result) return;
     setBusy(true);
     sounds.rustle();
-    showOpen(g, spot, OPEN_MS);
+    pose(g, spot, "open", OPEN_MS);
+    const who = g.querySelector<SVGGElement>(".bunny-who");
     if (result.kind === "empty") {
       const friend = spot.who as Friend;
       met.add(friend.icon);
@@ -368,9 +507,14 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
       sounds.pop();
       chime("tada");
     });
+    // Asleep in bed: Bunny opens its eyes, then hops.
+    const asleep = spot.way.opening === "duvet";
     later(OPEN_MS + 150, () => {
-      cheer(whoArt(g));
-      setBusy(false);
+      if (asleep && who) sleep(who, false);
+      later(asleep ? 350 : 0, () => {
+        cheer(whoArt(g));
+        setBusy(false);
+      });
     });
   }
 
@@ -414,10 +558,11 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
 
   function searchFor(turn: number): Search {
     let found = searches.get(turn);
-    if (!found || found.level !== level) {
+    if (!found || found.level !== level || (roomChoice !== "all" && found.room.id !== roomChoice)) {
       const before = searches.get(turn - 1);
       const avoid = before?.spots[before.bunny]?.place.id;
-      found = new Search(level, Math.random, avoid);
+      const room = nextRoom(roomChoice, Math.random, before?.room.id);
+      found = new Search(level, Math.random, avoid, room);
       searches.set(turn, found);
     }
     return found;
@@ -464,7 +609,7 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
       crowd.append(art);
       later(500 + i * 220, () => animate(art, { move: "hop" }));
     });
-    scene.replaceChildren(room(false), crowd);
+    scene.replaceChildren(room((scene.dataset.room as RoomId) ?? "living", false), crowd);
     later(200, () => cheer(hero));
     const ending = document.createElement("div");
     ending.className = "bunny-ending";
@@ -535,6 +680,30 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
     // A new level starts at once, unless something is open already.
     if (search && phase === "seek" && search.emptied.length === 0) showTurn();
   }
+
+  // The adult's choice of room.
+  const options = document.createElement("div");
+  options.className = "settings";
+  const label = document.createElement("label");
+  const select = document.createElement("select");
+  for (const [value, name] of [
+    ["all", "Every room, in turn"],
+    ...ROOMS.map((r) => [r.id, r.name.en]),
+  ]) {
+    const option = document.createElement("option");
+    option.value = value as string;
+    option.textContent = (name as string).replace(/^./, (c) => c.toUpperCase());
+    select.append(option);
+  }
+  select.addEventListener("change", () => {
+    roomChoice = select.value as RoomId | "all";
+    select.blur(); // the child's keys must not change it
+    // The new room shows at once, unless something is open already.
+    if (search && phase === "seek" && search.emptied.length === 0) showTurn();
+  });
+  label.append("Where Bunny hides ", select);
+  options.append(label);
+  menu("Room", options);
 
   scene.addEventListener(
     "click",

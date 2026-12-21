@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>laundry basket</title>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path data-part="paint" d="M25 70 H175 L166 190 H34Z" fill="#e3c38a"/>
+    <path d="M28 98 H172 M30 124 H170 M32 150 H168 M33 172 H167 M55 70 L57 190 M85 70 L86 190 M115 70 L114 190 M145 70 L143 190" fill="none" opacity="0.3"/>
+    <path d="M100 66 V110 Q100 124 114 124 H136 Q148 124 148 113 Q148 102 136 102 H124 V66Z" fill="#e0605a"/>
+    <rect x="98" y="72" width="28" height="12" rx="4" fill="#fff"/>
+  </g>
+  <g data-part="lid" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="16" y="56" width="168" height="18" rx="7" fill="#c99a5b"/>
+    <rect x="88" y="46" width="24" height="12" rx="5" fill="#c99a5b"/>
+  </g>
+</svg>
