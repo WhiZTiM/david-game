@@ -1,11 +1,11 @@
 /**
- * Small sounds made on the spot: a rising "pop" when Bunny pops out, and a soft "shh" of
- * cloth or cardboard when a place opens.
+ * Small sounds made on the spot: a rising "pop" when Bunny pops out, a soft "shh" of
+ * cloth or cardboard when a place opens, and a bright jingle when a lost thing is found.
  */
 export function createSounds(
   context: () => AudioContext,
   signal: AbortSignal,
-): { pop: () => void; rustle: () => void } {
+): { pop: () => void; rustle: () => void; jingle: () => void } {
   let noise: AudioBuffer | undefined;
 
   const pop = () => {
@@ -50,5 +50,26 @@ export function createSounds(
     source.stop(at + 0.5);
   };
 
-  return { pop, rustle };
+  /** A few quick, high, bell-like tinkles, like keys shaken in a hand. */
+  const jingle = () => {
+    if (signal.aborted) return;
+    const made = context();
+    const start = made.currentTime + 0.01;
+    const pitches = [2093, 2637, 2349, 3136, 2794, 3520];
+    pitches.forEach((pitch, i) => {
+      const at = start + i * 0.07;
+      const tone = made.createOscillator();
+      tone.type = "triangle";
+      tone.frequency.setValueAtTime(pitch, at);
+      const gain = made.createGain();
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(0.12, at + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.001, at + 0.25);
+      tone.connect(gain).connect(made.destination);
+      tone.start(at);
+      tone.stop(at + 0.27);
+    });
+  };
+
+  return { pop, rustle, jingle };
 }

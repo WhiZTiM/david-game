@@ -141,3 +141,58 @@
 .bunny-scene[data-room="garden"] .bunny-floor {
   fill: #8cc96f;
 }
+
+.bunny-scene[data-room="hall"] .bunny-wall {
+  fill: #e6eed8;
+}
+
+.bunny-cord,
+.bunny-hook {
+  stroke: #3b3346;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.bunny-hook {
+  stroke-width: 10;
+  fill: none;
+  stroke-linejoin: round;
+}
+
+.bunny-lamp {
+  fill: #f2c33d;
+  stroke: #3b3346;
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.bunny-understairs {
+  fill: #f6e3b4;
+  stroke: #3b3346;
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.bunny-hatch rect {
+  fill: #c99263;
+  stroke: #3b3346;
+  stroke-width: 5;
+}
+
+.bunny-knob {
+  fill: #f2c33d;
+  stroke: #3b3346;
+  stroke-width: 3;
+}
+
+.bunny-pocket {
+  fill: #e0605a;
+  stroke: #3b3346;
+  stroke-width: 5;
+}
+
+.bunny-cushion {
+  fill: #7dbb6b;
+  stroke: #3b3346;
+  stroke-width: 5;
+}

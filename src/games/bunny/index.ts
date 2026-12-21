@@ -3,10 +3,11 @@ import { createChimes } from "../../lib/chime";
 import { sideIndex } from "../../lib/input";
 import { animate } from "../../lib/motion";
 import { createPrompt } from "../../lib/prompt";
-import { Rounds, roundText } from "../../lib/rounds";
+import { Deck, Rounds, roundText } from "../../lib/rounds";
 import { localize, type Text, withName } from "../../lib/text";
 import type { Game, GameContext } from "../types";
 import {
+  type Backdrop,
   BUNNY,
   changeLevel,
   clueText,
@@ -14,12 +15,15 @@ import {
   type Friend,
   foundText,
   type Level,
-  nextRoom,
+  nextSearch,
   placeText,
   ROOMS,
   type RoomId,
-  Search,
+  type Search,
   type Spot,
+  soughtIcon,
+  THING_SCALE,
+  THINGS,
   TURNS,
 } from "./content";
 import { createSounds } from "./sounds";
@@ -95,8 +99,10 @@ function start({ stage, player, audio, input, signal, choice, picks, status }: G
   const effects = audio.layer();
 
   let level: Level = 1;
-  /** The room chosen in the menu, or every room in turn. */
+  /** The stage chosen in the menu, or every stage in turn. */
   let roomChoice: RoomId | "all" = "all";
+  /** The lost things, each found once before any is lost again. */
+  let things = new Deck(THINGS);
   /** Each turn's search, kept so going back shows the same places. */
   const searches = new Map<number, Search>();
   let rounds = new Rounds(
@@ -147,7 +153,7 @@ function start({ stage, player, audio, input, signal, choice, picks, status }: G
    * The room: its wall and floor, with something on the wall unless the words need the
    * space. The colours are in the CSS, by the scene's data-room.
    */
-  function room(id: RoomId, picture = true): SVGGElement {
+  function room(id: Backdrop, picture = true): SVGGElement {
     scene.dataset.room = id;
     const g = el("g", { class: "bunny-room" });
     el("rect", { class: "bunny-wall", x: -400, y: -100, width: 2000, height: FLOOR + 100 }, g);
@@ -182,6 +188,10 @@ function start({ stage, player, audio, input, signal, choice, picks, status }: G
       g.append(sized(svgAsset("props/clock"), 550, 30, 100));
     } else if (id === "bathroom") {
       el("ellipse", { class: "bunny-mirror", cx: 600, cy: 90, rx: 56, ry: 66 }, g);
+    } else if (id === "hall") {
+      // A lamp hanging from the ceiling.
+      el("path", { class: "bunny-cord", d: "M600 -10 V40" }, g);
+      el("path", { class: "bunny-lamp", d: "M556 92 Q560 40 600 40 Q640 40 644 92Z" }, g);
     } else {
       el("rect", { class: "bunny-frame", x: 540, y: 40, width: 120, height: 96, rx: 6 }, g);
       g.append(sized(svgAsset(id === "bedroom" ? "scenery/moon" : "scenery/flower"), 562, 50, 76));
@@ -194,8 +204,9 @@ function start({ stage, player, audio, input, signal, choice, picks, status }: G
   /** Who is in a place, as a picture in a group that can rise. */
   function occupant(spot: Spot, x: number, top: number, k: number): SVGGElement {
     const { hide } = spot.way;
-    const size = hide.size * k;
-    const icon = spot.who === "bunny" ? BUNNY : spot.who.icon;
+    const lost = spot.who === "bunny" && search?.thing;
+    const size = hide.size * k * (lost ? THING_SCALE : 1);
+    const icon = spot.who === "bunny" ? (search ? soughtIcon(search) : BUNNY) : spot.who.icon;
     const g = el("g", { class: "bunny-who" });
     g.dataset.who = spot.who === "bunny" ? "bunny" : "friend";
     const art = sized(
@@ -219,6 +230,7 @@ function start({ stage, player, audio, input, signal, choice, picks, status }: G
     g.dataset.k = String(k);
     g.dataset.x = String(x);
     g.dataset.way = spot.way.relation; // for tests
+    if (spot.who === "bunny" && search?.thing) g.dataset.lost = "true";
     if (spot.place.id === "curtain") {
       // A window behind the curtain, so there is something to see when it opens.
       el(
@@ -260,10 +272,69 @@ function start({ stage, player, audio, input, signal, choice, picks, status }: G
       if (inside.lit) shape.classList.add("bunny-lit");
     }
     const who = occupant(spot, x, top, k);
-    g.append(who);
+    /** A point in the place's own 200 units. */
+    const u = (px: number, py: number) => `${x + (px - 100) * k} ${top + py * k}`;
+    const opening = spot.way.opening;
+    // In a pocket or under a cushion: in front of the place, behind its cover.
+    const front = opening === "pocket" || opening === "cushion";
+    if (!front) g.append(who);
+    if (spot.place.id === "stairs") {
+      // A cupboard under the stairs, with a little door, hiding whoever is behind it.
+      el(
+        "path",
+        {
+          class: "bunny-understairs",
+          "fill-rule": "evenodd",
+          d: `M${u(44, 188)} L${u(158, 88)} L${u(186, 88)} L${u(186, 188)}Z M${u(120, 126)} L${u(176, 126)} L${u(176, 188)} L${u(120, 188)}Z`,
+        },
+        g,
+      );
+      const hatch = el("g", { class: "bunny-hatch" }, g);
+      el(
+        "rect",
+        { x: x + 20 * k, y: top + 126 * k, width: 56 * k, height: 62 * k, rx: 3 * k },
+        hatch,
+      );
+      el("circle", { class: "bunny-knob", cx: x + 66 * k, cy: top + 160 * k, r: 5 * k }, hatch);
+    }
+    if (opening === "swing") {
+      // A hook on the wall, for the jacket to hang on.
+      el("path", { class: "bunny-hook", d: `M${u(100, 14)} L${u(100, -6)} L${u(112, -6)}` }, g);
+    }
     const art = sized(svgAsset(spot.place.icon), x - size / 2, top, size);
     art.classList.add("bunny-thing");
-    g.append(art);
+    if (opening === "swing") el("g", { class: "bunny-hang" }, g).append(art);
+    else g.append(art);
+    if (front) g.append(who);
+    if (opening === "pocket") {
+      el(
+        "rect",
+        {
+          class: "bunny-pocket",
+          x: x - 38 * k,
+          y: top + 108 * k,
+          width: 76 * k,
+          height: 70 * k,
+          rx: 12 * k,
+        },
+        g,
+      );
+    }
+    if (opening === "cushion") {
+      el(
+        "rect",
+        {
+          class: "bunny-cushion",
+          "data-part": "paint",
+          x: x - 66 * k,
+          y: top + 92 * k,
+          width: 132 * k,
+          height: 60 * k,
+          rx: 22 * k,
+        },
+        g,
+      );
+    }
     if (spot.way.opening === "raise") {
       // Upside down over whoever is under it: a box with its flaps tucked in.
       for (const flap of art.querySelectorAll<SVGElement>('[data-part^="flap"]')) {
@@ -272,7 +343,6 @@ function start({ stage, player, audio, input, signal, choice, picks, status }: G
     }
     if (spot.way.opening === "duvet") {
       // Tucked in: a duvet over whoever is in bed, in the bed's colour.
-      const u = (px: number, py: number) => `${x + (px - 100) * k} ${top + py * k}`;
       el(
         "path",
         {
@@ -393,7 +463,35 @@ function start({ stage, player, audio, input, signal, choice, picks, status }: G
         if (duvet) move(duvet, `scaleY(${shut(0.2)})`, "50% 100%", ms);
         break;
       }
+      case "hatch": {
+        const hatch = g.querySelector<SVGElement>(".bunny-hatch");
+        if (hatch) move(hatch, `scaleX(${shut(0.12)})`, "0% 50%", ms);
+        break;
+      }
+      case "pocket":
+        rise = amount(way.rise);
+        break;
+      case "cushion": {
+        // Lifted up off the sofa, and tipped a little.
+        const cushion = g.querySelector<SVGElement>(".bunny-cushion");
+        const tip = open ? -8 : 0;
+        if (cushion) {
+          move(cushion, `translateY(${-amount(88) * k}px) rotate(${tip}deg)`, "50% 50%", ms);
+        }
+        break;
+      }
+      case "swing": {
+        // The jacket swings aside on its hook, towards the middle; whoever was behind it
+        // steps out the other way.
+        const hang = g.querySelector<SVGElement>(".bunny-hang");
+        const outward = Number(g.dataset.x) > WIDTH / 2 + 10 ? 1 : -1;
+        if (hang) move(hang, `rotate(${outward * 40 * (1 - shut(0))}deg)`, "50% 0%", ms);
+        side = open ? 80 : state === "peek" ? 24 : 0;
+        break;
+      }
     }
+    // A lost thing is smaller than Bunny, so it comes up further to show as much.
+    if (rise && g.dataset.lost) rise += way.hide.size * (1 - THING_SCALE);
     // Steps out towards the edge of the room, where there is space, and in front.
     const x = Number(g.dataset.x);
     const outward = x > WIDTH / 2 + 10 ? 1 : -1;
@@ -401,17 +499,21 @@ function start({ stage, player, audio, input, signal, choice, picks, status }: G
     const middle = x + (way.hide.x - 100) * k;
     const room = WIDTH / 2 - Math.abs(middle - WIDTH / 2) - way.hide.size * k * 0.5 - 16;
     const step = Math.min(side * k, Math.max(0, room));
+    const shift = (state === "closed" ? 0 : (way.shift ?? 0)) * k;
     const delay = ms && rise ? ms * 0.4 : 0;
     later(delay, () =>
       move(
         who,
-        `translate(${outward * step}px, ${-rise * k}px)`,
+        `translate(${outward * step + shift}px, ${-rise * k}px)`,
         "50% 100%",
         ms,
         rise ? "cubic-bezier(0.3, 1.5, 0.6, 1)" : "ease-in-out",
       ),
     );
-    if (open && way.opening === "slide") later(ms / 2, () => g.insertBefore(who, art.nextSibling));
+    if (open && (way.opening === "slide" || way.opening === "swing")) {
+      const body = g.querySelector(".bunny-hang") ?? art;
+      later(ms / 2, () => g.insertBefore(who, body.nextSibling));
+    }
   }
 
   /** Bunny asleep, eyes shut, or awake again. */
@@ -439,7 +541,10 @@ function start({ stage, player, audio, input, signal, choice, picks, status }: G
     if (!search) return;
     const current = search;
     const places = current.spots.map((spot, i) => drawSpot(spot, i, current.spots.length));
-    scene.replaceChildren(room(current.room.id), ...places);
+    scene.replaceChildren(room(current.room.backdrop), ...places);
+    scene.dataset.stage = current.room.id;
+    if (current.thing) scene.dataset.thing = current.thing.name.en;
+    else delete scene.dataset.thing;
     current.spots.forEach((spot, i) => {
       const g = places[i] as SVGGElement;
       if (current.isOpen(i)) {
@@ -517,8 +622,11 @@ function start({ stage, player, audio, input, signal, choice, picks, status }: G
     scene.dataset.phase = phase;
     showPrompt();
     showPicks();
+    const thing = search.thing;
+    if (thing) met.add(thing.icon);
     later(OPEN_MS * 0.6, () => {
-      sounds.pop();
+      if (thing) sounds.jingle();
+      else sounds.pop();
       chime("tada");
     });
     // Asleep in bed: Bunny opens its eyes, then hops.
@@ -556,7 +664,8 @@ function start({ stage, player, audio, input, signal, choice, picks, status }: G
     const g = placeEl(search.bunny);
     if (!g) return;
     if (phase === "found") {
-      sounds.pop();
+      if (search.thing) sounds.jingle();
+      else sounds.pop();
       cheer(whoArt(g));
       return;
     }
@@ -565,6 +674,7 @@ function start({ stage, player, audio, input, signal, choice, picks, status }: G
     sounds.rustle();
     const bunnyArt = whoArt(g);
     if (bunnyArt && search.level === 1) {
+      if (search.thing) animate(bunnyArt, { move: "wiggle" });
       animate(bunnyArt, { part: "ear-left", move: "wiggle", origin: "60% 100%" });
       animate(bunnyArt, { part: "ear-right", move: "wiggle", origin: "40% 100%", mirror: true });
     }
@@ -573,10 +683,9 @@ function start({ stage, player, audio, input, signal, choice, picks, status }: G
   function searchFor(turn: number): Search {
     let found = searches.get(turn);
     if (!found || found.level !== level || (roomChoice !== "all" && found.room.id !== roomChoice)) {
-      const before = searches.get(turn - 1);
-      const avoid = before?.spots[before.bunny]?.place.id;
-      const room = nextRoom(roomChoice, Math.random, before?.room.id);
-      found = new Search(level, Math.random, avoid, room);
+      // The same lost thing again, if only the level changed.
+      const keep = found?.thing;
+      found = nextSearch(level, roomChoice, things, searches.get(turn - 1), Math.random, keep);
       searches.set(turn, found);
     }
     return found;
@@ -626,6 +735,7 @@ function start({ stage, player, audio, input, signal, choice, picks, status }: G
     setBusy(false);
     scene.dataset.phase = "ending";
     delete scene.dataset.bunny;
+    delete scene.dataset.thing;
     const crowd = el("g", { class: "bunny-crowd" });
     const hero = sized(svgAsset(BUNNY), WIDTH / 2 - 150, FLOOR - 300, 300);
     crowd.append(hero);
@@ -638,7 +748,7 @@ function start({ stage, player, audio, input, signal, choice, picks, status }: G
       crowd.append(art);
       later(500 + i * 220, () => animate(art, { move: "hop" }));
     });
-    scene.replaceChildren(room((scene.dataset.room as RoomId) ?? "living", false), crowd);
+    scene.replaceChildren(room((scene.dataset.room as Backdrop) ?? "living", false), crowd);
     later(200, () => cheer(hero));
     const ending = document.createElement("div");
     ending.className = "bunny-ending";
@@ -646,10 +756,13 @@ function start({ stage, player, audio, input, signal, choice, picks, status }: G
     words.textContent = player.language === "nl" ? "Klaar!" : "All done!";
     ending.append(words);
     stage.append(ending);
+    const thingsFound = friendsMet.some((icon) => THINGS.some((t) => t.icon === icon));
     prompt(
-      friendsMet.length > 0
-        ? { en: "Who did we find with Bunny?", nl: "Wie vonden we bij Konijntje?" }
-        : { en: "Where did Bunny hide today?", nl: "Waar verstopte Konijntje zich vandaag?" },
+      thingsFound
+        ? { en: "What did we find today?", nl: "Wat hebben we vandaag gevonden?" }
+        : friendsMet.length > 0
+          ? { en: "Who did we find with Bunny?", nl: "Wie vonden we bij Konijntje?" }
+          : { en: "Where did Bunny hide today?", nl: "Waar verstopte Konijntje zich vandaag?" },
       [
         ...(rounds.canAddTurn ? [{ en: "→ one more", nl: "→ nog eentje" }] : []),
         { en: "Enter: play again", nl: "Enter: opnieuw" },
@@ -719,10 +832,7 @@ function start({ stage, player, audio, input, signal, choice, picks, status }: G
     value: "all",
     choices: [
       ["all", "Every room, in turn"],
-      ...ROOMS.map((r): [string, string] => [
-        r.id,
-        r.name.en.replace(/^./, (c) => c.toUpperCase()),
-      ]),
+      ...ROOMS.map((r): [string, string] => [r.id, r.label]),
     ],
     onChange: (value) => {
       roomChoice = value as RoomId | "all";
@@ -759,6 +869,7 @@ function start({ stage, player, audio, input, signal, choice, picks, status }: G
         else {
           met.clear();
           searches.clear();
+          things = new Deck(THINGS);
           rounds = new Rounds(
             Array.from({ length: 100 }, (_, i) => i),
             TURNS,

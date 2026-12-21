@@ -10,6 +10,7 @@ import {
   hidingWays,
   type Level,
   nextRoom,
+  nextSearch,
   type Opening,
   places,
   ROOMS,
@@ -17,9 +18,11 @@ import {
   roomWays,
   Search,
   type Spot,
+  THINGS,
   TURNS,
   whereText,
 } from "../../src/games/bunny/content";
+import { Deck } from "../../src/lib/rounds";
 
 function seeded(seed = 1): () => number {
   let s = seed;
@@ -30,6 +33,10 @@ function seeded(seed = 1): () => number {
 }
 
 const LEVELS: Level[] = [1, 2, 3];
+/** The stages where Bunny hides, not a lost thing. */
+const BUNNY_ROOMS = ROOMS.filter((r) => !r.lost).map((r) => r.id);
+const anyBunnyRoom = (random: () => number) =>
+  BUNNY_ROOMS[Math.floor(random() * BUNNY_ROOMS.length)] as RoomId;
 const svg = (icon: string) => readFileSync(`src/assets/svg/${icon}.svg`, "utf8");
 
 describe("places and friends", () => {
@@ -66,7 +73,7 @@ describe("places and friends", () => {
       expect(way.hide.size, name).toBeGreaterThan(60);
       // Bunny peeks out less than it comes out.
       if (way.rise) expect(way.peek, name).toBeLessThan(way.rise);
-      else if (["slide", "raise", "toss"].includes(way.opening))
+      else if (["slide", "raise", "toss", "cushion"].includes(way.opening))
         expect(way.peek, name).toBeLessThan(100);
       else expect(way.peek, name).toBeLessThan(1);
     }
@@ -127,7 +134,7 @@ describe("places and friends", () => {
 
   it("speaks English and Dutch", () => {
     for (const level of LEVELS) {
-      const search = new Search(level, seeded(level));
+      const search = new Search(level, seeded(level), undefined, "living");
       for (const text of [clueText(search), foundText(search)]) {
         expect(text.nl, text.en).toBeTruthy();
         expect(text.en).toContain("Bunny");
@@ -156,9 +163,9 @@ describe("a search", () => {
   it("gives each word once at level 2, so the word alone finds Bunny", () => {
     const random = seeded(3);
     for (let i = 0; i < 100; i++) {
-      const search = new Search(2, random);
+      const search = new Search(2, random, undefined, anyBunnyRoom(random));
       expect(new Set(search.spots.map((s) => s.way.relation)).size).toBe(3);
-      expect(clueText(search).en).toMatch(/^Bunny is (in|under|behind) something\./);
+      expect(clueText(search).en).toMatch(/^Bunny is (in|under|behind|on) something\./);
     }
   });
 
@@ -209,9 +216,9 @@ describe("a search", () => {
   });
 
   it("says where in words a child uses", () => {
-    const search = new Search(3, seeded(7));
+    const search = new Search(3, seeded(7), undefined, "living");
     const spot = search.spots[search.bunny] as Spot;
-    expect(whereText(spot, false).en).toMatch(/^(in|under|behind) the [a-z]+$/);
+    expect(whereText(spot, false).en).toMatch(/^(in|under|behind|on) the [a-zA-Z ]+$/);
     expect(whereText(spot, true).nl).toMatch(
       /^(in|onder|achter) (de|het) (rode|blauwe|gele|groene) /,
     );
@@ -225,5 +232,110 @@ describe("a search", () => {
     expect(changeLevel(2, 1)).toBe(3);
     expect(changeLevel(3, 1)).toBe(3);
     expect(TURNS).toBe(6);
+  });
+});
+
+describe("stages", () => {
+  it("deals full rounds in every stage, without the same place twice in a row", () => {
+    const random = seeded(9);
+    for (const choice of [...ROOMS.map((r) => r.id), "all" as const]) {
+      for (const level of LEVELS) {
+        const things = new Deck(THINGS, random);
+        for (let round = 0; round < 20; round++) {
+          const searches: Search[] = [];
+          for (let turn = 0; turn < TURNS; turn++) {
+            const search = nextSearch(level, choice, things, searches.at(-1), random);
+            searches.push(search);
+            const name = `${choice} at level ${level}`;
+            if (choice !== "all") expect(search.room.id, name).toBe(choice);
+            expect(search.spots, name).toHaveLength(level === 1 ? 2 : 3);
+            if (level === 2) {
+              expect(new Set(search.spots.map((s) => s.way.relation)).size, name).toBe(3);
+            }
+            const who = search.spots.map((s) => (s.who === "bunny" ? "sought" : s.who.icon));
+            expect(new Set(who).size, name).toBe(who.length);
+            for (const spot of search.spots)
+              expect(spot.place.rooms, name).toContain(search.room.id);
+            expect(Boolean(search.thing), name).toBe(Boolean(search.room.lost));
+          }
+          // Somewhere new each time, and a different stage each time when in turn.
+          for (let i = 1; i < searches.length; i++) {
+            const [before, now] = [searches[i - 1] as Search, searches[i] as Search];
+            if (now.room === before.room) {
+              expect(now.spots[now.bunny]?.place).not.toBe(before.spots[before.bunny]?.place);
+            }
+            if (choice === "all") expect(now.room).not.toBe(before.room);
+          }
+          // A round of lost things finds every thing once.
+          if (choice === "keys") {
+            const lost = searches.map((s) => s.thing?.icon);
+            expect(new Set(lost).size).toBe(THINGS.length);
+          }
+        }
+      }
+    }
+  });
+
+  it("has the stairs, with Bunny on, under and behind things in the hall", () => {
+    const hall = roomWays("stairs");
+    const ways = hall.map((h) => `${h.way.relation} ${h.place.id}`);
+    for (const way of ["on stairs", "under stairs", "behind door", "behind jacket", "in shoe"]) {
+      expect(ways).toContain(way);
+    }
+    const search = new Search(1, seeded(10), undefined, "stairs");
+    expect(clueText(search).en).toBe("Bunny is hiding in the hall! Can you see Bunny?");
+    expect(ROOMS.find((r) => r.id === "stairs")?.label).toBe("The stairs");
+  });
+
+  it("names the lost thing in its clue and when it is found, in both languages", () => {
+    const random = seeded(11);
+    for (const thing of THINGS) {
+      expect(existsSync(`src/assets/svg/${thing.icon}.svg`), thing.icon).toBe(true);
+      for (const level of LEVELS) {
+        const search = new Search(level, random, undefined, "keys", thing);
+        expect(search.thing).toBe(thing);
+        for (const text of [clueText(search), foundText(search)]) {
+          expect(text.en).toContain(`the ${thing.name.en}`);
+          expect(text.nl).toContain(`de ${thing.name.nl}`);
+          expect(text.en).not.toContain("Bunny");
+          expect(text.nl).not.toContain("Konijntje");
+        }
+        // The thing's word comes first when it is found.
+        expect(foundText(search).en.startsWith(`The ${thing.name.en}! Peekaboo!`)).toBe(true);
+        expect(foundText(search).nl?.startsWith(`De ${thing.name.nl}! Kiekeboe!`)).toBe(true);
+      }
+    }
+    const keys = THINGS[0] as (typeof THINGS)[number];
+    const glasses = THINGS.find((t) => t.name.en === "glasses") as typeof keys;
+    const phone = THINGS.find((t) => t.name.en === "phone") as typeof keys;
+    expect(clueText(new Search(1, random, undefined, "keys", keys))).toEqual({
+      en: "Oh no, the keys are lost! Can you see the keys?",
+      nl: "Oh nee, de sleutels zijn kwijt! Zie jij de sleutels?",
+    });
+    expect(clueText(new Search(1, random, undefined, "keys", glasses)).nl).toBe(
+      "Oh nee, de bril is kwijt! Zie jij de bril?",
+    );
+    const search = new Search(2, random, undefined, "keys", phone);
+    const where = whereText(search.spots[search.bunny] as Spot, false);
+    expect(clueText(search).en).toMatch(
+      /^The phone is (in|under|behind) something\. Where is the phone\?$/,
+    );
+    expect(foundText(search).en).toBe(
+      `The phone! Peekaboo! It was ${where.en}. Where was the phone?`,
+    );
+    expect(foundText(search).nl).toBe(
+      `De telefoon! Kiekeboe! Hij zat ${where.nl}. Waar zat de telefoon?`,
+    );
+  });
+
+  it("names unpainted places without a colour, even at level 3", () => {
+    const random = seeded(12);
+    for (let i = 0; i < 50; i++) {
+      const search = new Search(3, random, undefined, "stairs");
+      for (const spot of search.spots) {
+        if (!spot.place.painted)
+          expect(whereText(spot, true).en).not.toMatch(/red|blue|yellow|green/);
+      }
+    }
   });
 });
