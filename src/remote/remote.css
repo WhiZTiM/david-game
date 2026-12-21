@@ -120,7 +120,7 @@
   font-size: 1.1rem;
 }
 
-.phone > [hidden] {
+.phone [hidden] {
   display: none;
 }
 
@@ -209,11 +209,80 @@
   height: 5rem;
 }
 
-.phone-top {
+/* In a game, the page is the screen's height: a top bar and a dock that keep their
+   size, and a middle that scrolls. The buttons never move during a game. */
+.phone[data-view="game"] {
+  position: fixed;
+  inset: 0;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  padding: 0.5rem 1rem calc(0.8rem + env(safe-area-inset-bottom));
+}
+
+.phone-game {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 0;
+}
+
+.phone-bar {
+  display: flex;
+  flex: none;
   align-items: center;
-  gap: 1rem;
+  gap: 0.6rem;
+  height: 3.2rem;
+}
+
+.phone .phone-bar h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 1.25rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Only the dot, so the title has the room: green for "TV connected". */
+.phone .phone-bar .phone-status {
+  flex: none;
+  width: 1.1rem;
+  margin: 0;
+  overflow: hidden;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.phone .phone-bar button {
+  flex: none;
+}
+
+.phone-middle {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.phone-middle > * {
+  flex: none;
+}
+
+.phone-middle h3 {
+  margin: 0.4rem 0;
+}
+
+.phone-dock {
+  display: grid;
+  flex: none;
+  gap: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 2px solid rgb(59 51 70 / 0.15);
 }
 
 .phone-prompt {
@@ -223,13 +292,16 @@
 }
 
 .phone-ask {
+  min-height: 2lh; /* two lines, so a short prompt takes the same room as a long one */
   margin: 0;
-  font-size: 1.4rem;
+  font-size: 1.3rem;
   font-weight: bold;
+  line-height: 1.25;
 }
 
 .phone-labels {
-  margin: 0.4rem 0 0;
+  min-height: 1lh;
+  margin: 0.3rem 0 0;
   font-size: 0.9rem;
   opacity: 0.7;
 }
@@ -241,8 +313,9 @@
 }
 
 .phone .phone-pad button {
-  min-height: 6rem;
-  font-size: 1.3rem;
+  min-height: 5.5rem;
+  padding: 0.5rem 0.3rem;
+  font-size: clamp(1rem, 5vw, 1.3rem);
   font-weight: bold;
 }
 
@@ -258,15 +331,24 @@
   background: #c9e8bd;
 }
 
-.phone-picks,
-.phone-controls {
+.phone-picks {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
   gap: 0.6rem;
 }
 
+/* Four to a row, so seven buttons take two rows. */
 .phone-controls {
-  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+}
+
+.phone .phone-controls button {
+  min-height: 2.8rem;
+  padding: 0.2rem 0.3rem;
+  font-size: 0.85rem;
+  line-height: 1.15;
 }
 
 .phone-options {
@@ -286,7 +368,7 @@
 }
 
 .phone-settings {
-  margin-top: 1.5rem;
+  margin-top: 1rem;
 }
 
 .phone-settings summary {

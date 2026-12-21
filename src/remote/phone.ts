@@ -85,11 +85,25 @@ export function phonePage(signal: AbortSignal, code?: string): HTMLElement {
     pairing.root.hidden = paired;
     waiting.hidden = !paired || screen !== null;
     status.textContent = !paired ? "Not paired" : screen ? "TV connected" : "TV is off";
+    status.title = status.textContent;
     notStarted.hidden = !paired || !screen || screen.started;
     games.hidden = !paired || !screen || Boolean(screen.game);
     game.hidden = !paired || !screen?.game;
     settings.hidden = !paired || !screen;
     root.dataset.game = screen?.game?.id ?? "";
+    // In a game, the status, the reminder and the settings move into the scrolling
+    // middle and the top bar, so nothing above the docked buttons can push them.
+    const playing = !game.hidden;
+    root.dataset.view = playing ? "game" : "list";
+    if (playing) {
+      if (status.parentElement !== bar) bar.insertBefore(status, goBack);
+      if (notStarted.parentElement !== middle) middle.prepend(notStarted);
+      if (settings.parentElement !== middle) middle.append(settings);
+    } else {
+      if (status.parentElement !== root) root.prepend(status);
+      if (notStarted.parentElement !== root) games.before(notStarted);
+      if (settings.parentElement !== root) root.append(settings);
+    }
     if (!paired || !screen) return;
     showGames(screen);
     showGame(screen);
@@ -104,7 +118,7 @@ export function phonePage(signal: AbortSignal, code?: string): HTMLElement {
       listed = "";
       return;
     }
-    built = "";
+    built = { controls: "", picks: "", options: "" };
     const shape = JSON.stringify(state.games);
     if (shape === listed) return;
     listed = shape;
@@ -129,8 +143,16 @@ export function phonePage(signal: AbortSignal, code?: string): HTMLElement {
     games.replaceChildren(heading, grid);
   }
 
-  // The prompt changes every turn; the buttons only with the game. Rebuilding them only
-  // when they change keeps a tap or an open list from being lost.
+  // The game view: a top bar, a middle that scrolls, and a dock at the bottom with the
+  // adult's buttons and the child's keys. The bar and the dock keep their size during a
+  // game, so the buttons stay where the thumb remembers them. Each part is rebuilt only
+  // when it changes, so a tap or an open list is not lost.
+  const title = document.createElement("h2");
+  const goBack = button("Games", () => send({ kind: "go" }));
+  const bar = document.createElement("div");
+  bar.className = "phone-bar";
+  bar.append(title, goBack);
+
   const ask = document.createElement("p");
   ask.className = "phone-ask";
   const labels = document.createElement("p");
@@ -138,82 +160,99 @@ export function phonePage(signal: AbortSignal, code?: string): HTMLElement {
   const prompt = document.createElement("div");
   prompt.className = "phone-prompt";
   prompt.append(ask, labels);
-  let built = "";
+  const picks = document.createElement("div");
+  const options = document.createElement("div");
+  const middle = document.createElement("div");
+  middle.className = "phone-middle";
+  middle.append(prompt, picks, options);
+
+  const controls = document.createElement("div");
+  controls.className = "phone-controls";
+  const pad = document.createElement("div");
+  pad.className = "phone-pad";
+  for (const [side, label] of SIDES) {
+    const press = button(label, () => send({ kind: "child", side }));
+    press.dataset.side = side;
+    pad.append(press);
+  }
+  const dock = document.createElement("div");
+  dock.className = "phone-dock";
+  dock.append(controls, pad);
+  game.append(bar, middle, dock);
+
+  let built = { controls: "", picks: "", options: "" };
 
   function showGame(state: ScreenState): void {
     if (!state.game) return;
+    title.textContent = state.game.title;
+    title.title = state.game.title;
     ask.textContent = state.prompt?.ask ?? "";
     labels.textContent = state.prompt?.labels.join(" · ") ?? "";
-    const shape = JSON.stringify([state.game, state.picks, state.controls, state.options]);
-    if (shape === built) return;
+
+    const shape = {
+      controls: JSON.stringify([state.game.id, state.controls]),
+      picks: JSON.stringify(state.picks),
+      options: JSON.stringify(state.options),
+    };
+    if (shape.controls !== built.controls) {
+      controls.replaceChildren(
+        ...state.controls.map(([label, action]) => {
+          const control = button(label, () => send({ kind: "adult", action }));
+          control.dataset.action = action;
+          return control;
+        }),
+      );
+    }
+    if (shape.picks !== built.picks) showPicks(state.picks);
+    if (shape.options !== built.options) showOptions(state.options);
     built = shape;
-    const top = document.createElement("div");
-    top.className = "phone-top";
-    const title = document.createElement("h2");
-    title.textContent = state.game.title;
-    top.append(
-      title,
-      button("Games", () => send({ kind: "go" })),
-    );
+  }
 
-    const parts: HTMLElement[] = [top, prompt];
-    if (state.picks.length > 0) {
-      const picks = document.createElement("div");
-      picks.className = "phone-picks";
-      state.picks.forEach((name, index) => {
-        const label = name.replace(/^./, (first) => first.toUpperCase());
-        const pick = button(label, () => send({ kind: "pick", index }));
-        pick.dataset.pick = String(index);
-        picks.append(pick);
-      });
-      parts.push(heading("Tap what is pointed at"), picks);
+  function showPicks(names: string[]): void {
+    if (names.length === 0) {
+      picks.replaceChildren();
+      return;
     }
+    const grid = document.createElement("div");
+    grid.className = "phone-picks";
+    names.forEach((name, index) => {
+      const label = name.replace(/^./, (first) => first.toUpperCase());
+      const pick = button(label, () => send({ kind: "pick", index }));
+      pick.dataset.pick = String(index);
+      grid.append(pick);
+    });
+    picks.replaceChildren(heading("Tap what is pointed at"), grid);
+  }
 
-    const pad = document.createElement("div");
-    pad.className = "phone-pad";
-    for (const [side, label] of SIDES) {
-      const press = button(label, () => send({ kind: "child", side }));
-      press.dataset.side = side;
-      pad.append(press);
+  function showOptions(list: ScreenState["options"]): void {
+    if (list.length === 0) {
+      options.replaceChildren();
+      return;
     }
-    parts.push(heading("The child's keys"), pad);
-
-    const controls = document.createElement("div");
-    controls.className = "phone-controls";
-    for (const [label, action] of state.controls) {
-      const control = button(label, () => send({ kind: "adult", action }));
-      control.dataset.action = action;
-      controls.append(control);
-    }
-    parts.push(controls);
-
-    if (state.options.length > 0) {
-      const options = document.createElement("div");
-      options.className = "phone-options";
-      for (const option of state.options) {
-        const label = document.createElement("label");
-        if (option.kind === "toggle") {
-          const box = document.createElement("input");
-          box.type = "checkbox";
-          box.checked = option.value;
-          box.addEventListener("change", () =>
-            send({ kind: "option", id: option.id, value: box.checked }),
-          );
-          label.append(box, ` ${option.label}`);
-        } else {
-          const select = document.createElement("select");
-          for (const [value, text] of option.choices) select.append(new Option(text, value));
-          select.value = option.value;
-          select.addEventListener("change", () =>
-            send({ kind: "option", id: option.id, value: select.value }),
-          );
-          label.append(`${option.label} `, select);
-        }
-        options.append(label);
+    const form = document.createElement("div");
+    form.className = "phone-options";
+    for (const option of list) {
+      const label = document.createElement("label");
+      if (option.kind === "toggle") {
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = option.value;
+        box.addEventListener("change", () =>
+          send({ kind: "option", id: option.id, value: box.checked }),
+        );
+        label.append(box, ` ${option.label}`);
+      } else {
+        const select = document.createElement("select");
+        for (const [value, text] of option.choices) select.append(new Option(text, value));
+        select.value = option.value;
+        select.addEventListener("change", () =>
+          send({ kind: "option", id: option.id, value: select.value }),
+        );
+        label.append(`${option.label} `, select);
       }
-      parts.push(heading("Options"), options);
+      form.append(label);
     }
-    game.replaceChildren(...parts);
+    options.replaceChildren(heading("Options"), form);
   }
 
   // Built once, so typing a name is not interrupted by updates from the TV.

@@ -3,10 +3,14 @@ import { type Browser, expect, type Page, test } from "@playwright/test";
 // One server has one TV, so these tests take turns.
 test.describe.configure({ mode: "serial" });
 
-async function open(browser: Browser, path: string, phone = false): Promise<Page> {
-  const context = await browser.newContext(
-    phone ? { viewport: { width: 390, height: 844 }, hasTouch: true } : {},
-  );
+const PHONE = { width: 390, height: 844 };
+
+async function open(
+  browser: Browser,
+  path: string,
+  phone?: { width: number; height: number },
+): Promise<Page> {
+  const context = await browser.newContext(phone ? { viewport: phone, hasTouch: true } : {});
   const page = await context.newPage();
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -16,16 +20,19 @@ async function open(browser: Browser, path: string, phone = false): Promise<Page
 }
 
 /** A TV showing its code, and a phone paired by typing it. */
-async function pair(browser: Browser): Promise<{ tv: Page; phone: Page }> {
+async function pair(
+  browser: Browser,
+  { start = true, viewport = PHONE } = {},
+): Promise<{ tv: Page; phone: Page }> {
   const tv = await open(browser, "/#/tv");
   const code = (await tv.locator(".tv-code").textContent()) ?? "";
   expect(code).toMatch(/^\d{4}$/);
-  const phone = await open(browser, "/#/remote", true);
+  const phone = await open(browser, "/#/remote", viewport);
   await phone.getByLabel("Code").fill(code);
   await phone.getByRole("button", { name: "Pair" }).click();
   await expect(phone.locator(".phone-status")).toHaveText("TV connected");
   await expect(tv.locator(".tv-phones")).toHaveText("1 phone connected");
-  await tv.getByRole("button", { name: "Press OK to start" }).click();
+  if (start) await tv.getByRole("button", { name: "Press OK to start" }).click();
   return { tv, phone };
 }
 
@@ -72,7 +79,7 @@ test("a phone with the wrong code can do nothing", async ({ browser }) => {
   const tv = await open(browser, "/#/tv");
   const code = (await tv.locator(".tv-code").textContent()) ?? "";
   const wrong = String((Number(code) + 1) % 10_000).padStart(4, "0");
-  const phone = await open(browser, "/#/remote", true);
+  const phone = await open(browser, "/#/remote", PHONE);
   await phone.getByLabel("Code").fill(wrong);
   await phone.getByRole("button", { name: "Pair" }).click();
   await expect(phone.locator(".phone-pair")).toContainText("not the code");
@@ -92,6 +99,57 @@ test("a second TV takes over, and the first can take it back", async ({ browser 
   // The phone is still paired, so it plays on at once.
   await phone.getByRole("button", { name: "Take Off!" }).click();
   await expect(tv).toHaveURL(/#\/play\/takeoff$/);
+  await tv.close();
+  await phone.close();
+});
+
+test("the phone's buttons stay in place through a whole round", async ({ browser }) => {
+  // A small phone, where a long title would wrap.
+  const { tv, phone } = await pair(browser, {
+    start: false,
+    viewport: { width: 320, height: 568 },
+  });
+  await phone.getByRole("button", { name: "Where's Bunny?" }).click();
+  const scene = tv.locator(".bunny-scene");
+  await expect(scene).toHaveAttribute("data-phase", "seek");
+  await expect(phone.locator(".phone-picks")).toBeVisible();
+  await expect(phone.locator(".phone-warn")).toBeVisible();
+
+  const buttons = phone.locator(".phone-dock button, .phone-bar button");
+  const places = () =>
+    buttons.evaluateAll((all) =>
+      all.map((each) => {
+        const box = each.getBoundingClientRect();
+        return [each.textContent, box.x, box.y, box.width, box.height];
+      }),
+    );
+  const before = await places();
+  expect(before.length).toBeGreaterThan(5);
+  const title = phone.locator(".phone-bar h2");
+  // One line at most, cut short with "…" when it does not fit.
+  expect(await title.evaluate((each) => getComputedStyle(each).whiteSpace)).toBe("nowrap");
+  expect((await title.boundingBox())?.height).toBeLessThan(40);
+
+  // A press on the TV starts it, so the reminder goes.
+  await tv.keyboard.press("Shift");
+  await expect(phone.locator(".phone-warn")).toBeHidden();
+  expect(await places()).toEqual(before);
+
+  // A wrong place, then the right one: the prompt changes and the picks go.
+  const side = (await scene.getAttribute("data-bunny")) as "left" | "right";
+  await phone.getByRole("button", { name: side === "left" ? "Right ▶" : "◀ Left" }).click();
+  await expect(phone.locator(".phone-ask")).toContainText("Who is that?");
+  expect(await places()).toEqual(before);
+  await expect(scene).toHaveAttribute("data-busy", "false");
+  await phone.locator(`[data-pick="${side === "left" ? 0 : 1}"]`).click();
+  await expect(scene).toHaveAttribute("data-phase", "found");
+  await expect(phone.locator(".phone-picks")).toHaveCount(0);
+  expect(await places()).toEqual(before);
+
+  // The settings open in the middle, which scrolls.
+  await phone.locator(".phone-settings summary").click();
+  await phone.getByLabel("Hide the prompt on the TV").scrollIntoViewIfNeeded();
+  expect(await places()).toEqual(before);
   await tv.close();
   await phone.close();
 });
