@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>fly</title>
+  <g data-part="wing-left" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="58" cy="96" rx="44" ry="22" transform="rotate(-30 58 96)" fill="#e3f2fb" fill-opacity="0.85"/>
+    <path d="M86 112 Q60 96 30 84" fill="none" stroke="#9aa7b4" stroke-width="3"/>
+  </g>
+  <g data-part="wing-right" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="142" cy="96" rx="44" ry="22" transform="rotate(30 142 96)" fill="#e3f2fb" fill-opacity="0.85"/>
+    <path d="M114 112 Q140 96 170 84" fill="none" stroke="#9aa7b4" stroke-width="3"/>
+  </g>
+  <g data-part="legs" fill="none" stroke="#3b3346" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M84 126 L60 140 L54 158 M82 142 L64 162 L62 180 M90 156 L80 178 M116 126 L140 140 L146 158 M118 142 L136 162 L138 180 M110 156 L120 178"/>
+  </g>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="100" cy="138" rx="27" ry="38" fill="#6b5b7a"/>
+    <path d="M76 132 Q100 140 124 132 M78 150 Q100 158 122 150" fill="none" stroke="#9aa7b4" stroke-width="4"/>
+    <path d="M90 40 Q84 22 74 18 M110 40 Q116 22 126 18" fill="none" stroke-width="4"/>
+    <circle cx="100" cy="76" r="34" fill="#6b5b7a"/>
+  </g>
+  <g data-part="eyes" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="78" cy="70" r="20" fill="#e0605a"/>
+    <circle cx="122" cy="70" r="20" fill="#e0605a"/>
+    <circle cx="80" cy="70" r="8" fill="#3b3346" stroke="none"/>
+    <circle cx="120" cy="70" r="8" fill="#3b3346" stroke="none"/>
+    <circle cx="83" cy="66" r="3.2" fill="#fff" stroke="none"/>
+    <circle cx="123" cy="66" r="3.2" fill="#fff" stroke="none"/>
+    <path d="M90 96 Q100 104 110 96" fill="none" stroke="#fff" stroke-width="4"/>
+  </g>
+</svg>

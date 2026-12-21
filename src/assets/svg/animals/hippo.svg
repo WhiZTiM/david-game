@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>hippo</title>
+  <g data-part="ear-left" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="52" cy="38" rx="13" ry="16" transform="rotate(-25 52 38)" fill="#a99bbf"/>
+    <ellipse cx="53" cy="40" rx="6" ry="9" transform="rotate(-25 53 40)" fill="#f4b6b6" stroke="none"/>
+  </g>
+  <g data-part="ear-right" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="148" cy="38" rx="13" ry="16" transform="rotate(25 148 38)" fill="#a99bbf"/>
+    <ellipse cx="147" cy="40" rx="6" ry="9" transform="rotate(25 147 40)" fill="#f4b6b6" stroke="none"/>
+  </g>
+  <g data-part="head" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M44 96 Q40 34 100 32 Q160 34 156 96Z" fill="#a99bbf"/>
+    <circle cx="74" cy="52" r="18" fill="#a99bbf"/>
+    <circle cx="126" cy="52" r="18" fill="#a99bbf"/>
+    <ellipse cx="100" cy="132" rx="86" ry="54" fill="#a99bbf"/>
+    <ellipse cx="74" cy="110" rx="9" ry="6" fill="#3b3346" stroke="none"/>
+    <ellipse cx="126" cy="110" rx="9" ry="6" fill="#3b3346" stroke="none"/>
+    <circle cx="44" cy="136" r="10" fill="#f4b6b6" stroke="none"/>
+    <circle cx="156" cy="136" r="10" fill="#f4b6b6" stroke="none"/>
+    <path d="M56 152 Q100 176 144 152" fill="none"/>
+  </g>
+  <g data-part="eyes">
+    <circle cx="74" cy="54" r="8" fill="#3b3346"/>
+    <circle cx="126" cy="54" r="8" fill="#3b3346"/>
+    <circle cx="76.8" cy="51.2" r="3" fill="#fff"/>
+    <circle cx="128.8" cy="51.2" r="3" fill="#fff"/>
+  </g>
+  <g data-part="mouth-open" opacity="0" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M40 136 Q100 120 160 136 Q156 196 100 196 Q44 196 40 136Z" fill="#3b3346"/>
+    <ellipse cx="100" cy="176" rx="34" ry="14" fill="#e0605a" stroke="none"/>
+    <path d="M54 138 L60 160 L68 136Z M146 138 L140 160 L132 136Z" fill="#fff" stroke-width="3"/>
+  </g>
+</svg>

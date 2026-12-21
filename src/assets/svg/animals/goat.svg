@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>goat</title>
+  <g data-part="horns" fill="#d9c9a0" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M78 50 Q50 34 40 6 Q66 22 92 40Z"/>
+    <path d="M122 50 Q150 34 160 6 Q134 22 108 40Z"/>
+  </g>
+  <g data-part="ear-left" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="38" cy="82" rx="28" ry="12" transform="rotate(18 38 82)" fill="#fff"/>
+    <ellipse cx="40" cy="83" rx="16" ry="5" transform="rotate(18 40 83)" fill="#f4b6b6" stroke="none"/>
+  </g>
+  <g data-part="ear-right" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="162" cy="82" rx="28" ry="12" transform="rotate(-18 162 82)" fill="#fff"/>
+    <ellipse cx="160" cy="83" rx="16" ry="5" transform="rotate(-18 160 83)" fill="#f4b6b6" stroke="none"/>
+  </g>
+  <g data-part="beard" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M82 158 Q92 186 100 198 Q108 186 118 158Z" fill="#d9c9a0"/>
+  </g>
+  <g data-part="head" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M64 72 Q66 38 100 36 Q134 38 136 72 L126 140 Q122 168 100 168 Q78 168 74 140Z" fill="#fff"/>
+    <path d="M100 38 Q86 50 92 70 Q100 76 108 70 Q114 50 100 38Z" fill="#a9744f" stroke="none"/>
+    <ellipse cx="100" cy="140" rx="23" ry="17" fill="#e8dcc8"/>
+    <ellipse cx="92" cy="134" rx="3.5" ry="5" fill="#3b3346" stroke="none"/>
+    <ellipse cx="108" cy="134" rx="3.5" ry="5" fill="#3b3346" stroke="none"/>
+    <path d="M93 149 Q100 154 107 149" fill="none" stroke-width="4"/>
+  </g>
+  <g data-part="eyes">
+    <circle cx="82" cy="94" r="9" fill="#3b3346"/>
+    <circle cx="118" cy="94" r="9" fill="#3b3346"/>
+    <circle cx="84.8" cy="91.2" r="3.2" fill="#fff"/>
+    <circle cx="120.8" cy="91.2" r="3.2" fill="#fff"/>
+  </g>
+  <g data-part="mouth-open" opacity="0" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="100" cy="151" rx="10" ry="8" fill="#3b3346"/>
+    <ellipse cx="100" cy="154" rx="6" ry="3.5" fill="#e0605a" stroke="none"/>
+  </g>
+</svg>

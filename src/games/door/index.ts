@@ -106,7 +106,8 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
   function openDoor(visitor: Visitor, at: "first" | "last" = "first"): void {
     open = true;
     scene.dataset.state = "open";
-    questions = orders.get(visitor) ?? shuffle(visitor.questions);
+    questions =
+      orders.get(visitor) ?? (visitor.inOrder ? visitor.questions : shuffle(visitor.questions));
     orders.set(visitor, questions);
     asking = at === "first" ? 0 : questions.length - 1;
     showQuestion();
@@ -121,7 +122,8 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
     const question = questions[asking];
     if (!question) return;
     gift?.replaceChildren();
-    if (creature) resetMotion(creature); // a plane that flew away comes back
+    // A plane that flew away comes back, unless this question follows on from the last.
+    if (creature && !question.keep) resetMotion(creature);
     scene.dataset.question = String(asking);
     prompt(question.ask, [
       {

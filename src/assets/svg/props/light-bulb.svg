@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>light bulb</title>
+  <g data-part="rays" opacity="0" stroke="#f2c33d" stroke-width="9" stroke-linecap="round">
+    <path d="M100 4 V-6 M28 30 L20 22 M172 30 L180 22 M6 82 H-6 M194 82 H206 M30 136 L20 146 M170 136 L180 146"/>
+  </g>
+  <g data-part="glass" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M76 144 Q74 120 56 104 Q40 88 42 70 Q46 18 100 16 Q154 18 158 70 Q160 88 144 104 Q126 120 124 144Z" fill="#f4f7fa"/>
+  </g>
+  <g data-part="glow" opacity="0" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M76 144 Q74 120 56 104 Q40 88 42 70 Q46 18 100 16 Q154 18 158 70 Q160 88 144 104 Q126 120 124 144Z" fill="#f9dc6e"/>
+  </g>
+  <g data-part="filament" fill="none" stroke="#3b3346" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M88 144 V100 L80 80 M112 144 V100 L120 80 M80 80 L88 72 L96 80 L104 72 L112 80 L120 72"/>
+    <path d="M62 64 Q66 40 86 32" stroke="#fff" stroke-width="7"/>
+  </g>
+  <g data-part="base" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="72" y="142" width="56" height="14" rx="5" fill="#9aa7b4"/>
+    <rect x="74" y="156" width="52" height="13" rx="5" fill="#cdd5dd"/>
+    <rect x="76" y="169" width="48" height="12" rx="5" fill="#9aa7b4"/>
+    <path d="M86 181 H114 Q112 194 100 194 Q88 194 86 181Z" fill="#3b3346"/>
+  </g>
+</svg>

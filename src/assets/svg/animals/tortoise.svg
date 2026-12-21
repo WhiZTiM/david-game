@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>tortoise</title>
+  <g data-part="head" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M146 122 Q154 104 166 100" fill="none" stroke-width="26"/>
+    <path d="M146 122 Q154 104 166 100" fill="none" stroke="#b9c77a" stroke-width="16"/>
+    <ellipse cx="174" cy="98" rx="22" ry="18" fill="#b9c77a"/>
+    <circle cx="178" cy="92" r="5" fill="#3b3346" stroke="none"/>
+    <circle cx="179.8" cy="90.2" r="1.8" fill="#fff" stroke="none"/>
+    <path d="M176 106 Q184 110 192 104" fill="none" stroke-width="3"/>
+  </g>
+  <g data-part="legs" fill="#b9c77a" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M30 130 L24 160 Q24 168 36 168 Q48 168 48 160 L50 130Z"/>
+    <path d="M58 132 L56 164 Q56 172 68 172 Q80 172 80 164 L80 132Z"/>
+    <path d="M108 132 L108 164 Q108 172 120 172 Q132 172 132 164 L130 132Z"/>
+    <path d="M136 130 L140 160 Q140 168 152 168 Q164 168 164 160 L156 130Z"/>
+    <path d="M18 130 L6 140 L22 140Z"/>
+  </g>
+  <g data-part="shell" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M14 134 Q20 46 92 44 Q164 46 170 134Z" fill="#7dbb6b"/>
+    <path d="M70 62 L114 62 L126 92 L104 120 L80 120 L58 92Z" fill="#a8d494"/>
+    <path d="M58 92 L28 96 M126 92 L156 96 M70 62 L56 52 M114 62 L128 52 M80 120 L76 134 M104 120 L108 134" fill="none"/>
+    <rect x="8" y="126" width="168" height="16" rx="8" fill="#d9a066"/>
+  </g>
+</svg>

@@ -31,6 +31,12 @@ describe.each(visitors)("$id", (visitor) => {
     expect(visitor.clue.en.toLowerCase()).not.toMatch(new RegExp(`\\b${visitor.id}\\b`));
   });
 
+  it("asks in order when a question follows on from the last", () => {
+    const keeps = visitor.questions.map((question) => question.keep === true);
+    if (keeps.some(Boolean)) expect(visitor.inOrder).toBe(true);
+    expect(keeps[0]).toBe(false);
+  });
+
   it("asks questions whose answers it can act out", () => {
     expect(visitor.questions.length).toBeGreaterThanOrEqual(2);
     const picture = svg(visitor.icon);

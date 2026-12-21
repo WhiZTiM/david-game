@@ -12,6 +12,11 @@ export interface Question {
   say?: Text;
   /** A picture that appears beside the visitor, e.g. "food/grass". */
   gift?: string;
+  /**
+   * Keeps what the last answer left, such as a light that is on, so this answer can
+   * undo it: "Turn it off!"
+   */
+  keep?: true;
 }
 
 export interface Visitor {
@@ -26,6 +31,8 @@ export interface Visitor {
   clue: Text;
   reveal: Text;
   questions: Question[];
+  /** Asks the questions in the order written, for one that follows on from another. */
+  inOrder?: true;
 }
 
 export const TURNS = 10;
@@ -89,6 +96,11 @@ const ears = (move: Motion["move"], origin = "100% 100%"): Motion[] => {
 /** Legs that take turns stepping, for animals on two legs. */
 const steps = [part("leg-left", "step"), part("leg-right", "step", { mirror: true })];
 const openMouth = part("mouth-open", "open");
+/** A pair of wings, flapping together. */
+const wings = [
+  part("wing-left", "flap", { origin: "100% 100%" }),
+  part("wing-right", "flap", { mirror: true, origin: "0% 100%" }),
+];
 
 export const visitors: Visitor[] = [
   {
@@ -415,7 +427,7 @@ export const visitors: Visitor[] = [
   {
     id: "horse",
     icon: "animals/horse",
-    clips: ["horse", "horse-gallop"],
+    clips: ["horse", "horse-gallop", "horse-walk"],
     clue: {
       en: "You can ride on its back. Clip clop!",
       nl: "Je kunt op zijn rug rijden. Klip klop!",
@@ -423,9 +435,80 @@ export const visitors: Visitor[] = [
     reveal: { en: "It's a horse!", nl: "Het is een paard!" },
     questions: [
       q("What does the horse say?", "Wat zegt het paard?", [openMouth], { sound: "horse" }),
+      q("Walk, horse! Clip clop!", "Stap, paard! Klip klop!", [all("trot")], {
+        sound: "horse-walk",
+      }),
       q("Gallop, horse, gallop!", "Galopperen, paard!", [all("gallop")], { sound: "horse-gallop" }),
       q("Shake your mane!", "Schud je manen!", [part("mane", "wiggle")]),
       q("What does a horse eat?", "Wat eet een paard?", [all("nod")], { gift: "food/carrot" }),
+    ],
+  },
+  {
+    id: "goat",
+    icon: "animals/goat",
+    clips: ["goat", "goat-2"],
+    clue: {
+      en: "It has horns and a little beard. It loves to climb.",
+      nl: "Het heeft horens en een klein baardje. Het klimt graag.",
+    },
+    reveal: { en: "It's a goat!", nl: "Het is een geit!" },
+    questions: [
+      q("What does the goat say?", "Wat zegt de geit?", [openMouth], { sound: true }),
+      q("Jump, goat, jump!", "Spring, geit, spring!", [all("hop")]),
+      q("Where is its beard?", "Waar is zijn baardje?", [
+        part("beard", "wiggle", { origin: "50% 0%" }),
+      ]),
+      q("What does a goat eat?", "Wat eet een geit?", [all("nod")], { gift: "food/grass" }),
+    ],
+  },
+  {
+    id: "hippo",
+    icon: "animals/hippo",
+    clue: {
+      en: "It is very big and it loves the water. It has a huge mouth.",
+      nl: "Het is heel groot en het houdt van water. Het heeft een enorme mond.",
+    },
+    reveal: { en: "It's a hippo!", nl: "Het is een nijlpaard!" },
+    questions: [
+      q("Open wide! What a big mouth!", "Wijd open! Wat een grote mond!", [openMouth]),
+      q("Splash in the water!", "Spetteren in het water!", [all("bob")]),
+      q("Tiny ears! Can they wiggle?", "Kleine oortjes! Kunnen ze wiebelen?", ears("wiggle")),
+      q("Sleepy hippo. Can it blink?", "Slaperig nijlpaard. Kan het knipperen?", [
+        part("eyes", "blink"),
+      ]),
+    ],
+  },
+  {
+    id: "tortoise",
+    icon: "animals/tortoise",
+    clue: {
+      en: "It walks very, very slowly. It carries its house on its back.",
+      nl: "Het loopt heel, heel langzaam. Het draagt zijn huisje op zijn rug.",
+    },
+    reveal: { en: "It's a tortoise!", nl: "Het is een schildpad!" },
+    questions: [
+      q("Slowly, slowly! Let's walk.", "Langzaam, langzaam! We gaan lopen.", [all("creep")]),
+      q("Peekaboo! Hide in the shell!", "Kiekeboe! Verstop je in je schild!", [
+        part("head", "tuck"),
+      ]),
+      q("What does a tortoise eat?", "Wat eet een schildpad?", [all("nod")], {
+        gift: "food/leaves",
+      }),
+    ],
+  },
+  {
+    id: "fly",
+    icon: "animals/fly",
+    clips: ["fly"],
+    clue: {
+      en: "It is very small and it goes bzzz. It has big red eyes.",
+      nl: "Het is heel klein en het zegt bzzz. Het heeft grote rode ogen.",
+    },
+    reveal: { en: "It's a fly!", nl: "Het is een vlieg!" },
+    questions: [
+      q("Bzzz! Fly around!", "Bzzz! Vlieg maar rond!", [all("buzz"), ...wings], { sound: true }),
+      q("Flap your wings!", "Klap met je vleugels!", wings),
+      q("Big red eyes! Can you see them?", "Grote rode ogen! Zie je ze?", [part("eyes", "grow")]),
     ],
   },
   {
@@ -788,6 +871,89 @@ export const visitors: Visitor[] = [
         part("hand-minute", "spin", { origin: "50% 100%" }),
         part("hand-hour", "spin", { origin: "0% 50%" }),
       ]),
+    ],
+  },
+  {
+    id: "light-bulb",
+    inOrder: true,
+    icon: "props/light-bulb",
+    clue: {
+      en: "It hangs from the ceiling. When it's dark, click, and we can see!",
+      nl: "Hij hangt aan het plafond. Als het donker is, klik, en we kunnen zien!",
+    },
+    reveal: { en: "It's a light!", nl: "Het is een lamp!" },
+    questions: [
+      q(
+        "Turn on the light! Click!",
+        "Doe het licht aan! Klik!",
+        [part("glow", "switch-on"), part("rays", "switch-on")],
+        { sound: "click" },
+      ),
+      q(
+        "Now turn it off! Click!",
+        "Doe het nu uit! Klik!",
+        [part("glow", "switch-off"), part("rays", "switch-off")],
+        { sound: "click", keep: true },
+      ),
+      q(
+        "On again! Is it light or dark?",
+        "Weer aan! Is het licht of donker?",
+        [part("glow", "switch-on"), part("rays", "switch-on")],
+        { sound: "click", keep: true },
+      ),
+    ],
+  },
+  {
+    id: "tap",
+    inOrder: true,
+    icon: "props/tap",
+    clips: ["tap"],
+    clue: {
+      en: "It's in the kitchen. Turn it, and water comes out.",
+      nl: "Hij is in de keuken. Draai eraan, en er komt water uit.",
+    },
+    reveal: { en: "It's a tap!", nl: "Het is een kraan!" },
+    questions: [
+      q(
+        "Turn on the water! Whoosh!",
+        "Zet het water aan! Wusj!",
+        [part("handle", "twist"), part("water", "switch-on")],
+        { sound: "tap" },
+      ),
+      q(
+        "Turn it off! No more water.",
+        "Draai hem dicht! Geen water meer.",
+        [part("handle", "untwist"), part("water", "switch-off")],
+        { keep: true },
+      ),
+      q(
+        "Wash your hands! Rub, rub!",
+        "Was je handen! Wrijf, wrijf!",
+        [part("handle", "twist"), part("water", "switch-on")],
+        { sound: "tap" },
+      ),
+    ],
+  },
+  {
+    id: "toothbrush",
+    inOrder: true,
+    icon: "props/toothbrush",
+    clue: {
+      en: "We use it in the morning and at night, to make our teeth clean.",
+      nl: "We gebruiken hem 's ochtends en 's avonds, om onze tanden schoon te maken.",
+    },
+    reveal: { en: "It's a toothbrush!", nl: "Het is een tandenborstel!" },
+    questions: [
+      q("Squeeze on the toothpaste!", "Knijp de tandpasta erop!", [part("paste", "switch-on")], {
+        gift: "props/toothpaste",
+      }),
+      q("Brush the teeth! Scrub scrub!", "Tanden poetsen! Schrob schrob!", [all("scrub")], {
+        gift: "props/tooth",
+        keep: true,
+      }),
+      q("All clean! Sparkly teeth!", "Helemaal schoon! Glimmende tanden!", [all("nod")], {
+        gift: "props/tooth",
+      }),
     ],
   },
   {

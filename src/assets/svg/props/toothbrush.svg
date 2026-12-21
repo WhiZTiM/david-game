@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>toothbrush</title>
+  <g transform="rotate(-20 100 100)">
+    <g data-part="brush" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="44" y="112" width="148" height="22" rx="11" fill="#6fb1dc"/>
+      <path d="M120 123 H178" stroke="#fff" stroke-width="5"/>
+      <rect x="12" y="108" width="70" height="22" rx="10" fill="#6fb1dc"/>
+      <rect x="16" y="82" width="60" height="28" rx="4" fill="#fff"/>
+      <path d="M28 84 V108 M40 84 V108 M52 84 V108 M64 84 V108" stroke="#9aa7b4" stroke-width="3"/>
+    </g>
+    <g data-part="paste" opacity="0" stroke="#3b3346" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M12 84 Q14 64 28 70 Q36 54 48 68 Q60 56 68 70 Q82 66 80 84Z" fill="#fff"/>
+      <path d="M22 78 Q34 66 46 76 Q58 66 72 78" fill="none" stroke="#e0605a" stroke-width="5"/>
+    </g>
+  </g>
+</svg>

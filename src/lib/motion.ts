@@ -7,7 +7,9 @@ export type Move =
   | "blink"
   | "bob"
   | "bounce"
+  | "buzz"
   | "chomp"
+  | "creep"
   | "drive"
   | "flap"
   | "flash"
@@ -22,13 +24,20 @@ export type Move =
   | "puff"
   | "raise"
   | "roll"
+  | "scrub"
   | "shake"
   | "spin"
   | "step"
   | "stretch"
   | "swim"
   | "swell"
+  | "switch-off"
+  | "switch-on"
   | "takeoff"
+  | "trot"
+  | "tuck"
+  | "twist"
+  | "untwist"
   | "waddle"
   | "whirl"
   | "wiggle";
@@ -89,10 +98,35 @@ const RECIPES: Record<Move, Recipe> = {
     duration: 900,
     origin: "50% 100%",
   },
+  /** Zigzags around and comes back, like a fly. */
+  buzz: {
+    frames: (s) =>
+      t(
+        "translate(0, 0) rotate(0)",
+        `translate(${30 * s}%, -20%) rotate(${15 * s}deg)`,
+        `translate(${-25 * s}%, -35%) rotate(${-15 * s}deg)`,
+        `translate(${20 * s}%, -10%) rotate(${10 * s}deg)`,
+        `translate(${-30 * s}%, 5%) rotate(${-10 * s}deg)`,
+        "translate(0, 0) rotate(0)",
+      ),
+    duration: 2400,
+    origin: "50% 50%",
+  },
   chomp: {
     frames: () => t("scaleY(1)", "scaleY(1.6)", "scaleY(1)", "scaleY(1.6)", "scaleY(1)"),
     duration: 800,
     origin: "50% 0%",
+  },
+  /** Slowly forward and back again, like a tortoise. */
+  creep: {
+    frames: (s) => [
+      { transform: "translateX(0)" },
+      { transform: `translateX(${15 * s}%)`, offset: 0.45 },
+      { transform: `translateX(${15 * s}%)`, offset: 0.55 },
+      { transform: "translateX(0)" },
+    ],
+    duration: 4000,
+    origin: "50% 50%",
   },
   drive: {
     frames: (s) => [
@@ -218,6 +252,20 @@ const RECIPES: Record<Move, Recipe> = {
     duration: 2000,
     origin: "50% 50%",
   },
+  /** Quick strokes to and fro, like a toothbrush. */
+  scrub: {
+    frames: (s) =>
+      t(
+        "translateX(0) rotate(0)",
+        ...Array.from({ length: 4 }, () => [
+          `translateX(${-10 * s}%) rotate(${-3 * s}deg)`,
+          `translateX(${10 * s}%) rotate(${3 * s}deg)`,
+        ]).flat(),
+        "translateX(0) rotate(0)",
+      ),
+    duration: 1400,
+    origin: "50% 50%",
+  },
   shake: {
     frames: () =>
       t(
@@ -280,6 +328,20 @@ const RECIPES: Record<Move, Recipe> = {
     origin: "50% 50%",
   },
   /** Rolls and speeds up, lifts the nose, then climbs off the screen at a steady speed. */
+  /** Goes dark and stays dark, like a light switched off. */
+  "switch-off": {
+    frames: () => [{ opacity: 1 }, { opacity: 0 }],
+    duration: 250,
+    origin: "50% 50%",
+    hold: true,
+  },
+  /** Shows a hidden part and keeps it, like a light switched on. */
+  "switch-on": {
+    frames: () => [{ opacity: 0 }, { opacity: 1 }],
+    duration: 250,
+    origin: "50% 50%",
+    hold: true,
+  },
   takeoff: {
     frames: (s) => [
       { transform: "translate(0, 0) rotate(0) scale(1)", easing: "ease-in" },
@@ -291,6 +353,46 @@ const RECIPES: Record<Move, Recipe> = {
     // pivot on the main wheels, so the nose lifts
     origin: "43% 77%",
     easing: "linear",
+    hold: true,
+  },
+  /** Steps along with small bobs, like a horse walking. */
+  trot: {
+    frames: (s) =>
+      t(
+        "translate(0, 0)",
+        ...Array.from({ length: 4 }, (_, i) => [
+          `translate(${(i * 2 + 1) * 2 * s}%, -3%)`,
+          `translate(${(i * 2 + 2) * 2 * s}%, 0)`,
+        ]).flat(),
+        "translate(0, 0)",
+      ),
+    duration: 3400,
+    origin: "50% 100%",
+    easing: "linear",
+  },
+  /** Pulls into its shell, waits, and peeks out again. */
+  tuck: {
+    frames: (s) => [
+      { transform: "translateX(0) scale(1)" },
+      { transform: `translateX(${-45 * s}%) scale(0.5)`, offset: 0.25 },
+      { transform: `translateX(${-45 * s}%) scale(0.5)`, offset: 0.7 },
+      { transform: "translateX(0) scale(1)" },
+    ],
+    duration: 2400,
+    origin: "0% 100%",
+  },
+  /** Turns a handle and leaves it turned, like a tap turned on. */
+  twist: {
+    frames: (s) => t("rotate(0)", `rotate(${-35 * s}deg)`),
+    duration: 500,
+    origin: "0% 50%",
+    hold: true,
+  },
+  /** Turns a twisted handle back. */
+  untwist: {
+    frames: (s) => t(`rotate(${-35 * s}deg)`, "rotate(0)"),
+    duration: 500,
+    origin: "0% 50%",
     hold: true,
   },
   waddle: {

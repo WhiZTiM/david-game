@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>toothpaste</title>
+  <g data-part="tube" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="12" y="88" width="30" height="34" rx="5" fill="#e0605a"/>
+    <path d="M42 84 L60 74 H178 L190 70 V140 L178 136 H60 L42 126Z" fill="#fff"/>
+    <path d="M66 96 H170 M66 114 H170" stroke="#6fb1dc" stroke-width="9" stroke-linecap="butt"/>
+    <path d="M178 74 V136" fill="none" stroke-width="3"/>
+  </g>
+</svg>
