@@ -52,13 +52,79 @@
   font-size: 14vmin;
 }
 
-.tv-menu .tv-code {
-  font-size: 2em;
-}
-
 .tv-phones,
 .tv-note {
   opacity: 0.7;
+}
+
+/* In the menu: one calm card, the code first. */
+.tv-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4em 1em;
+  padding: 0.8em 1em;
+  border: 2px solid rgb(59 51 70 / 0.12);
+  border-radius: 0.9em;
+  background: var(--card);
+  text-align: left;
+}
+
+/* Where it is narrow, as in the menu drawer, the text goes under the code. */
+.tv-card > :last-child {
+  flex: 1 1 14em;
+  min-width: 0;
+}
+
+.tv-menu .tv-card p {
+  margin: 0;
+}
+
+.tv-card-code {
+  flex: none;
+}
+
+.tv-card-label {
+  font-size: 0.75em;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.tv-menu .tv-code {
+  font-size: 2.2em;
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tv-card-how {
+  font-size: 0.9em;
+  line-height: 1.35;
+}
+
+.tv-card .tv-url {
+  overflow-wrap: normal;
+}
+
+.tv-card .tv-phones {
+  margin-top: 0.3em;
+  font-size: 0.85em;
+}
+
+.tv-phones::before {
+  content: "● ";
+  color: #b9b4c0;
+}
+
+.tv-phones:not([data-phones="0"])::before {
+  color: #7dbb6b;
+}
+
+.tv-menu .tv-menu-buttons {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 0.6em;
 }
 
 .tv-start {
@@ -81,7 +147,7 @@
 }
 
 .menu-remote {
-  max-width: 40em;
+  max-width: 28em;
   margin: 5vmin auto 0;
 }
 

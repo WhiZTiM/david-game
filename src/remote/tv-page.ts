@@ -84,8 +84,39 @@ function pairing(status: TvStatus, size: "large" | "small"): HTMLElement[] {
     ];
   }
   const link = phoneLink(status) as string;
+  // Browsers add https:// by themselves, so it is only clutter; http:// stays.
+  const address = `${status.address ?? location.origin}/#/remote`.replace(/^https:\/\//, "");
+  const phones = line(
+    status.phones === 0
+      ? "No phone yet"
+      : status.phones === 1
+        ? "1 phone connected"
+        : `${status.phones} phones connected`,
+    "tv-phones",
+  );
+  phones.dataset.phones = String(status.phones);
+  if (size === "small") {
+    // The menu: one card, the code first, then a line on where to type it.
+    const card = document.createElement("div");
+    card.className = "tv-card";
+    const code = document.createElement("div");
+    code.className = "tv-card-code";
+    code.append(line("Code", "tv-card-label"), line(status.code, "tv-code"));
+    const how = document.createElement("p");
+    how.className = "tv-card-how";
+    const url = document.createElement("b");
+    url.className = "tv-url";
+    // It may break only before the /#/remote, never inside the address.
+    const cut = address.indexOf("/#/");
+    url.append(address.slice(0, cut), document.createElement("wbr"), address.slice(cut));
+    how.append("On the phone, open ", url, " and type the code.");
+    const text = document.createElement("div");
+    text.append(how, phones);
+    card.append(code, text);
+    return [card];
+  }
   const parts: HTMLElement[] = [];
-  if (size === "large") {
+  {
     const qr = document.createElement("div");
     qr.className = "tv-qr-box";
     qr.append(qrSvg(link));
@@ -94,18 +125,11 @@ function pairing(status: TvStatus, size: "large" | "small"): HTMLElement[] {
   const how = document.createElement("div");
   how.className = "tv-how";
   how.append(
-    line(size === "large" ? "Scan with the phone, or open" : "On the phone, open"),
-    line(`${status.address ?? location.origin}/#/remote`, "tv-url"),
+    line("Scan with the phone, or open"),
+    line(address, "tv-url"),
     line("and type"),
     line(status.code, "tv-code"),
-    line(
-      status.phones === 0
-        ? "No phone yet"
-        : status.phones === 1
-          ? "1 phone connected"
-          : `${status.phones} phones connected`,
-      "tv-phones",
-    ),
+    phones,
   );
   parts.push(how);
   return parts;
@@ -117,7 +141,7 @@ export function tvMenu(signal: AbortSignal): HTMLElement {
   root.className = "settings tv-menu";
   const info = document.createElement("div");
   const buttons = document.createElement("div");
-  buttons.className = "drawer-buttons";
+  buttons.className = "drawer-buttons tv-menu-buttons";
   const button = (label: string, onClick: () => void) => {
     const element = document.createElement("button");
     element.type = "button";
@@ -129,11 +153,11 @@ export function tvMenu(signal: AbortSignal): HTMLElement {
     return element;
   };
   buttons.append(
-    button("Show the QR code", () => {
+    button("QR code", () => {
       location.hash = "#/tv";
     }),
     button("New code", newCode),
-    button("Stop the remote", () => {
+    button("Stop", () => {
       stopTv();
       location.hash = "#/";
     }),
