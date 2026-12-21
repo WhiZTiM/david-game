@@ -5,12 +5,18 @@ import {
   Crossing,
   changeLevel,
   crossers,
+  FIXES,
   type Level,
   makeGaps,
   missText,
   RATIOS,
+  STAGES,
+  stageOf,
   TURNS,
+  WAYS,
   WIDTHS,
+  wayNames,
+  wayText,
   whyText,
 } from "../../src/games/bridge/content";
 import {
@@ -22,6 +28,7 @@ import {
   WIDTH,
   waitingAt,
 } from "../../src/games/bridge/layout";
+import { RATCHET } from "../../src/games/bridge/sounds";
 import { TREADS } from "../../src/games/bridge/steps";
 
 const LEVELS: Level[] = [1, 2, 3];
@@ -246,5 +253,117 @@ describe("footsteps", () => {
     expect(TREADS.heavy.pitch).toBeLessThan(TREADS.light.pitch);
     expect(TREADS.light.pitch).toBeLessThan(TREADS.tiny.pitch);
     expect(TREADS.heavy.ring).toBeGreaterThan(TREADS.tiny.ring);
+  });
+});
+
+describe("stages", () => {
+  it("goes through every stage in turn, or stays on the one chosen", () => {
+    const seen = Array.from({ length: STAGES.length }, (_, turn) => stageOf("all", turn));
+    expect(seen).toEqual(["sunny", "rain", "night", "fix"]);
+    expect(stageOf("all", STAGES.length)).toBe("sunny");
+    for (const { id } of STAGES) {
+      for (let turn = 0; turn < TURNS; turn++) expect(stageOf(id, turn)).toBe(id);
+    }
+  });
+
+  it("names every stage in English and Dutch, and draws the night", () => {
+    for (const { name } of STAGES) expect(name.nl).toBeTruthy();
+    for (const icon of ["scenery/moon", "props/star", "scenery/cloud"]) {
+      expect(existsSync(`src/assets/svg/${icon}.svg`), icon).toBe(true);
+    }
+    expect(existsSync("src/assets/audio/rain.m4a")).toBe(true);
+  });
+});
+
+describe("fixing the bridge", () => {
+  const elephant = crossers.find((c) => c.icon === "animals/elephant");
+  if (!elephant) throw new Error("no elephant");
+
+  it("bangs, turns the screw, then puts the nut on, one press each", () => {
+    expect(FIXES.map((fix) => fix.tool)).toEqual(["hammer", "screw", "nut"]);
+    for (const fix of FIXES) {
+      expect(existsSync(`src/assets/svg/${fix.icon}.svg`), fix.icon).toBe(true);
+      expect(fix.ask.nl).toBeTruthy();
+      expect(fix.name.nl).toBeTruthy();
+    }
+    const crossing = new Crossing(elephant, 1, seeded(21), true);
+    expect(crossing.needsFix).toBe(false); // no bridge yet
+    crossing.pick(crossing.rightIndex as number);
+    expect(crossing.needsFix).toBe(true);
+    expect(crossing.go("walk")).toBe(false); // nobody crosses a wobbly bridge
+    expect(crossing.fix()?.tool).toBe("hammer");
+    expect(crossing.fix()?.tool).toBe("screw");
+    expect(crossing.fixed).toBe(2);
+    expect(crossing.fix()?.tool).toBe("nut");
+    expect(crossing.fix()).toBeUndefined();
+    expect(crossing.needsFix).toBe(false);
+    expect(crossing.go("march")).toBe(true);
+  });
+
+  it("needs no fixing on other stages, and can be fixed at once or undone", () => {
+    const plain = new Crossing(elephant, 1, seeded(22));
+    plain.pick(plain.rightIndex as number);
+    expect(plain.needsFix).toBe(false);
+    expect(plain.fix()).toBeUndefined();
+
+    const crossing = new Crossing(elephant, 3, seeded(23), true);
+    crossing.pick(crossing.rightIndex as number);
+    crossing.fixAll();
+    expect(crossing.fixed).toBe(FIXES.length);
+    crossing.unfix();
+    expect(crossing.fixed).toBe(0);
+    crossing.fixAll();
+    crossing.go("run");
+    // The second bridge needs its own fixing.
+    crossing.pick(crossing.rightIndex as number);
+    expect(crossing.needsFix).toBe(true);
+    crossing.undo();
+    expect(crossing.needsFix).toBe(false);
+    expect(crossing.way).toBe("run");
+  });
+
+  it("ratchets for a moment, not too long", () => {
+    expect(RATCHET.clicks * RATCHET.apart).toBeLessThan(0.8);
+  });
+});
+
+describe("walk, run or march", () => {
+  it("offers the three ways left to right, so Space is run", () => {
+    expect(WAYS).toEqual(["walk", "run", "march"]);
+  });
+
+  it("asks with the crosser's own name, in English and Dutch", () => {
+    for (const crosser of crossers) {
+      for (const fixed of [false, true]) {
+        const ask = wayText(crosser, fixed);
+        expect(ask.en).toContain(crosser.word.en);
+        expect(ask.nl).toContain(crosser.word.nl as string);
+        expect(ask.en).toMatch(fixed ? /^Fixed!/ : /^It fits!/);
+      }
+      const names = wayNames(crosser);
+      expect(names).toHaveLength(WAYS.length);
+      for (const name of names) expect(name.nl).toBeTruthy();
+    }
+    const elephant = crossers.find((c) => c.icon === "animals/elephant");
+    expect(elephant && wayText(elephant, false).en).toBe(
+      "It fits! Should the elephant walk, run or march?",
+    );
+    const car = crossers.find((c) => c.icon === "vehicles/car");
+    expect(car && wayNames(car).map((name) => name.en)).toEqual(["Slowly", "Fast", "Honk"]);
+  });
+
+  it("goes over each bridge once, the way chosen, and back again", () => {
+    const horse = crossers.find((c) => c.icon === "animals/horse");
+    if (!horse) throw new Error("no horse");
+    const crossing = new Crossing(horse, 1, seeded(31));
+    expect(crossing.canGo).toBe(false);
+    crossing.pick(crossing.rightIndex as number);
+    expect(crossing.canGo).toBe(true);
+    expect(crossing.go("march")).toBe(true);
+    expect(crossing.way).toBe("march");
+    expect(crossing.go("run")).toBe(false);
+    crossing.unGo();
+    expect(crossing.way).toBeUndefined();
+    expect(crossing.go("own")).toBe(true);
   });
 });

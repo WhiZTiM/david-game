@@ -9,6 +9,13 @@ export const TREADS: Record<Tread, { pitch: number; ring: number; level: number 
   soft: { pitch: 180, ring: 0.1, level: 0.14 },
 };
 
+/** A step played higher or lower, louder or softer, than its tread: 1 is as it is. */
+export interface Accent {
+  pitch?: number;
+  level?: number;
+  ring?: number;
+}
+
 /**
  * Plays a hollow "tok" on wooden planks, made on the spot: a falling tone for the knock
  * and a puff of filtered noise for the wood.
@@ -16,12 +23,14 @@ export const TREADS: Record<Tread, { pitch: number; ring: number; level: number 
 export function createSteps(
   context: () => AudioContext,
   signal: AbortSignal,
-): (tread: Tread) => void {
+): (tread: Tread, accent?: Accent) => void {
   let noise: AudioBuffer | undefined;
-  return (tread) => {
+  return (tread, accent = {}) => {
     if (signal.aborted) return;
     const made = context();
-    const { pitch, ring, level } = TREADS[tread];
+    const pitch = TREADS[tread].pitch * (accent.pitch ?? 1);
+    const ring = TREADS[tread].ring * (accent.ring ?? 1);
+    const level = Math.min(0.8, TREADS[tread].level * (accent.level ?? 1));
     const at = made.currentTime + 0.01;
 
     const knock = made.createOscillator();

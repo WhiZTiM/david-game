@@ -270,15 +270,23 @@ export type Pick =
   | { kind: "short"; plank: Plank; gap: Gap }
   | { kind: "long"; plank: Plank; gap: Gap };
 
-/** One crosser's turn: a bridge for each gap, in turn. */
+/**
+ * One crosser's turn: a bridge for each gap, in turn. Each bridge that fits is fixed
+ * first when `fixing`, and then the crosser goes over it the way the child chose.
+ */
 export class Crossing {
   readonly gaps: Gap[];
   private index = 0;
+  /** For each bridge built: how many fixing steps are done. */
+  private fixes: number[] = [];
+  /** For each bridge built: how the crosser goes over it, once chosen. */
+  private ways: (Way | "own" | undefined)[] = [];
 
   constructor(
     readonly crosser: Crosser,
     readonly level: Level,
     random: () => number = Math.random,
+    readonly fixing = false,
   ) {
     this.gaps = makeGaps(level, random);
   }
@@ -303,6 +311,8 @@ export class Crossing {
     if (!gap || !plank) return undefined;
     if (plank.fit === "short") return { kind: "short", plank, gap };
     if (plank.fit === "long") return { kind: "long", plank, gap };
+    this.fixes[this.index] = 0;
+    this.ways[this.index] = undefined;
     this.index += 1;
     return { kind: "right", plank, gap, done: this.done };
   }
@@ -317,7 +327,59 @@ export class Crossing {
   undo(): boolean {
     if (this.index === 0) return false;
     this.index -= 1;
+    this.fixes.length = this.index;
+    this.ways.length = this.index;
     return true;
+  }
+
+  /** How many fixing steps the newest bridge has had. */
+  get fixed(): number {
+    return this.index === 0 ? 0 : (this.fixes[this.index - 1] ?? 0);
+  }
+
+  /** The newest bridge is in, but nobody may cross until it is fixed. */
+  get needsFix(): boolean {
+    return this.fixing && this.index > 0 && this.fixed < FIXES.length;
+  }
+
+  /** The next fixing step on the newest bridge, done; undefined when there is none. */
+  fix(): Fix | undefined {
+    if (!this.needsFix) return undefined;
+    const step = FIXES[this.fixed];
+    this.fixes[this.index - 1] = this.fixed + 1;
+    return step;
+  }
+
+  /** Every fixing step at once, when the adult moves on. */
+  fixAll(): void {
+    while (this.fix());
+  }
+
+  /** The newest bridge wobbly again, from before the first step. */
+  unfix(): void {
+    if (this.index > 0) this.fixes[this.index - 1] = 0;
+  }
+
+  /** How the crosser goes over the newest bridge; undefined until chosen. */
+  get way(): Way | "own" | undefined {
+    return this.index === 0 ? undefined : this.ways[this.index - 1];
+  }
+
+  /** The crosser may go over the newest bridge: it is in, fixed, and not yet crossed. */
+  get canGo(): boolean {
+    return this.index > 0 && !this.needsFix && this.way === undefined;
+  }
+
+  /** Chooses how the crosser goes over the newest bridge. False when it may not go. */
+  go(way: Way | "own"): boolean {
+    if (!this.canGo) return false;
+    this.ways[this.index - 1] = way;
+    return true;
+  }
+
+  /** Back to before the crosser went over the newest bridge. */
+  unGo(): void {
+    if (this.index > 0) this.ways[this.index - 1] = undefined;
   }
 }
 
@@ -367,4 +429,99 @@ export function whyText(gap: Gap): Text {
   return wrong.has("short")
     ? { en: "Just right! Which one was too short?", nl: "Precies goed! Welke was te kort?" }
     : { en: "Just right! Which one was too long?", nl: "Precies goed! Welke was te lang?" };
+}
+
+// ---- Stages: the weather, or a bridge that needs fixing ----
+
+/** Where a turn happens: in the sun, the rain or at night, or with a bridge to fix. */
+export type Stage = "sunny" | "rain" | "night" | "fix";
+
+/** In the order "Every stage, in turn" goes through them. */
+export const STAGES: { id: Stage; name: Text }[] = [
+  { id: "sunny", name: { en: "Sunny", nl: "Zonnig" } },
+  { id: "rain", name: { en: "Rain", nl: "Regen" } },
+  { id: "night", name: { en: "Night", nl: "Nacht" } },
+  { id: "fix", name: { en: "Fix it", nl: "Repareren" } },
+];
+
+/** The stage of a turn, counted from 0: the one chosen, or each in turn. */
+export function stageOf(choice: Stage | "all", turn: number): Stage {
+  if (choice !== "all") return choice;
+  const index = ((turn % STAGES.length) + STAGES.length) % STAGES.length;
+  return (STAGES[index] as (typeof STAGES)[number]).id;
+}
+
+// ---- Fixing the bridge: one press for each tool ----
+
+export type Tool = "hammer" | "screw" | "nut";
+
+export interface Fix {
+  tool: Tool;
+  icon: string;
+  /** For the phone remote's button. */
+  name: Text;
+  /** What the adult says while this tool waits. */
+  ask: Text;
+}
+
+export const FIXES: Fix[] = [
+  {
+    tool: "hammer",
+    icon: "props/hammer",
+    name: { en: "Hammer", nl: "Hamer" },
+    ask: {
+      en: "The bridge is wobbly! Bang it with the hammer.",
+      nl: "De brug wiebelt! Timmer erop met de hamer.",
+    },
+  },
+  {
+    tool: "screw",
+    icon: "props/screw",
+    name: { en: "Screw", nl: "Schroef" },
+    ask: { en: "Bang bang! Now turn the screw.", nl: "Bam bam! Nu de schroef draaien." },
+  },
+  {
+    tool: "nut",
+    icon: "props/nut",
+    name: { en: "Nut", nl: "Moer" },
+    ask: { en: "Turn, turn! Now put the nut on.", nl: "Draai, draai! Nu de moer erop." },
+  },
+];
+
+// ---- Walk, run or march ----
+
+/** How the child chose the crosser goes over; "own" is its usual way, when skipped. */
+export type Way = "walk" | "run" | "march";
+export const WAYS: Way[] = ["walk", "run", "march"];
+
+const isVehicle = (crosser: Crosser) => crosser.gait === "drive";
+
+/** The names of the three ways, left to right, for the phone and the cards. */
+export function wayNames(crosser: Crosser): Text[] {
+  return isVehicle(crosser)
+    ? [
+        { en: "Slowly", nl: "Langzaam" },
+        { en: "Fast", nl: "Snel" },
+        { en: "Honk", nl: "Toeter" },
+      ]
+    : [
+        { en: "Walk", nl: "Lopen" },
+        { en: "Run", nl: "Rennen" },
+        { en: "March", nl: "Marcheren" },
+      ];
+}
+
+/** The adult's question once the bridge is in, and fixed if it had to be. */
+export function wayText(crosser: Crosser, fixed: boolean): Text {
+  const nl = crosser.word.nl ?? crosser.word.en;
+  const lead = fixed ? { en: "Fixed!", nl: "Gemaakt!" } : { en: "It fits!", nl: "Hij past!" };
+  return isVehicle(crosser)
+    ? {
+        en: `${lead.en} Should ${crosser.word.en} go slowly, go fast, or honk and go?`,
+        nl: `${lead.nl} Moet ${nl} langzaam rijden, snel rijden, of toeteren?`,
+      }
+    : {
+        en: `${lead.en} Should ${crosser.word.en} walk, run or march?`,
+        nl: `${lead.nl} Moet ${nl} lopen, rennen of marcheren?`,
+      };
 }
