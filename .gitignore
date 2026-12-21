@@ -171,3 +171,6 @@ src/assets/private/
 .idea/
 .vscode/
 *.swp
+
+# Releases and the bundled server
+/build/
