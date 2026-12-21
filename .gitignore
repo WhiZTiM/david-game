@@ -174,3 +174,6 @@ src/assets/private/
 
 # Releases and the bundled server
 /build/
+
+# Private notes, such as the words David knows: never committed
+/.notes/
