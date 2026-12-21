@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>potty</title>
+  <g data-part="potty" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M36 92 Q34 24 100 22 Q166 24 164 92Z" fill="#7dbb6b"/>
+    <path d="M24 92 Q30 152 62 166 H138 Q170 152 176 92Z" fill="#7dbb6b"/>
+    <path d="M48 160 H152 Q170 172 152 182 H48 Q30 172 48 160Z" fill="#7dbb6b"/>
+    <ellipse cx="100" cy="92" rx="80" ry="22" fill="#a8d99a"/>
+    <ellipse cx="100" cy="90" rx="56" ry="12" fill="#fff"/>
+    <path d="M80 112 Q84 88 100 88 Q116 88 120 112Z" fill="#a8d99a"/>
+  </g>
+</svg>

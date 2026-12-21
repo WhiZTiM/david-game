@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>trousers</title>
+  <g data-part="trousers" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M46 34 H154 L166 184 H112 L100 86 L88 184 H34Z" fill="#6fb1dc"/>
+    <path d="M50 58 Q68 58 72 36 M150 58 Q132 58 128 36 M100 38 V86 M38 166 H86 M114 166 H164" fill="none" stroke-width="4"/>
+    <rect x="44" y="16" width="112" height="24" rx="5" fill="#6fb1dc"/>
+    <path d="M62 18 V38 M138 18 V38" stroke-width="4"/>
+    <circle cx="100" cy="28" r="5" fill="#f2c33d" stroke-width="3"/>
+  </g>
+</svg>

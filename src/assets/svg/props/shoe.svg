@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>shoe</title>
+  <g data-part="shoe" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M22 154 Q16 118 54 110 L100 88 L110 50 Q142 40 176 52 Q186 100 182 154Z" fill="#6fb1dc"/>
+    <path d="M22 154 Q16 118 54 110 Q66 130 62 154Z" fill="#fff"/>
+    <path d="M114 56 Q146 66 172 56" fill="none" stroke-width="12"/>
+    <path d="M130 100 l10 12 l10 -12 l10 12" fill="none" stroke="#fff" stroke-width="6"/>
+    <rect x="12" y="148" width="178" height="28" rx="13" fill="#fff"/>
+    <path d="M24 162 H178" stroke="#e0605a" stroke-width="5"/>
+  </g>
+  <g data-part="laces" stroke-linecap="round" fill="none">
+    <path d="M68 104 L78 114 M82 90 L92 100 M96 76 L106 86" stroke="#3b3346" stroke-width="13"/>
+    <path d="M68 104 L78 114 M82 90 L92 100 M96 76 L106 86" stroke="#fff" stroke-width="5"/>
+    <path d="M106 68 Q90 42 82 56 Q84 70 106 68 Q116 40 132 48 Q130 68 106 68Z" fill="#fff" stroke="#3b3346" stroke-width="5" stroke-linejoin="round"/>
+  </g>
+</svg>

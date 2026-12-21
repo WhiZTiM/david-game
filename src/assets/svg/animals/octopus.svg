@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>octopus</title>
+  <g data-part="arms" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M56 96 Q28 84 18 102 Q12 118 26 118 Q36 116 32 106 M60 112 Q34 126 30 146 Q28 164 44 162 Q54 158 48 148 M70 124 Q54 148 58 170 Q62 186 76 180 Q84 174 76 166 M86 128 Q80 152 86 170 Q92 182 98 172 M144 96 Q172 84 182 102 Q188 118 174 118 Q164 116 168 106 M140 112 Q166 126 170 146 Q172 164 156 162 Q146 158 152 148 M130 124 Q146 148 142 170 Q138 186 124 180 Q116 174 124 166 M114 128 Q120 152 114 170 Q108 182 102 172" stroke="#3b3346" stroke-width="20"/>
+    <path d="M56 96 Q28 84 18 102 Q12 118 26 118 Q36 116 32 106 M60 112 Q34 126 30 146 Q28 164 44 162 Q54 158 48 148 M70 124 Q54 148 58 170 Q62 186 76 180 Q84 174 76 166 M86 128 Q80 152 86 170 Q92 182 98 172 M144 96 Q172 84 182 102 Q188 118 174 118 Q164 116 168 106 M140 112 Q166 126 170 146 Q172 164 156 162 Q146 158 152 148 M130 124 Q146 148 142 170 Q138 186 124 180 Q116 174 124 166 M114 128 Q120 152 114 170 Q108 182 102 172" stroke="#e8826c" stroke-width="10"/>
+  </g>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 14 Q160 14 160 76 Q160 118 130 128 Q100 136 70 128 Q40 118 40 76 Q40 14 100 14Z" fill="#e8826c"/>
+    <path d="M62 54 Q66 36 82 28" fill="none" stroke="#fff" stroke-width="7"/>
+    <circle cx="70" cy="104" r="8" fill="#f4b6b6" stroke="none"/>
+    <circle cx="130" cy="104" r="8" fill="#f4b6b6" stroke="none"/>
+  </g>
+  <g data-part="eyes">
+    <circle cx="80" cy="86" r="9" fill="#3b3346"/>
+    <circle cx="120" cy="86" r="9" fill="#3b3346"/>
+    <circle cx="83" cy="83" r="3.3" fill="#fff"/>
+    <circle cx="123" cy="83" r="3.3" fill="#fff"/>
+  </g>
+  <g data-part="mouth">
+    <path d="M88 106 Q100 116 112 106" fill="none" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g data-part="mouth-open" opacity="0">
+    <path d="M87 104 Q100 99 113 104 Q114 119 100 121 Q86 119 87 104Z" fill="#3b3346" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <ellipse cx="100" cy="115" rx="7" ry="2.6" fill="#e0605a"/>
+  </g>
+</svg>

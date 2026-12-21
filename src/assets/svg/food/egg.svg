@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>egg</title>
+  <g data-part="egg" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 18 Q144 18 146 92 Q146 130 100 130 Q54 130 54 92 Q56 18 100 18Z" fill="#fdf3dc"/>
+    <path d="M74 56 Q78 40 90 34" fill="none" stroke="#fff" stroke-width="7"/>
+  </g>
+  <g data-part="cup" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="100" cy="170" rx="42" ry="12" fill="#e0605a"/>
+    <rect x="86" y="140" width="28" height="28" fill="#e0605a"/>
+    <path d="M46 96 H154 Q154 150 100 150 Q46 150 46 96Z" fill="#e0605a"/>
+    <path d="M62 108 Q64 126 76 134" fill="none" stroke="#f4b6b6" stroke-width="6"/>
+  </g>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>wheel</title>
+  <g data-part="tyre" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="100" cy="100" r="84" fill="#4a4453"/>
+    <circle cx="100" cy="100" r="74" fill="none" stroke="#625b6d" stroke-width="10" stroke-dasharray="10 9" stroke-linecap="butt"/>
+  </g>
+  <g data-part="rim" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="100" cy="100" r="50" fill="#c4ced8"/>
+    <circle cx="100" cy="100" r="40" fill="#9aa7b4" stroke-width="4"/>
+    <circle cx="100" cy="100" r="15" fill="#c4ced8"/>
+    <g fill="#3b3346" stroke="none">
+      <circle cx="100" cy="72" r="5"/><circle cx="126.6" cy="91.3" r="5"/><circle cx="116.5" cy="122.7" r="5"/>
+      <circle cx="83.5" cy="122.7" r="5"/><circle cx="73.4" cy="91.3" r="5"/>
+    </g>
+  </g>
+</svg>

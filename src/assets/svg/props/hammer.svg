@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>hammer</title>
+  <g data-part="hammer" transform="rotate(35 100 100)" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="89" y="56" width="22" height="134" rx="10" fill="#a9744f"/>
+    <path d="M96 70 V176" fill="none" stroke="#c99668" stroke-width="5"/>
+    <path d="M56 28 H124 Q156 28 176 54 Q152 48 132 56 V70 H56Z" fill="#9aa7b4"/>
+    <rect x="34" y="20" width="26" height="58" rx="6" fill="#9aa7b4"/>
+    <path d="M70 38 H110" fill="none" stroke="#dfe7ee" stroke-width="6"/>
+  </g>
+</svg>

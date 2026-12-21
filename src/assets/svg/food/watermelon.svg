@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>watermelon</title>
+  <g data-part="slice" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M10 56 H190 A90 90 0 0 1 10 56Z" fill="#4f9a45"/>
+    <path d="M22 56 H178 A78 78 0 0 1 22 56Z" fill="#d7eeb0" stroke="none"/>
+    <path d="M30 56 H170 A70 70 0 0 1 30 56Z" fill="#e0605a" stroke="none"/>
+    <path d="M10 56 H190" fill="none"/>
+    <g fill="#3b3346" stroke="none">
+      <ellipse cx="62" cy="78" rx="4" ry="7" transform="rotate(25 62 78)"/>
+      <ellipse cx="100" cy="76" rx="4" ry="7"/>
+      <ellipse cx="138" cy="78" rx="4" ry="7" transform="rotate(-25 138 78)"/>
+      <ellipse cx="80" cy="104" rx="4" ry="7" transform="rotate(15 80 104)"/>
+      <ellipse cx="120" cy="104" rx="4" ry="7" transform="rotate(-15 120 104)"/>
+      <ellipse cx="100" cy="128" rx="4" ry="7"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>nut</title>
+  <g data-part="nut" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M178 100 L139 167.5 H61 L22 100 L61 32.5 H139Z M100 64 A36 36 0 1 0 100.01 64Z" fill="#9aa7b4" fill-rule="evenodd"/>
+    <circle cx="100" cy="100" r="52" fill="none" stroke="#c4ced8" stroke-width="5"/>
+  </g>
+</svg>

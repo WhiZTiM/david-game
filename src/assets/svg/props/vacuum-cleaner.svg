@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>vacuum cleaner</title>
+  <g data-part="cord" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M72 150 Q26 132 26 156 Q26 178 44 184" stroke="#3b3346" stroke-width="12"/>
+    <path d="M72 150 Q26 132 26 156 Q26 178 44 184" stroke="#9aa7b4" stroke-width="4"/>
+    <path d="M6 180 H16 M6 190 H16" stroke="#3b3346" stroke-width="5"/>
+    <rect x="16" y="174" width="26" height="22" rx="5" fill="#fff" stroke="#3b3346" stroke-width="5"/>
+  </g>
+  <g data-part="handle" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="72" y="20" width="12" height="120" fill="#9aa7b4"/>
+    <rect x="54" y="8" width="48" height="16" rx="8" fill="#e0605a"/>
+  </g>
+  <g data-part="bag" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M86 36 Q134 26 142 62 Q152 100 138 134 Q118 144 86 140Z" fill="#6fb1dc"/>
+    <rect x="72" y="32" width="24" height="12" rx="4" fill="#9aa7b4" stroke-width="4"/>
+    <path d="M114 46 Q124 90 114 132" fill="none" stroke-width="3" stroke-dasharray="6 8"/>
+  </g>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="64" y="130" width="72" height="34" rx="12" fill="#e0605a"/>
+    <path d="M152 184 V192 M162 184 V192 M172 184 V192 M182 184 V192" stroke-width="4"/>
+    <rect x="50" y="158" width="140" height="26" rx="11" fill="#9aa7b4"/>
+    <circle cx="66" cy="178" r="12" fill="#fff"/>
+    <circle cx="66" cy="178" r="3" fill="#3b3346" stroke="none"/>
+  </g>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>cookie</title>
+  <g data-part="cookie" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M175.3 79.8 A78 78 0 1 1 120.2 24.7 A17 17 0 0 0 136 49 A17 17 0 0 0 158 62 A17 17 0 0 0 175.3 79.8Z" fill="#dca05a"/>
+    <g fill="#5a3d2b" stroke="none">
+      <ellipse cx="70" cy="70" rx="10" ry="8" transform="rotate(20 70 70)"/>
+      <ellipse cx="104" cy="94" rx="9" ry="8"/>
+      <ellipse cx="60" cy="118" rx="9" ry="7" transform="rotate(-30 60 118)"/>
+      <ellipse cx="96" cy="146" rx="10" ry="8" transform="rotate(15 96 146)"/>
+      <ellipse cx="140" cy="122" rx="9" ry="8" transform="rotate(-15 140 122)"/>
+      <ellipse cx="132" cy="158" rx="7" ry="6"/>
+      <ellipse cx="96" cy="44" rx="7" ry="6"/>
+      <ellipse cx="38" cy="96" rx="6" ry="5"/>
+    </g>
+    <g fill="#c4863f" stroke="none">
+      <circle cx="84" cy="118" r="4"/>
+      <circle cx="122" cy="74" r="3.5"/>
+      <circle cx="152" cy="98" r="3"/>
+      <circle cx="58" cy="148" r="3.5"/>
+    </g>
+  </g>
+</svg>

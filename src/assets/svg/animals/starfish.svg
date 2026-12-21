@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>starfish</title>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M88.8 28.8 Q100 12 111.2 28.8 Q127.3 66.1 125.9 72.4 L171.9 72.9 Q191.3 78.3 178.8 94.1 Q148.3 121.1 141.8 121.6 L155.6 165.5 Q156.4 185.7 137.5 178.6 Q102.5 157.9 100 152 L62.5 178.6 Q43.6 185.7 44.4 165.5 Q53.3 125.8 58.2 121.6 L21.2 94.1 Q8.7 78.3 28.1 72.9 Q68.6 69.1 74.1 72.4Z" fill="#f39a5a"/>
+    <g fill="#fbd3a8" stroke="none">
+      <circle cx="100" cy="44" r="4"/><circle cx="100" cy="60" r="5"/>
+      <circle cx="166" cy="84" r="4"/><circle cx="150" cy="90" r="5"/>
+      <circle cx="140" cy="160" r="4"/><circle cx="130" cy="146" r="5"/>
+      <circle cx="60" cy="160" r="4"/><circle cx="70" cy="146" r="5"/>
+      <circle cx="34" cy="84" r="4"/><circle cx="50" cy="90" r="5"/>
+    </g>
+    <circle cx="80" cy="118" r="8" fill="#f4b6b6" stroke="none"/>
+    <circle cx="120" cy="118" r="8" fill="#f4b6b6" stroke="none"/>
+  </g>
+  <g data-part="eyes">
+    <circle cx="86" cy="100" r="7.5" fill="#3b3346"/>
+    <circle cx="114" cy="100" r="7.5" fill="#3b3346"/>
+    <circle cx="88.6" cy="97.4" r="2.8" fill="#fff"/>
+    <circle cx="116.6" cy="97.4" r="2.8" fill="#fff"/>
+  </g>
+  <g data-part="mouth">
+    <path d="M90 118 Q100 128 110 118" fill="none" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g data-part="mouth-open" opacity="0">
+    <path d="M89 116 Q100 112 111 116 Q112 130 100 132 Q88 130 89 116Z" fill="#3b3346" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <ellipse cx="100" cy="126" rx="6" ry="2.5" fill="#e0605a"/>
+  </g>
+</svg>

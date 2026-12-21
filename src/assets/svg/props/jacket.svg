@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>jacket</title>
+  <g data-part="hood" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M56 70 Q48 12 100 10 Q152 12 144 70Z" fill="#e0605a"/>
+    <path d="M72 64 Q68 28 100 26 Q132 28 128 64Z" fill="#6b5b7a"/>
+  </g>
+  <g data-part="sleeve-left" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M62 60 Q30 60 22 100 L12 166 Q28 176 44 170 L58 110Z" fill="#e0605a"/>
+    <path d="M24 98 Q40 106 58 100 M18 134 Q34 142 52 136" fill="none" stroke-width="4"/>
+  </g>
+  <g data-part="sleeve-right" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M138 60 Q170 60 178 100 L188 166 Q172 176 156 170 L142 110Z" fill="#e0605a"/>
+    <path d="M176 98 Q160 106 142 100 M182 134 Q166 142 148 136" fill="none" stroke-width="4"/>
+  </g>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="50" y="54" width="100" height="132" rx="20" fill="#e0605a"/>
+    <path d="M52 98 Q100 108 148 98 M52 140 Q100 150 148 140" fill="none" stroke-width="4"/>
+    <path d="M100 58 V184" stroke-width="4"/>
+    <rect x="93" y="66" width="14" height="24" rx="5" fill="#9aa7b4" stroke-width="4"/>
+  </g>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>drumstick</title>
+  <g data-part="drumstick" transform="rotate(40 100 100)" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="90" y="128" width="20" height="50" fill="#fbf3e2"/>
+    <circle cx="88" cy="180" r="13" fill="#fbf3e2"/>
+    <circle cx="112" cy="180" r="13" fill="#fbf3e2"/>
+    <rect x="90" y="150" width="20" height="30" fill="#fbf3e2" stroke="none"/>
+    <path d="M100 14 Q154 14 154 78 Q154 120 114 140 H86 Q46 120 46 78 Q46 14 100 14Z" fill="#c98a4a"/>
+    <path d="M70 52 Q76 36 90 30" fill="none" stroke="#e6b47a" stroke-width="8"/>
+    <path d="M120 100 Q130 96 134 86 M108 120 Q116 120 120 114" fill="none" stroke="#a9744f" stroke-width="5"/>
+  </g>
+</svg>

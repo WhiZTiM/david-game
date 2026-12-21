@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>toilet paper</title>
+  <g data-part="sheet" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M78 110 H150 V178 L144 186 L138 178 L132 186 L126 178 L120 186 L114 178 L108 186 L102 178 L96 186 L90 178 L84 186 L78 178Z" fill="#fff"/>
+    <path d="M80 150 H148" stroke="#9aa7b4" stroke-width="3" stroke-dasharray="3 7"/>
+  </g>
+  <g data-part="roll" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M56 30 H156 A26 54 0 0 1 156 138 H56Z" fill="#fff"/>
+    <ellipse cx="56" cy="84" rx="26" ry="54" fill="#fff"/>
+    <ellipse cx="56" cy="84" rx="12" ry="24" fill="#f6e3b4"/>
+    <ellipse cx="56" cy="84" rx="5" ry="12" fill="#a9744f" stroke-width="3"/>
+  </g>
+</svg>

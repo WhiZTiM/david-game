@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>glasses</title>
+  <g data-part="frame" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M24 92 L8 80 M176 92 L192 80 M90 96 Q100 84 110 96" stroke="#3b3346" stroke-width="13"/>
+    <path d="M24 92 L8 80 M176 92 L192 80 M90 96 Q100 84 110 96" stroke="#a9744f" stroke-width="5"/>
+    <circle cx="56" cy="106" r="34" fill="#e3f1fa" stroke="#3b3346" stroke-width="15"/>
+    <circle cx="144" cy="106" r="34" fill="#e3f1fa" stroke="#3b3346" stroke-width="15"/>
+    <circle cx="56" cy="106" r="34" stroke="#a9744f" stroke-width="6"/>
+    <circle cx="144" cy="106" r="34" stroke="#a9744f" stroke-width="6"/>
+    <path d="M38 98 Q42 86 54 84 M126 98 Q130 86 142 84" stroke="#fff" stroke-width="6"/>
+  </g>
+</svg>

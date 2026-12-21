@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>orange</title>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="100" cy="110" r="72" fill="#f39a33"/>
+    <g fill="#d9822b" stroke="none">
+      <circle cx="74" cy="120" r="2.5"/><circle cx="96" cy="140" r="2.5"/><circle cx="126" cy="126" r="2.5"/>
+      <circle cx="140" cy="94" r="2.5"/><circle cx="116" cy="160" r="2.5"/><circle cx="68" cy="152" r="2.5"/>
+      <circle cx="148" cy="140" r="2.5"/><circle cx="110" cy="100" r="2.5"/>
+    </g>
+    <path d="M56 100 Q60 80 76 70" fill="none" stroke="#fff" stroke-width="7"/>
+    <path d="M100 42 Q100 32 104 26" fill="none" stroke-width="6"/>
+    <path d="M102 36 Q118 14 150 22 Q136 46 102 36Z" fill="#7dbb6b"/>
+    <path d="M110 34 Q126 28 140 26" fill="none" stroke-width="3"/>
+  </g>
+</svg>

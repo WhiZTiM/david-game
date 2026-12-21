@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>milk</title>
+  <g data-part="bottle" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M78 40 V62 Q50 78 50 108 V166 Q50 180 64 180 H136 Q150 180 150 166 V108 Q150 78 122 62 V40Z" fill="#e3eef6"/>
+    <path d="M52.5 102 Q64 96 76 102 Q88 108 100 102 Q112 96 124 102 Q136 108 147.5 102 V166 Q147.5 177.5 136 177.5 H64 Q52.5 177.5 52.5 166Z" fill="#fff" stroke="none"/>
+    <path d="M52.5 102 Q64 96 76 102 Q88 108 100 102 Q112 96 124 102 Q136 108 147.5 102" fill="none" stroke="#c4ced8" stroke-width="4"/>
+    <path d="M78 40 V62 Q50 78 50 108 V166 Q50 180 64 180 H136 Q150 180 150 166 V108 Q150 78 122 62 V40Z" fill="none"/>
+    <rect x="72" y="20" width="56" height="24" rx="7" fill="#6fb1dc"/>
+    <rect x="50" y="118" width="100" height="40" fill="#6fb1dc"/>
+    <path d="M100 123 Q111 136 111 142 Q111 152 100 152 Q89 152 89 142 Q89 136 100 123Z" fill="#fff" stroke-width="4"/>
+    <path d="M86 72 Q74 80 70 92" fill="none" stroke="#fff" stroke-width="6"/>
+  </g>
+</svg>

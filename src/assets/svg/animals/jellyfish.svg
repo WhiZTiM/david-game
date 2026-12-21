@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>jellyfish</title>
+  <g data-part="tentacles" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M58 104 Q46 124 58 142 Q70 160 56 184 M82 108 Q72 130 84 150 Q94 168 84 188 M118 108 Q128 130 116 150 Q106 168 116 188 M142 104 Q154 124 142 142 Q130 160 144 184" stroke="#3b3346" stroke-width="14"/>
+    <path d="M58 104 Q46 124 58 142 Q70 160 56 184 M82 108 Q72 130 84 150 Q94 168 84 188 M118 108 Q128 130 116 150 Q106 168 116 188 M142 104 Q154 124 142 142 Q130 160 144 184" stroke="#d9b8ec" stroke-width="5"/>
+    <path d="M100 108 Q96 124 100 140" stroke="#3b3346" stroke-width="14"/>
+    <path d="M100 108 Q96 124 100 140" stroke="#d9b8ec" stroke-width="5"/>
+  </g>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M28 100 Q28 22 100 22 Q172 22 172 100 Q160 112 148 102 Q136 114 124 102 Q112 114 100 102 Q88 114 76 102 Q64 114 52 102 Q40 112 28 100Z" fill="#c9a3e0"/>
+    <path d="M52 66 Q58 44 78 36" fill="none" stroke="#fff" stroke-width="7"/>
+    <circle cx="68" cy="84" r="8" fill="#f4b6b6" stroke="none"/>
+    <circle cx="132" cy="84" r="8" fill="#f4b6b6" stroke="none"/>
+  </g>
+  <g data-part="eyes">
+    <circle cx="80" cy="68" r="8" fill="#3b3346"/>
+    <circle cx="120" cy="68" r="8" fill="#3b3346"/>
+    <circle cx="82.8" cy="65.2" r="3" fill="#fff"/>
+    <circle cx="122.8" cy="65.2" r="3" fill="#fff"/>
+  </g>
+  <g data-part="mouth">
+    <path d="M88 84 Q100 94 112 84" fill="none" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g data-part="mouth-open" opacity="0">
+    <path d="M87 82 Q100 77 113 82 Q114 97 100 99 Q86 97 87 82Z" fill="#3b3346" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <ellipse cx="100" cy="93" rx="7" ry="2.6" fill="#e0605a"/>
+  </g>
+</svg>

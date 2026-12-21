@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>crayon</title>
+  <g data-part="scribble" fill="none" stroke="#e0605a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 182 Q30 160 40 178 Q50 194 62 172 Q72 156 84 176"/>
+  </g>
+  <g data-part="crayon" transform="rotate(-40 100 100)" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M44 84 L18 95 Q13 100 18 105 L44 116Z" fill="#e0605a"/>
+    <rect x="40" y="82" width="134" height="36" rx="6" fill="#e0605a"/>
+    <rect x="62" y="79" width="94" height="42" rx="4" fill="#e0605a"/>
+    <path d="M74 80 V120 M82 80 V120 M136 80 V120 M144 80 V120" stroke-width="4"/>
+    <ellipse cx="109" cy="100" rx="16" ry="11" fill="#fff" stroke-width="4"/>
+  </g>
+</svg>

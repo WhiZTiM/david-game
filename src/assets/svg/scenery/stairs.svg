@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>stairs</title>
+  <g data-part="steps" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M18 184 V160 H46 V136 H74 V112 H102 V88 H130 V64 H186 V86 H158 L44 184Z" fill="#a9744f"/>
+    <path d="M18 160 H46 M46 136 H74 M74 112 H102 M102 88 H130 M130 64 H186" stroke="#f6e3b4" stroke-width="6"/>
+    <path d="M18 184 V160 H46 V136 H74 V112 H102 V88 H130 V64 H186 V86 H158 L44 184Z" fill="none"/>
+  </g>
+  <g data-part="banister" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M60 136 V96 M88 112 V72 M116 88 V48" stroke-width="13"/>
+    <path d="M60 136 V96 M88 112 V72 M116 88 V48" stroke="#fff" stroke-width="5"/>
+    <path d="M30 108 L150 6" stroke-width="15"/>
+    <path d="M30 108 L150 6" stroke="#d9822b" stroke-width="6"/>
+    <rect x="22" y="96" width="18" height="64" rx="4" fill="#fff"/>
+    <rect x="142" y="10" width="16" height="54" rx="4" fill="#fff"/>
+  </g>
+</svg>

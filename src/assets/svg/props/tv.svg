@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>tv</title>
+  <g data-part="stand" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="#9aa7b4">
+    <rect x="88" y="140" width="24" height="30" fill="#6b5b7a"/>
+    <rect x="52" y="164" width="96" height="14" rx="7"/>
+  </g>
+  <g data-part="frame" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="10" y="26" width="180" height="122" rx="10" fill="#6b5b7a"/>
+    <circle cx="176" cy="139" r="3" fill="#e0605a" stroke="none"/>
+  </g>
+  <g data-part="screen" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="22" y="38" width="156" height="96" rx="4" fill="#6fb1dc"/>
+    <circle cx="146" cy="66" r="14" fill="#f2c33d" stroke-width="4"/>
+    <path d="M22 116 Q60 88 100 108 Q140 92 178 112 V134 H22Z" fill="#7dbb6b" stroke-width="4"/>
+  </g>
+</svg>
