@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { TURNS, visitors } from "../../src/games/door/content";
+import { nightVisitors, seaVisitors } from "../../src/games/door/stages";
 
 test("plays a full round by keyboard", async ({ page }) => {
   const errors: string[] = [];
@@ -301,3 +302,44 @@ test.describe("the airplane", () => {
     expect(end.y + end.height < 0 || end.x > (viewport?.width ?? 0)).toBe(true);
   });
 });
+
+for (const [where, count] of [
+  ["sea", seaVisitors.length],
+  ["night", nightVisitors.length],
+] as const) {
+  test(`plays a round at the ${where} door by keyboard`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto("/#/play/door");
+    const scene = page.locator(".door-scene");
+    await page.locator(".drawer-toggle").click();
+    await page.getByLabel("Which door").selectOption(where);
+    await page.keyboard.press("Escape");
+    await expect(scene).toHaveAttribute("data-stage", where);
+    await expect(scene).toHaveAttribute("data-state", "closed");
+    const first = await scene.locator(".door-visitor title").textContent();
+
+    // The first door fully: open it, and act out every answer.
+    await page.keyboard.press("Space", { delay: 450 });
+    await expect(scene).toHaveAttribute("data-state", "open");
+    let lit = false;
+    while ((await scene.getAttribute("data-state")) === "open") {
+      await page.keyboard.press("Space", { delay: 450 });
+      if ((await scene.getAttribute("data-light")) === "on") lit = true;
+      await page.keyboard.press("ArrowRight");
+    }
+    // At night, everyone but the moon has the light turned on.
+    if (where === "night" && first !== "moon") expect(lit).toBe(true);
+
+    const seen = new Set([first]);
+    for (let turn = 1; turn < Math.min(TURNS, count); turn++) {
+      await expect(scene).toHaveAttribute("data-state", "closed");
+      await expect(scene).toHaveAttribute("data-stage", where);
+      seen.add(await scene.locator(".door-visitor title").textContent());
+      await page.keyboard.press("Shift+ArrowRight");
+    }
+    expect(seen.size).toBe(Math.min(TURNS, count)); // no visitor twice in a round
+    await expect(scene).toHaveAttribute("data-state", "done");
+    expect(errors).toEqual([]);
+  });
+}

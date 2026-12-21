@@ -17,7 +17,21 @@ export interface Question {
    * undo it: "Turn it off!"
    */
   keep?: true;
+  /** A sound made in code, such as the phone's ring. */
+  noise?: Noise;
+  /** Something drawn in code at the press, such as bubbles or the light coming on. */
+  effect?: Effect;
+  /** Moves for the gift's own parts, such as the light bulb's glow coming on. */
+  giftMoves?: Motion[];
+  /** Crumbs lie on the floor while this is asked, for the press to suck up. */
+  crumbs?: true;
 }
+
+/** Sounds made in code, so no file is needed. */
+export type Noise = "ring" | "jingle" | "hum" | "suck" | "puff" | "stomp" | "sparkle" | "whoosh";
+
+/** Things drawn in code beside the visitor. */
+export type Effect = "bubbles" | "splash" | "glow" | "suck" | "light-on" | "light-off" | "twinkle";
 
 export interface Visitor {
   id: string;
@@ -27,6 +41,10 @@ export interface Visitor {
    * clue and the reveal.
    */
   clips?: string[];
+  /** A sound made in code, heard before the door opens and at the reveal. */
+  noise?: Noise;
+  /** Yawns after its reveal, at night. */
+  yawns?: true;
   /** Spoken clue for the hardest level. Never names the visitor. */
   clue: Text;
   reveal: Text;
@@ -61,10 +79,10 @@ export function answerClip(question: Question, clip: string | undefined): string
 }
 
 export function peeks(visitor: Visitor, level: Level): boolean {
-  return level === 1 || (level === 2 && !visitor.clips?.length);
+  return level === 1 || (level === 2 && !visitor.clips?.length && !visitor.noise);
 }
 
-const q = (
+export const q = (
   en: string,
   nl: string,
   moves: Motion[],
@@ -75,8 +93,8 @@ const q = (
   ...extra,
 });
 
-const all = (move: Motion["move"]): Motion => ({ move });
-const part = (name: string, move: Motion["move"], more: Partial<Motion> = {}): Motion => ({
+export const all = (move: Motion["move"]): Motion => ({ move });
+export const part = (name: string, move: Motion["move"], more: Partial<Motion> = {}): Motion => ({
   part: name,
   move,
   ...more,
@@ -95,7 +113,7 @@ const ears = (move: Motion["move"], origin = "100% 100%"): Motion[] => {
 /** Opens the mouth for a moment, as when making its sound. */
 /** Legs that take turns stepping, for animals on two legs. */
 const steps = [part("leg-left", "step"), part("leg-right", "step", { mirror: true })];
-const openMouth = part("mouth-open", "open");
+export const openMouth = part("mouth-open", "open");
 /** A pair of wings, flapping together. */
 const wings = [
   part("wing-left", "flap", { origin: "100% 100%" }),
@@ -236,6 +254,12 @@ export const visitors: Visitor[] = [
       q("What does an elephant eat?", "Wat eet een olifant?", [all("nod")], {
         gift: "food/banana",
       }),
+      q(
+        "Can the elephant march? Stomp, stomp!",
+        "Kan de olifant marcheren? Stamp, stamp!",
+        [all("trot")],
+        { noise: "stomp" },
+      ),
     ],
   },
   {
@@ -953,6 +977,82 @@ export const visitors: Visitor[] = [
       }),
       q("All clean! Sparkly teeth!", "Helemaal schoon! Glimmende tanden!", [all("nod")], {
         gift: "props/tooth",
+      }),
+    ],
+  },
+  {
+    id: "phone",
+    inOrder: true,
+    icon: "props/phone",
+    noise: "ring",
+    clue: {
+      en: "It rings. You can talk on it, and look at pictures.",
+      nl: "Hij gaat over. Je kunt erin praten, en foto's bekijken.",
+    },
+    reveal: { en: "It's a phone!", nl: "Het is een telefoon!" },
+    questions: [
+      q("Ring ring! Who is calling?", "Tring tring! Wie belt er?", [all("shake")], {
+        noise: "ring",
+      }),
+      q("Pick it up! Say hello!", "Neem maar op! Zeg hallo!", [all("nod")], {
+        say: { en: "Hello!", nl: "Hallo!" },
+      }),
+      q("Look, the screen lights up!", "Kijk, het scherm gaat aan!", [part("screen", "flash")], {
+        effect: "glow",
+      }),
+      q("Bye bye! Wave bye bye!", "Dag dag! Zwaai maar!", [all("wiggle")], {
+        say: { en: "Bye bye!", nl: "Dag dag!" },
+      }),
+    ],
+  },
+  {
+    id: "keys",
+    icon: "props/keys",
+    noise: "jingle",
+    clue: {
+      en: "They jingle. We use them to open the front door.",
+      nl: "Ze rinkelen. We doen er de voordeur mee open.",
+    },
+    reveal: { en: "It's the keys!", nl: "Het zijn de sleutels!" },
+    questions: [
+      q("Jingle jangle! Shake the keys!", "Rinkel rinkel! Schud de sleutels!", [all("shake")], {
+        noise: "jingle",
+      }),
+      q(
+        "Swing, keys, swing!",
+        "Slinger maar, sleutels!",
+        [part("keys", "wiggle", { origin: "50% 0%" })],
+        { noise: "jingle" },
+      ),
+      q("Lock the door! Click!", "Doe de deur op slot! Klik!", [all("nod")], { sound: "click" }),
+      q("Where are your keys at home?", "Waar zijn de sleutels thuis?", [part("ring", "swell")]),
+    ],
+  },
+  {
+    id: "vacuum-cleaner",
+    inOrder: true,
+    icon: "props/vacuum-cleaner",
+    noise: "hum",
+    clue: {
+      en: "It goes hmmmm. It sucks up the crumbs from the floor.",
+      nl: "Hij zegt hmmmm. Hij zuigt de kruimels van de vloer.",
+    },
+    reveal: { en: "It's the vacuum cleaner!", nl: "Het is de stofzuiger!" },
+    questions: [
+      q("Switch it on! Hmmmm!", "Zet hem aan! Hmmmm!", [all("shake")], { noise: "hum" }),
+      q("Crumbs on the floor! Suck them up!", "Kruimels op de vloer! Zuig ze op!", [all("shake")], {
+        noise: "suck",
+        effect: "suck",
+        crumbs: true,
+      }),
+      q(
+        "The bag is full! Puff!",
+        "De zak is vol! Poef!",
+        [part("bag", "grow", { origin: "0% 100%" })],
+        { noise: "puff" },
+      ),
+      q("Switch it off. All clean!", "Zet hem uit. Alles schoon!", [all("nod")], {
+        sound: "click",
       }),
     ],
   },

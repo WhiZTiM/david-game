@@ -37,7 +37,7 @@
 
 .door-visitor {
   width: 44vmin;
-  bottom: 18%;
+  bottom: var(--door-visitor-bottom, 18%);
   margin-left: -22vmin;
   transition: transform 0.9s ease-out;
 }
@@ -71,6 +71,175 @@
   margin-left: -25vmin;
   text-align: center;
   font-size: 4vmin;
+}
+
+/* Bubbles, splashes and crumbs, drawn in code above everything, never in the way of a click. */
+.door-effects {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.door-bubble,
+.door-splash,
+.door-crumb {
+  position: absolute;
+}
+
+.door-bubble {
+  width: 5vmin;
+  height: 5vmin;
+  margin-left: -2.5vmin;
+  border-radius: 50%;
+  border: 0.7vmin solid #fff;
+  background: radial-gradient(circle at 35% 35%, #fff 0 18%, rgb(255 255 255 / 0.3) 22%);
+}
+
+.door-splash {
+  width: 3.2vmin;
+  height: 4.2vmin;
+  margin-left: -1.6vmin;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: #d6f1ff;
+  border: 0.4vmin solid #2f7fb5;
+}
+
+.door-crumb {
+  width: 3.4vmin;
+  height: 2.6vmin;
+  border-radius: 40%;
+  background: #d9a35b;
+  border: 0.4vmin solid #3b3346;
+}
+
+/* The sea: a porthole in blue water, over the sand. */
+.door-scene[data-stage="sea"] {
+  /* The visitor sits right behind the porthole's glass. */
+  --door-visitor-bottom: calc(14% + 16vmin);
+  background: linear-gradient(#7cc6e6, #2f7fb5 80%, #e8d29a 80%);
+}
+
+.door-scene[data-stage="sea"] .door-panel {
+  /* the hinge: the porthole's left edge inside its square artwork */
+  transform-origin: 6% 50%;
+}
+
+.door-scene[data-stage="sea"][data-peek="true"][data-state="closed"] .door-visitor {
+  transform: translateX(24vmin);
+}
+
+/* Deep water behind the glass, so the visitor stays hidden until the porthole opens. */
+.door-deep {
+  position: absolute;
+  left: 21%;
+  top: 21%;
+  width: 58%;
+  height: 58%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #3f86b8, #184a73);
+}
+
+/* Night: the same door under a dark sky with the moon and stars. */
+.door-scene[data-stage="night"] {
+  background: linear-gradient(#141a3f, #2d3470 78%, #2f4a3e 78%);
+}
+
+.door-scene[data-stage="night"] .door-panel svg,
+.door-scene[data-stage="night"] .door-visitor svg {
+  filter: brightness(0.8);
+  transition: filter 0.4s;
+}
+
+.door-scene[data-light="on"] .door-panel svg,
+.door-scene[data-light="on"] .door-visitor svg {
+  filter: none;
+}
+
+/* The light's warm glow, under everything else. */
+.door-scene[data-stage="night"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at calc(50% + 41vmin) 16%,
+    rgb(255 226 140 / 0.55),
+    rgb(255 226 140 / 0) 60vmin
+  );
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+
+.door-scene[data-light="on"]::before {
+  opacity: 1;
+}
+
+.door-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.door-moon,
+.door-star {
+  position: absolute;
+}
+
+.door-moon {
+  width: 20vmin;
+  top: 5%;
+  left: 7%;
+}
+
+/* When the moon itself comes to the door, it is not in the sky as well. */
+.door-scene[data-visitor="moon"] .door-moon {
+  visibility: hidden;
+}
+
+.door-star {
+  width: 7vmin;
+}
+
+.door-star:nth-child(2) {
+  top: 30%;
+  left: 22%;
+}
+
+.door-star:nth-child(3) {
+  top: 8%;
+  left: 36%;
+}
+
+.door-star:nth-child(4) {
+  top: 34%;
+  right: 22%;
+}
+
+.door-star:nth-child(5) {
+  top: 6%;
+  right: 8%;
+}
+
+/* The light hangs high beside the visitor, on its cord, not on the floor. */
+.door-gift[data-name="props/light-bulb"] {
+  bottom: auto;
+  top: 8%;
+  width: 18vmin;
+}
+
+.door-gift[data-name="props/light-bulb"]::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 0.4vmin);
+  bottom: 85%;
+  width: 0.8vmin;
+  height: 20vmin;
+  background: #3b3346;
+}
+
+/* Light words on the dark sky. */
+.door-scene[data-stage="night"] ~ .prompt .prompt-ask {
+  color: #f6f0dc;
 }
 
 @media (prefers-reduced-motion: reduce) {
