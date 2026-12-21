@@ -5,7 +5,10 @@ import { SETTINGS_CHANGED } from "../lib/prompt";
  * Controls for the adult. Changes are saved, written into `player` (the same object the
  * running game reads), and announced with SETTINGS_CHANGED.
  */
-export function settingsForm(player: Player, options: { withName: boolean }): HTMLFormElement {
+export function settingsForm(
+  player: Player,
+  options: { withName: boolean; withPrompt?: boolean; signal?: AbortSignal },
+): HTMLFormElement {
   const changed = (update: Partial<Player>) => {
     Object.assign(player, update);
     savePlayer(player);
@@ -64,6 +67,31 @@ export function settingsForm(player: Player, options: { withName: boolean }): HT
     labelled("Language", language),
     labelled("Spoken words", voice),
     labelled("Mute all sounds", mute),
+  );
+
+  if (options.withPrompt) {
+    const hide = document.createElement("input");
+    hide.type = "checkbox";
+    hide.name = "hidePrompt";
+    hide.checked = player.hidePrompt;
+    hide.addEventListener("change", () => {
+      changed({ hidePrompt: hide.checked });
+      hide.blur();
+    });
+    form.append(labelled("Hide the prompt (read it on the phone)", hide));
+  }
+
+  // Changed elsewhere, such as from the phone remote: show it here too.
+  window.addEventListener(
+    SETTINGS_CHANGED,
+    () => {
+      language.value = player.language;
+      voice.checked = player.voice;
+      mute.checked = player.muted;
+      const hide = form.querySelector<HTMLInputElement>('input[name="hidePrompt"]');
+      if (hide) hide.checked = player.hidePrompt;
+    },
+    options.signal ? { signal: options.signal } : undefined,
   );
   return form;
 }

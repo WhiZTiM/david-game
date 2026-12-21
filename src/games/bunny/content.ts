@@ -264,7 +264,11 @@ export const places: Place[] = [
     "toys/toy-car",
     { en: "car", nl: "auto", article: "de" },
     ["garden"],
-    [way("in", { x: 92, y: 194, size: 90 }, "none", 66, 28), behind(104)],
+    [
+      way("in", { x: 92, y: 194, size: 90 }, "none", 66, 28),
+      // Standing on the far side, feet hidden by the body, not between the wheels.
+      way("behind", { x: 100, y: 166, size: 96 }, "slide", 0, 58),
+    ],
   ),
 ];
 

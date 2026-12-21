@@ -108,7 +108,7 @@ const WORDS: Record<Light, Text> = {
   red: { en: "Red! Stop!", nl: "Rood! Stoppen!" },
 };
 
-function start({ stage, player, audio, input, signal, menu }: GameContext): void {
+function start({ stage, player, audio, input, signal, toggle }: GameContext): void {
   const sim = new Simulation({
     lane: { start: VIEW.x - 20, end: VIEW.x + VIEW.width + 20, stopLine: 612 },
     fleet: FLEET,
@@ -261,19 +261,16 @@ function start({ stage, player, audio, input, signal, menu }: GameContext): void
   }
   requestAnimationFrame(frame);
 
-  const options = document.createElement("div");
-  options.className = "settings";
-  const label = document.createElement("label");
-  const box = document.createElement("input");
-  box.type = "checkbox";
-  box.addEventListener("change", () => {
-    sim.setTimed(box.checked);
-    show(false);
-    box.blur(); // the child's Space must not toggle it
+  toggle({
+    id: "timed",
+    section: "Lights",
+    label: "Change by themselves",
+    value: false,
+    onChange: (timed) => {
+      sim.setTimed(timed);
+      show(false);
+    },
   });
-  label.append("Change by themselves ", box);
-  options.append(label);
-  menu("Lights", options);
 
   // Light changes show up as events on the next frame.
   scene.addEventListener("click", () => sim.nextLight(), { signal });

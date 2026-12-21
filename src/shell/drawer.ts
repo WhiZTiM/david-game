@@ -1,13 +1,18 @@
-import type { GameMenu } from "../games/types";
+import type { GameMenu, GameOption } from "../games/types";
 import { pauseChild, sendAdult } from "../lib/input";
 import type { Player } from "../lib/player";
+import type { OptionState } from "../remote/protocol";
 import { settingsForm } from "./settings";
 
 /**
  * The adult's menu, sliding in from the right: game controls, settings and keys.
  * While it is open the child's keys are paused.
  */
-export function createDrawer(player: Player, menu: GameMenu) {
+export function createDrawer(
+  player: Player,
+  menu: GameMenu,
+  extras: { remote?: HTMLElement; onOptions?: (options: OptionState[]) => void } = {},
+) {
   const root = document.createElement("div");
   root.className = "drawer";
 
@@ -43,7 +48,7 @@ export function createDrawer(player: Player, menu: GameMenu) {
   play.append(controls);
 
   const settings = section("Settings");
-  settings.append(settingsForm(player, { withName: false }));
+  settings.append(settingsForm(player, { withName: false, withPrompt: Boolean(extras.remote) }));
 
   // Folded away: the adult opens it when they need a reminder.
   const keys = document.createElement("details");
@@ -63,8 +68,32 @@ export function createDrawer(player: Player, menu: GameMenu) {
   keys.append(list);
 
   const own = document.createElement("div");
-  panel.append(close, play, own, settings, keys);
+  panel.append(close, play, own, settings);
+  if (extras.remote) {
+    const remote = section("Phone remote");
+    remote.append(extras.remote);
+    panel.append(remote);
+  }
+  panel.append(keys);
   root.append(toggle, backdrop, panel);
+
+  // The game's own options, by id, so the phone can see and change them too.
+  const state = new Map<string, OptionState>();
+  const setters = new Map<string, (value: boolean | string) => void>();
+  const announce = () => extras.onOptions?.([...state.values()]);
+  const sections = new Map<string, HTMLElement>();
+  const place = (title: string, control: HTMLElement) => {
+    let part = sections.get(title);
+    if (!part) {
+      part = section(title);
+      const form = document.createElement("div");
+      form.className = "settings";
+      part.append(form);
+      own.append(part);
+      sections.set(title, part);
+    }
+    part.querySelector(".settings")?.append(control);
+  };
 
   const setOpen = (open: boolean) => {
     root.classList.toggle("open", open);
@@ -83,12 +112,52 @@ export function createDrawer(player: Player, menu: GameMenu) {
     root,
     isOpen: () => root.classList.contains("open"),
     close: () => setOpen(false),
-    /** A section of the game's own options, shown under the play buttons. */
-    add: (title: string, content: HTMLElement) => {
-      const part = section(title);
-      part.append(content);
-      own.append(part);
+    toggle: (option: GameOption<boolean>) => {
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = option.value;
+      const set = (value: boolean) => {
+        box.checked = value;
+        state.set(option.id, { kind: "toggle", ...pick(option), value });
+        option.onChange(value);
+        announce();
+      };
+      box.addEventListener("change", () => {
+        set(box.checked);
+        box.blur(); // the child's Space must not toggle it
+      });
+      setters.set(option.id, (value) => typeof value === "boolean" && set(value));
+      state.set(option.id, { kind: "toggle", ...pick(option), value: option.value });
+      place(option.section, labelled(option.label, box));
+      announce();
     },
+    choice: (option: GameOption<string> & { choices: [string, string][] }) => {
+      const select = document.createElement("select");
+      for (const [value, label] of option.choices) select.append(new Option(label, value));
+      select.value = option.value;
+      const set = (value: string) => {
+        if (!option.choices.some(([known]) => known === value)) return;
+        select.value = value;
+        state.set(option.id, { kind: "choice", ...pick(option), choices: option.choices, value });
+        option.onChange(value);
+        announce();
+      };
+      select.addEventListener("change", () => {
+        set(select.value);
+        select.blur(); // the child's keys must not change it
+      });
+      setters.set(option.id, (value) => typeof value === "string" && set(value));
+      state.set(option.id, {
+        kind: "choice",
+        ...pick(option),
+        choices: option.choices,
+        value: option.value,
+      });
+      place(option.section, labelled(option.label, select));
+      announce();
+    },
+    /** Changes an option as if the adult did it here, for the phone remote. */
+    setOption: (id: string, value: boolean | string) => setters.get(id)?.(value),
   };
 }
 
@@ -109,4 +178,14 @@ function button(label: string, onClick: () => void): HTMLButtonElement {
     element.blur(); // the child's Space must not press it again
   });
   return element;
+}
+
+function pick(option: { id: string; section: string; label: string }) {
+  return { id: option.id, section: option.section, label: option.label };
+}
+
+function labelled(text: string, control: HTMLElement): HTMLElement {
+  const label = document.createElement("label");
+  label.append(`${text} `, control);
+  return label;
 }

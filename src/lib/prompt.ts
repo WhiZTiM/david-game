@@ -1,3 +1,4 @@
+import { setScreen } from "../remote/screen";
 import type { Player } from "./player";
 import { localize, type Text } from "./text";
 
@@ -22,16 +23,27 @@ export function createPrompt(stage: HTMLElement, player: Player, signal: AbortSi
   let shown: [Text, Text[]] | undefined;
   const show = (ask: Text, chips: Text[]): void => {
     shown = [ask, chips];
+    root.hidden = player.hidePrompt;
     question.textContent = localize(ask, player.language).text;
+    const texts = chips.map((chip) => localize(chip, player.language).text);
     labels.replaceChildren(
-      ...chips.map((chip) => {
+      ...texts.map((text) => {
         const label = document.createElement("span");
         label.className = "prompt-label";
-        label.textContent = localize(chip, player.language).text;
+        label.textContent = text;
         return label;
       }),
     );
+    setScreen({ prompt: { ask: question.textContent, labels: texts } });
   };
-  window.addEventListener(SETTINGS_CHANGED, () => shown && show(...shown), { signal });
+  root.hidden = player.hidePrompt;
+  window.addEventListener(
+    SETTINGS_CHANGED,
+    () => {
+      root.hidden = player.hidePrompt;
+      if (shown) show(...shown);
+    },
+    { signal },
+  );
   return show;
 }

@@ -4,7 +4,7 @@ import { sideIndex } from "../../lib/input";
 import { animate } from "../../lib/motion";
 import { createPrompt } from "../../lib/prompt";
 import { Rounds } from "../../lib/rounds";
-import { type Text, withName } from "../../lib/text";
+import { localize, type Text, withName } from "../../lib/text";
 import type { Game, GameContext } from "../types";
 import {
   BUNNY,
@@ -15,6 +15,7 @@ import {
   foundText,
   type Level,
   nextRoom,
+  placeText,
   ROOMS,
   type RoomId,
   Search,
@@ -82,7 +83,7 @@ function spotsAt(count: number): { x: number; size: number }[] {
 /** "seek": looking for Bunny. "found": Bunny is out. */
 type Phase = "seek" | "found";
 
-function start({ stage, player, audio, input, signal, menu }: GameContext): void {
+function start({ stage, player, audio, input, signal, choice, picks }: GameContext): void {
   const scene = document.createElementNS(SVG, "svg");
   scene.classList.add("bunny-scene");
   scene.setAttribute("viewBox", `0 0 ${WIDTH} ${HEIGHT}`);
@@ -452,6 +453,17 @@ function start({ stage, player, audio, input, signal, menu }: GameContext): void
     scene.dataset.bunny =
       current.bunny === 0 ? "left" : current.bunny === count - 1 ? "right" : "middle";
     showPrompt();
+    showPicks();
+  }
+
+  /** The places, by name, for the phone remote's buttons, while there is one to look in. */
+  function showPicks(): void {
+    if (!search || phase !== "seek") {
+      picks([]);
+      return;
+    }
+    const withColour = search.level === 3;
+    picks(search.spots.map((spot) => localize(placeText(spot, withColour), player.language).text));
   }
 
   function showPrompt(note?: Text): void {
@@ -503,6 +515,7 @@ function start({ stage, player, audio, input, signal, menu }: GameContext): void
     phase = "found";
     scene.dataset.phase = phase;
     showPrompt();
+    showPicks();
     later(OPEN_MS * 0.6, () => {
       sounds.pop();
       chime("tada");
@@ -594,6 +607,7 @@ function start({ stage, player, audio, input, signal, menu }: GameContext): void
   function showEnding(): void {
     drawing += 1;
     search = undefined;
+    picks([]);
     setBusy(false);
     scene.dataset.phase = "ending";
     delete scene.dataset.bunny;
@@ -682,28 +696,24 @@ function start({ stage, player, audio, input, signal, menu }: GameContext): void
   }
 
   // The adult's choice of room.
-  const options = document.createElement("div");
-  options.className = "settings";
-  const label = document.createElement("label");
-  const select = document.createElement("select");
-  for (const [value, name] of [
-    ["all", "Every room, in turn"],
-    ...ROOMS.map((r) => [r.id, r.name.en]),
-  ]) {
-    const option = document.createElement("option");
-    option.value = value as string;
-    option.textContent = (name as string).replace(/^./, (c) => c.toUpperCase());
-    select.append(option);
-  }
-  select.addEventListener("change", () => {
-    roomChoice = select.value as RoomId | "all";
-    select.blur(); // the child's keys must not change it
-    // The new room shows at once, unless something is open already.
-    if (search && phase === "seek" && search.emptied.length === 0) showTurn();
+  choice({
+    id: "room",
+    section: "Room",
+    label: "Where Bunny hides",
+    value: "all",
+    choices: [
+      ["all", "Every room, in turn"],
+      ...ROOMS.map((r): [string, string] => [
+        r.id,
+        r.name.en.replace(/^./, (c) => c.toUpperCase()),
+      ]),
+    ],
+    onChange: (value) => {
+      roomChoice = value as RoomId | "all";
+      // The new room shows at once, unless something is open already.
+      if (search && phase === "seek" && search.emptied.length === 0) showTurn();
+    },
   });
-  label.append("Where Bunny hides ", select);
-  options.append(label);
-  menu("Room", options);
 
   scene.addEventListener(
     "click",
@@ -720,6 +730,7 @@ function start({ stage, player, audio, input, signal, menu }: GameContext): void
       if (index === undefined) hint();
       else look(index);
     },
+    onPick: look,
     onAdult: (action) => {
       if (action === "next") next();
       if (action === "back") back();

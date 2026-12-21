@@ -1,6 +1,6 @@
 import type { Game } from "../games/types";
 import { assetNames, svgAsset } from "../lib/assets";
-import { loadPlayer } from "../lib/player";
+import type { Player } from "../lib/player";
 import { SETTINGS_CHANGED } from "../lib/prompt";
 import { withName } from "../lib/text";
 import { settingsForm } from "./settings";
@@ -24,19 +24,27 @@ function card(tag: "a" | "div", icon: string, label: string): HTMLElement {
   return element;
 }
 
-export function menuPage(games: Game[]): HTMLElement {
+/** The games, and settings. On a TV with a phone remote, also how to pair a phone. */
+export function menuPage(games: Game[], player: Player, remote?: HTMLElement): HTMLElement {
   const cards = games.map((game) => {
     const link = card("a", game.icon, game.title) as HTMLAnchorElement;
     link.href = `#/play/${game.id}`;
     return link;
   });
-  const player = loadPlayer();
   const root = page(withName("Let's play", player.name), cards);
   const heading = root.querySelector("h1") as HTMLElement;
   window.addEventListener(SETTINGS_CHANGED, () => {
     heading.textContent = withName("Let's play", player.name);
   });
-  root.append(settingsForm(player, { withName: true }));
+  root.append(settingsForm(player, { withName: true, withPrompt: Boolean(remote) }));
+  if (remote) {
+    const part = document.createElement("section");
+    part.className = "menu-remote";
+    const title = document.createElement("h2");
+    title.textContent = "Phone remote";
+    part.append(title, remote);
+    root.append(part);
+  }
   return root;
 }
 

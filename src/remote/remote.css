@@ -1,0 +1,299 @@
+/* The TV's pairing page, and its part of the menu. */
+
+.tv-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3vmin;
+  min-height: 100%;
+}
+
+.tv-pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6vmin;
+  flex-wrap: wrap;
+}
+
+.tv-pair p,
+.tv-menu p {
+  margin: 0.3em 0;
+}
+
+.tv-qr-box {
+  width: 40vmin;
+  padding: 2vmin;
+  border-radius: 3vmin;
+  background: #fff;
+}
+
+.tv-qr {
+  display: block;
+  width: 100%;
+}
+
+.tv-how {
+  font-size: 3vmin;
+}
+
+.tv-url {
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.tv-code {
+  font-size: 12vmin;
+  font-weight: bold;
+  letter-spacing: 0.15em;
+}
+
+.tv-page .tv-code {
+  font-size: 14vmin;
+}
+
+.tv-menu .tv-code {
+  font-size: 2em;
+}
+
+.tv-phones,
+.tv-note {
+  opacity: 0.7;
+}
+
+.tv-start {
+  padding: 2vmin 6vmin;
+  border: 0.6vmin solid var(--ink);
+  border-radius: 4vmin;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  font-size: 4vmin;
+}
+
+.tv-start:focus-visible {
+  outline: 1vmin solid #f2c33d;
+}
+
+.tv-menu {
+  display: block;
+  margin-top: 0;
+}
+
+.menu-remote {
+  max-width: 40em;
+  margin: 5vmin auto 0;
+}
+
+.tv-replaced {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3vmin;
+  background: var(--sky);
+  font-size: 4vmin;
+}
+
+.tv-replaced[hidden] {
+  display: none;
+}
+
+.tv-replaced button {
+  padding: 2vmin 5vmin;
+  border: 0.5vmin solid var(--ink);
+  border-radius: 3vmin;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+}
+
+/* The phone remote: big buttons for thumbs, one column. */
+
+.phone {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 3rem;
+  font-size: 1.1rem;
+}
+
+.phone > [hidden] {
+  display: none;
+}
+
+.phone button,
+.phone select,
+.phone input:not([type="checkbox"]) {
+  min-height: 3rem;
+  padding: 0.5rem 0.8rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.9rem;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation; /* no double-tap zoom */
+}
+
+.phone button:active {
+  transform: translateY(2px);
+}
+
+.phone h1,
+.phone h2 {
+  margin: 0.5rem 0;
+}
+
+.phone h3 {
+  margin: 1.2rem 0 0.5rem;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.7;
+}
+
+.phone-status {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+.phone-status::before {
+  content: "● ";
+  color: #e0605a;
+}
+
+.phone[data-paired="true"] .phone-status::before {
+  color: #7dbb6b;
+}
+
+.phone-note {
+  padding: 0.8rem 1rem;
+  border-radius: 0.9rem;
+  background: var(--card);
+}
+
+.phone-warn {
+  background: #f9e3a3;
+}
+
+.phone-pair {
+  display: grid;
+  gap: 0.8rem;
+  text-align: center;
+}
+
+.phone .phone-pair input {
+  font-size: 2.4rem;
+  text-align: center;
+  letter-spacing: 0.3em;
+}
+
+.phone-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: 0.8rem;
+}
+
+.phone-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.phone-card svg {
+  width: 5rem;
+  height: 5rem;
+}
+
+.phone-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.phone-prompt {
+  padding: 0.8rem 1rem;
+  border-radius: 0.9rem;
+  background: var(--card);
+}
+
+.phone-ask {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: bold;
+}
+
+.phone-labels {
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+  opacity: 0.7;
+}
+
+.phone-pad {
+  display: grid;
+  grid-template-columns: 1fr 0.8fr 1fr;
+  gap: 0.6rem;
+}
+
+.phone .phone-pad button {
+  min-height: 6rem;
+  font-size: 1.3rem;
+  font-weight: bold;
+}
+
+.phone .phone-pad [data-side="left"] {
+  background: #bfe3f7;
+}
+
+.phone .phone-pad [data-side="middle"] {
+  background: #f9e3a3;
+}
+
+.phone .phone-pad [data-side="right"] {
+  background: #c9e8bd;
+}
+
+.phone-picks,
+.phone-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.6rem;
+}
+
+.phone-controls {
+  margin-top: 1rem;
+}
+
+.phone-options {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.phone-options label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.phone-options input[type="checkbox"] {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.phone-settings {
+  margin-top: 1.5rem;
+}
+
+.phone-settings summary {
+  padding: 0.6rem 0;
+  font-weight: bold;
+}
+
+.phone .phone-settings > button {
+  margin-top: 1rem;
+}

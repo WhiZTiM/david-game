@@ -260,3 +260,7 @@ body {
     transition: none;
   }
 }
+
+.prompt[hidden] {
+  display: none;
+}

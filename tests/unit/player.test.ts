@@ -3,7 +3,14 @@ import { parsePlayer, rename } from "../../src/lib/player";
 import { localize, withName } from "../../src/lib/text";
 
 it("starts fresh when nothing usable is saved", () => {
-  const fresh = { name: "", recentNames: [], language: "en", voice: false, muted: false };
+  const fresh = {
+    name: "",
+    recentNames: [],
+    language: "en",
+    voice: false,
+    muted: false,
+    hidePrompt: false,
+  };
   for (const json of [null, "", "oops", "null", '{"name":4,"recentNames":"x"}']) {
     expect(parsePlayer(json)).toEqual(fresh);
   }

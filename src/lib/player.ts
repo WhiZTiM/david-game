@@ -10,6 +10,8 @@ export interface Player {
   voice: boolean;
   /** Every sound off: clips, words and made sounds. */
   muted: boolean;
+  /** No prompt bar on the screen: the adult reads it on the phone remote instead. */
+  hidePrompt: boolean;
 }
 
 const KEY = "player";
@@ -30,6 +32,7 @@ export function parsePlayer(json: string | null): Player {
     language: saved.language === "nl" ? "nl" : "en",
     voice: saved.voice === true,
     muted: saved.muted === true,
+    hidePrompt: saved.hidePrompt === true,
   };
 }
 

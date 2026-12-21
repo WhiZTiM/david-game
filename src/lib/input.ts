@@ -38,11 +38,23 @@ const RIGHT_KEYS = new Set(
 );
 
 const ADULT_EVENT = "adult-action";
+const CHILD_EVENT = "child-press";
+const PICK_EVENT = "pick";
 let childPaused = false;
 
 /** Lets buttons, such as the menu's, do what an adult key does. */
 export function sendAdult(action: AdultAction): void {
   window.dispatchEvent(new CustomEvent<AdultAction>(ADULT_EVENT, { detail: action }));
+}
+
+/** A child's press from elsewhere, such as the phone remote. Mashing still counts once. */
+export function sendChild(side: ChildSide): void {
+  window.dispatchEvent(new CustomEvent<ChildSide>(CHILD_EVENT, { detail: side }));
+}
+
+/** What a click on the Nth thing does, such as a hiding place, from the phone remote. */
+export function sendPick(index: number): void {
+  window.dispatchEvent(new CustomEvent<number>(PICK_EVENT, { detail: index }));
 }
 
 /** While the adult's menu is open, the child's keys do nothing. */
@@ -101,6 +113,8 @@ export class PressGate {
 export interface InputHandlers {
   onChild?: (side: ChildSide) => void;
   onAdult?: (action: AdultAction) => void;
+  /** The phone remote picked the Nth thing a click could pick: see `GameContext.picks`. */
+  onPick?: (index: number) => void;
 }
 
 /** Listens until `signal` aborts. */
@@ -138,4 +152,22 @@ export function listen(handlers: InputHandlers, signal: AbortSignal): void {
     (event) => handlers.onAdult?.((event as CustomEvent<AdultAction>).detail),
     { signal },
   );
+  // A press from the phone has no key to release, so it only waits out the cooldown.
+  let lastRemote = Number.NEGATIVE_INFINITY;
+  window.addEventListener(
+    CHILD_EVENT,
+    (event) => {
+      if (childPaused || event.timeStamp - lastRemote < REMOTE_COOLDOWN_MS) return;
+      lastRemote = event.timeStamp;
+      handlers.onChild?.((event as CustomEvent<ChildSide>).detail);
+    },
+    { signal },
+  );
+  window.addEventListener(
+    PICK_EVENT,
+    (event) => handlers.onPick?.((event as CustomEvent<number>).detail),
+    { signal },
+  );
 }
+
+const REMOTE_COOLDOWN_MS = 400;

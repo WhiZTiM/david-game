@@ -4,7 +4,7 @@ import { sideIndex } from "../../lib/input";
 import { animate } from "../../lib/motion";
 import { createPrompt } from "../../lib/prompt";
 import { Deck, Rounds } from "../../lib/rounds";
-import { type Text, withName } from "../../lib/text";
+import { localize, type Text, withName } from "../../lib/text";
 import type { Game, GameContext } from "../types";
 import {
   askText,
@@ -16,6 +16,7 @@ import {
   type Gap,
   type Level,
   missText,
+  type Paint,
   type Plank,
   TURNS,
   whyText,
@@ -96,7 +97,14 @@ type Phase = "choose" | "why" | "done";
 
 const px = (x: number, y: number, turn = 0) => `translate(${x}px, ${y}px) rotate(${turn}deg)`;
 
-function start({ stage, player, audio, input, signal }: GameContext): void {
+/** The bridges by colour, for the phone remote's buttons. */
+const BRIDGE_NAMES: Record<Paint, Text> = {
+  red: { en: "Red bridge", nl: "Rode brug" },
+  yellow: { en: "Yellow bridge", nl: "Gele brug" },
+  blue: { en: "Blue bridge", nl: "Blauwe brug" },
+};
+
+function start({ stage, player, audio, input, signal, picks }: GameContext): void {
   const scene = document.createElementNS(SVG, "svg");
   scene.classList.add("bridge-scene");
   scene.setAttribute("viewBox", `0 0 ${WIDTH} ${HEIGHT}`);
@@ -646,6 +654,11 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
     scene.dataset.fits =
       right === undefined ? "" : right === 0 ? "left" : right === count - 1 ? "right" : "middle";
     showPrompt();
+    picks(
+      phase === "choose" && gap
+        ? gap.planks.map((plank) => localize(BRIDGE_NAMES[plank.paint], player.language).text)
+        : [],
+    );
   }
 
   function showPrompt(note?: Text): void {
@@ -1015,6 +1028,7 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
       if (index === undefined) hint();
       else pick(index);
     },
+    onPick: pick,
     onAdult: (action) => {
       if (action === "next") next();
       if (action === "back") back();
