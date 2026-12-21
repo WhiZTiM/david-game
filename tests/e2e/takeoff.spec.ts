@@ -8,6 +8,13 @@ async function child(page: Page, key = "Space"): Promise<void> {
   await page.waitForTimeout(450);
   await page.keyboard.press(key);
 }
+/** Picks a stage in the adult's menu. */
+async function where(page: Page, stage: string): Promise<void> {
+  await page.locator(".drawer-toggle").click();
+  await page.getByLabel("Where").selectOption(stage);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".takeoff-scene")).toHaveAttribute("data-stage", stage);
+}
 
 test("plays a full round of cars by keyboard", async ({ page }) => {
   const errors: string[] = [];
@@ -16,6 +23,7 @@ test("plays a full round of cars by keyboard", async ({ page }) => {
   await page.getByRole("link", { name: "Take Off!" }).click();
   const ask = page.locator(".prompt-ask");
   await expect(ask).toHaveText("Cleared for take off!"); // the game is ready for keys
+  await where(page, "day"); // not every stage in turn
   await page.keyboard.press("ArrowDown"); // the easiest level: a car
   for (let car = 1; car <= 10; car++) {
     await expect(page.locator(".prompt-labels")).toContainText(`Car ${car} of 10`);
@@ -109,4 +117,73 @@ test("on the hardest level the plane comes back round and lands", async ({ page 
   await page.keyboard.press("ArrowRight");
   await expect(page.locator(".prompt-ask")).toHaveText("Again?", { timeout: 15000 });
   expect(await number(page, "altitude")).toBe(0);
+});
+
+test("the car gets its wheel back, then goes", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/#/play/takeoff");
+  const ask = page.locator(".prompt-ask");
+  await expect(ask).toHaveText("Cleared for take off!");
+  await where(page, "wheel");
+  await expect(page.locator(".prompt-labels")).toContainText("Car 1 of 10");
+  const tool = (name: string) => page.locator(`.takeoff-tool[data-tool="${name}"]`);
+  await expect(ask).toHaveText("Oh no! Here comes the wheel.");
+  await child(page); // too early: only a wobble
+  await expect(ask).toHaveText("Oh no! Here comes the wheel.");
+  await page.keyboard.press("ArrowRight");
+  await expect(tool("wheel")).toBeVisible();
+  await expect(ask).toHaveText("Wheel on!");
+  await child(page);
+  await expect(tool("wheel")).toHaveCount(0); // on the car now
+  await expect(ask).toHaveText("Now the screw.");
+  await page.keyboard.press("ArrowRight");
+  await expect(tool("screw")).toBeVisible();
+  await expect(ask).toHaveText("Screw it!");
+  await child(page);
+  await expect(ask).toHaveText("And the hammer.");
+  await page.keyboard.press("ArrowRight");
+  await expect(tool("hammer")).toBeVisible();
+  await expect(ask).toHaveText("Bang bang!");
+  await child(page);
+  await expect(page.locator(".takeoff-tool")).toHaveCount(0); // all fixed, tools away
+  await expect(ask).toHaveText("Ready…");
+  expect(await number(page, "x")).toBe(330);
+  await page.keyboard.press("ArrowRight");
+  await expect(ask).toHaveText("Steady…");
+  await page.keyboard.press("ArrowRight");
+  await expect(ask).toHaveText("Go!");
+  await child(page);
+  await expect.poll(() => number(page, "x")).toBeGreaterThan(500);
+  await expect(ask).toHaveText("Again?");
+  expect(errors).toEqual([]);
+});
+
+test("a night flight takes off past the moon, with the plane's lights blinking", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  await page.goto("/#/play/takeoff");
+  const ask = page.locator(".prompt-ask");
+  await expect(ask).toHaveText("Cleared for take off!");
+  await where(page, "night");
+  await expect(page.locator(".takeoff-moon")).toBeVisible();
+  await expect(page.locator(".takeoff-lamps")).toBeVisible();
+  await expect(vehicle(page).locator(".takeoff-beacons")).toBeVisible();
+  for (const [who, call] of [
+    ["adult", "Cleared for take off!"],
+    ["adult", "V1!"],
+    ["child", "Rotate!"],
+    ["adult", "Positive rate!"],
+    ["child", "Gear up!"],
+    ["adult", "Bye bye, plane!"],
+  ] as const) {
+    await expect(ask).toHaveText(call);
+    if (who === "adult") await page.keyboard.press("ArrowRight");
+    else await child(page);
+    await page.waitForTimeout(1000);
+  }
+  await expect(ask).toHaveText("Again?", { timeout: 20000 });
+  // Still night: the sun comes up only for a landing.
+  await expect(page.locator(".takeoff-scene")).not.toHaveAttribute("data-sky", "sun");
 });

@@ -7,7 +7,22 @@ import { type Text, withName } from "../../lib/text";
 import type { Game, GameContext } from "../types";
 import { Flight, HOLD_AT, VIEW_WIDTH } from "./flight";
 import { createJetSound } from "./jet-sound";
-import { type Action, changeLevel, type Level, SCRIPTS, type Step, TURNS, Turn } from "./script";
+import {
+  type Action,
+  changeLevel,
+  type Level,
+  STAGE_NAMES,
+  STAGES,
+  type Stage,
+  type StageChoice,
+  type Step,
+  scriptFor,
+  stageFor,
+  TURNS,
+  Turn,
+  vehicleFor,
+} from "./script";
+import { createToolSounds, type ToolSound } from "./tool-sounds";
 import "./takeoff.css";
 
 export const takeoff: Game = {
@@ -57,6 +72,26 @@ const LEVELS: Record<Level, Text> = {
   2: { en: "Take off", nl: "Opstijgen" },
   3: { en: "Take off and land", nl: "Opstijgen en landen" },
 };
+/** The car's wheel is the same at every level. */
+const FIX_THE_WHEEL: Text = { en: "Car: fix the wheel, go", nl: "Auto: wiel maken, af" };
+
+/** The sound each wheel step makes, as well as its words. */
+const TOOL_SOUNDS: Partial<Record<Action, ToolSound>> = {
+  "wheel-on": "clunk",
+  "screw-it": "ratchet",
+  bang: "bang",
+};
+/** The car's missing front wheel, in the car picture's own units (it is drawn at 1.2×). */
+const HUB = { x: 144 * 1.2, y: 142 * 1.2, size: 24 * 1.2 * (200 / 84) };
+/** Where the stars are in the night sky: x, y and size. */
+const STARS = [
+  [70, 40, 34],
+  [250, 110, 26],
+  [420, 30, 40],
+  [560, 150, 24],
+  [880, 190, 30],
+  [960, 60, 26],
+] as const;
 
 /** The clip each step plays, besides its words. The jet engines are made as it flies. */
 const SOUNDS: Partial<Record<Action, string>> = {
@@ -65,13 +100,16 @@ const SOUNDS: Partial<Record<Action, string>> = {
   "gear-down": "gear",
 };
 
-function start({ stage, player, audio, input, signal, status }: GameContext): void {
+function start({ stage, player, audio, input, signal, status, choice }: GameContext): void {
   let level: Level = 2;
+  let stageChoice: StageChoice = "all";
+  /** The stage of the turn on screen. */
+  let place: Stage = "day";
   let rounds = new Rounds(
     Array.from({ length: MOST_TURNS }, (_, i) => i),
     TURNS,
   );
-  let turn = new Turn(SCRIPTS[level]);
+  let turn = new Turn(scriptFor(place, level));
   let flight = new Flight();
   /** The vehicle has finished its last move: gone, or stopped after landing. */
   let finished = false;
@@ -81,52 +119,106 @@ function start({ stage, player, audio, input, signal, status }: GameContext): vo
   const effects = audio.layer();
   const idle = audio.loop("engine-idle");
   const jet = createJetSound(audio.context, signal);
+  const tools = createToolSounds(audio.context, signal);
+  const rain = audio.loop("rain");
 
   const scene = document.createElementNS(SVG, "svg");
   scene.classList.add("takeoff-scene");
   scene.setAttribute("viewBox", `0 0 ${VIEW_WIDTH} ${HEIGHT}`);
   scene.setAttribute("preserveAspectRatio", "xMidYMax slice");
+  const edges = `M-500 426 H${VIEW_WIDTH + 500} M-500 514 H${VIEW_WIDTH + 500}`;
   scene.innerHTML = `
+    <g class="takeoff-sun"></g>
     <g class="takeoff-clouds"></g>
     <g class="takeoff-far"></g>
     <rect class="takeoff-grass" x="-500" y="380" width="${VIEW_WIDTH + 1000}" height="${HEIGHT}"/>
     <g class="takeoff-near"></g>
+    <rect class="takeoff-dim" x="-500" y="-500" width="${VIEW_WIDTH + 1000}" height="${HEIGHT + 1000}"/>
+    <g class="takeoff-night"></g>
     <rect class="takeoff-runway" x="-500" y="420" width="${VIEW_WIDTH + 1000}" height="100"/>
-    <path class="takeoff-edge" d="M-500 426 H${VIEW_WIDTH + 500} M-500 514 H${VIEW_WIDTH + 500}"/>
+    <g class="takeoff-puddles"></g>
+    <path class="takeoff-edge" d="${edges}"/>
     <path class="takeoff-centre" d="M-500 470 H${VIEW_WIDTH + 500}"/>
+    <path class="takeoff-glow" d="${edges}"/>
+    <path class="takeoff-lamps" d="${edges}"/>
     <g class="takeoff-marks"></g>
   `;
   const layer = (name: string) => scene.querySelector(`.takeoff-${name}`) as SVGGElement;
   const centre = layer("centre") as unknown as SVGPathElement;
+  const lamps = [layer("glow"), layer("lamps")];
   const holder = document.createElementNS(SVG, "g");
-  scene.append(holder);
+  // Rain falls in front of everything.
+  const drops = document.createElementNS(SVG, "g");
+  drops.classList.add("takeoff-rain");
+  for (let i = 0; i < 40; i++) {
+    const drop = document.createElementNS(SVG, "path");
+    // Spread evenly, not in rows: each drop's place and start come from its number.
+    const x = ((i * 397) % 1100) - 50;
+    const y = (i * 131) % 560;
+    drop.setAttribute("d", `M${x} ${y - 600} l-5 18`);
+    drop.style.animationDelay = `${-((i * 0.37) % 2.4).toFixed(2)}s`;
+    drops.append(drop);
+  }
+  scene.append(holder, drops);
   stage.append(scene);
   const prompt = createPrompt(stage, player, signal);
 
   /** Scenery that repeats every `period` units, moving at `depth` times the camera. */
   const scenery: { element: SVGElement; x: number; depth: number; period: number }[] = [];
-  function place(
+  function put(
     group: SVGGElement,
-    asset: string,
+    asset: string | SVGSVGElement,
     box: { x: number; y: number; size: number },
     depth: number,
     period: number,
   ): void {
-    const element = svgAsset(asset);
+    const element = typeof asset === "string" ? svgAsset(asset) : asset;
     element.setAttribute("width", String(box.size));
     element.setAttribute("height", String(box.size));
     element.setAttribute("y", String(box.y));
     group.append(element);
     scenery.push({ element, x: box.x, depth, period });
   }
-  place(layer("clouds"), "scenery/cloud", { x: 120, y: 10, size: 170 }, 0.12, 1300);
-  place(layer("clouds"), "scenery/cloud", { x: 640, y: 70, size: 130 }, 0.12, 1300);
-  place(layer("clouds"), "scenery/cloud", { x: 1100, y: 150, size: 100 }, 0.12, 1300);
-  place(layer("far"), "scenery/control-tower", { x: 720, y: 166, size: 230 }, 0.5, 2600);
-  place(layer("near"), "scenery/windsock", { x: 70, y: 302, size: 110 }, 0.85, 1900);
+  put(layer("clouds"), "scenery/cloud", { x: 120, y: 10, size: 170 }, 0.12, 1300);
+  put(layer("clouds"), "scenery/cloud", { x: 640, y: 70, size: 130 }, 0.12, 1300);
+  put(layer("clouds"), "scenery/cloud", { x: 1100, y: 150, size: 100 }, 0.12, 1300);
+  put(layer("far"), "scenery/control-tower", { x: 720, y: 166, size: 230 }, 0.5, 2600);
+  put(layer("near"), "scenery/windsock", { x: 70, y: 302, size: 110 }, 0.85, 1900);
+  // Puddles on the wet runway, sliding past with it.
+  for (const [x, width] of [
+    [120, 150],
+    [620, 110],
+  ] as const) {
+    const puddle = document.createElementNS(SVG, "svg");
+    puddle.setAttribute("overflow", "visible");
+    puddle.innerHTML = `
+      <ellipse cx="0" cy="0" rx="${width / 2}" ry="12"/>
+      <path d="M${-width / 4} -3 h${width / 3}"/>`;
+    put(layer("puddles"), puddle, { x, y: x > 300 ? 446 : 496, size: 1 }, 1, 1000);
+  }
+  // The night sky, and the sun that comes up for a landing after night or rain.
+  const moon = svgAsset("scenery/moon");
+  moon.classList.add("takeoff-moon");
+  for (const [name, value] of Object.entries({ x: 660, y: 26, width: 140, height: 140 })) {
+    moon.setAttribute(name, String(value));
+  }
+  layer("night").append(moon);
+  for (const [x, y, size] of STARS) {
+    const star = svgAsset("props/star");
+    for (const [name, value] of Object.entries({ x, y, width: size, height: size })) {
+      star.setAttribute(name, String(value));
+    }
+    layer("night").append(star);
+  }
+  const sun = svgAsset("scenery/sun");
+  for (const [name, value] of Object.entries({ x: 790, y: 60, width: 170, height: 170 })) {
+    sun.setAttribute(name, String(value));
+  }
+  layer("sun").append(sun);
 
   let vehicle: SVGSVGElement = svgAsset("vehicles/airplane");
-  const shape = () => (level === 1 ? SHAPES.car : SHAPES.plane);
+  const shape = () => SHAPES[vehicleFor(place, level)];
+  const levelName = () => (place === "wheel" ? FIX_THE_WHEEL : LEVELS[level]);
 
   /** A fresh vehicle at the start of the runway, waiting for the first call. */
   function startTurn(): void {
@@ -135,11 +227,15 @@ function start({ stage, player, audio, input, signal, status }: GameContext): vo
       showEnding();
       return;
     }
-    turn = new Turn(SCRIPTS[level]);
+    place = stageFor(stageChoice, index);
+    turn = new Turn(scriptFor(place, level));
     flight = new Flight();
     finished = false;
     engines.play();
     idle.volume = 0;
+    rain.volume = place === "rain" ? 0.25 : 0;
+    scene.dataset.stage = place;
+    scene.dataset.sky = "";
 
     const { asset, size, paint } = shape();
     vehicle = svgAsset(asset);
@@ -153,11 +249,13 @@ function start({ stage, player, audio, input, signal, status }: GameContext): vo
       part.setAttribute("fill", color);
     }
     holder.replaceChildren(vehicle);
+    if (vehicleFor(place, level) === "plane") addBeacons();
+    if (place === "wheel") loseWheel();
 
     // A chequered start line for the car.
     const marks = layer("marks");
     marks.replaceChildren();
-    if (level === 1) {
+    if (vehicleFor(place, level) === "car") {
       for (let row = 0; row < 6; row++) {
         for (const column of [0, 1]) {
           const square = document.createElementNS(SVG, "rect");
@@ -178,21 +276,18 @@ function start({ stage, player, audio, input, signal, status }: GameContext): vo
   }
 
   function showStep(): void {
-    status({
-      level: { en: `${level} · ${LEVELS[level].en}`, nl: `${level} · ${LEVELS[level].nl}` },
-      round: roundText(rounds),
-    });
+    showStatus();
     const step = turn.current;
     const index = rounds.current ?? 0;
     const name =
-      level === 1
+      vehicleFor(place, level) === "car"
         ? { en: `Car ${index + 1} of ${TURNS}`, nl: `Auto ${index + 1} van ${TURNS}` }
         : { en: `Plane ${index + 1} of ${TURNS}`, nl: `Vliegtuig ${index + 1} van ${TURNS}` };
     if (!step) {
       prompt(finished ? { en: "Again?", nl: "Nog een keer?" } : { en: "Look!", nl: "Kijk!" }, [
         { en: "→ next one", nl: "→ volgende" },
         name,
-        LEVELS[level],
+        levelName(),
       ]);
       return;
     }
@@ -201,7 +296,172 @@ function start({ stage, player, audio, input, signal, status }: GameContext): vo
         ? { en: "Say it, then →", nl: "Zeg het, dan →" }
         : { en: "Child says it and presses a key", nl: "Kind zegt het en drukt" };
     scene.dataset.turn = step.who;
-    prompt(step.call, [whose, name, LEVELS[level]]);
+    prompt(step.call, [whose, name, levelName()]);
+  }
+
+  function showStatus(): void {
+    const named = levelName();
+    status({
+      level: { en: `${level} · ${named.en}`, nl: `${level} · ${named.nl ?? named.en}` },
+      round: roundText(rounds),
+    });
+  }
+
+  /** Little lights on the plane, blinking in the dark. */
+  function addBeacons(): void {
+    const beacons = document.createElementNS(SVG, "g");
+    beacons.classList.add("takeoff-beacons");
+    beacons.innerHTML = `
+      <circle class="takeoff-beacon-red" cx="16" cy="34" r="6"/>
+      <circle class="takeoff-beacon-white" cx="48" cy="154" r="5"/>
+      <circle class="takeoff-beacon-red" cx="112" cy="134" r="4"/>`;
+    vehicle.append(beacons);
+  }
+
+  /**
+   * The car's front wheel is off, and the car tips forward onto its nose. The wheel
+   * and the tools are drawn on top of the car, in its own units.
+   */
+  function loseWheel(): void {
+    const wheels = vehicle.querySelectorAll<SVGElement>('[data-part="wheel"]');
+    wheels[1]?.setAttribute("visibility", "hidden");
+    tip(5, 0);
+  }
+
+  /** Tips the car about its back wheel, slowly. */
+  function tip(degrees: number, duration: number): void {
+    vehicle.style.transformOrigin = "28% 83%";
+    vehicle.animate([{ transform: `rotate(${degrees}deg)` }], {
+      duration,
+      fill: "forwards",
+      easing: "ease-in-out",
+    });
+  }
+
+  /** A picture of a tool, centred on (x, y) in the car's units, inside a group to move. */
+  function tool(asset: string, x: number, y: number, size: number): SVGGElement {
+    const group = document.createElementNS(SVG, "g");
+    group.classList.add("takeoff-tool");
+    group.dataset.tool = asset.split("/")[1];
+    const picture = svgAsset(asset);
+    for (const [name, value] of Object.entries({
+      x: x - size / 2,
+      y: y - size / 2,
+      width: size,
+      height: size,
+    })) {
+      picture.setAttribute(name, String(value));
+    }
+    group.append(picture);
+    group.style.transformBox = "fill-box";
+    group.style.transformOrigin = "center";
+    holder.append(group);
+    return group;
+  }
+
+  const found = (name: string) =>
+    holder.querySelector<SVGGElement>(`.takeoff-tool[data-tool="${name}"]`);
+
+  /** The wheel steps: each tool comes in on the adult's call, and works on the child's. */
+  function fix(action: Action): void {
+    const { x, y, size } = HUB;
+    const move = (element: Element, frames: Keyframe[], duration: number) =>
+      element.animate(frames, { duration, easing: "ease-in-out", fill: "forwards" });
+    if (action === "wheel-here") {
+      // It rolls in from the right and stops in front of the car.
+      move(
+        tool("props/wheel", x, y, size),
+        [
+          { transform: "translateX(850px) rotate(0deg)" },
+          { transform: "translateX(150px) rotate(-1000deg)", easing: "ease-out" },
+        ],
+        2400,
+      );
+    }
+    const wheel = found("wheel");
+    if (action === "wheel-on" && wheel) {
+      for (const old of wheel.getAnimations()) old.cancel();
+      move(
+        wheel,
+        [
+          { transform: "translateX(150px) rotate(0deg)" },
+          { transform: "translateX(0px) rotate(-300deg)" },
+        ],
+        900,
+      )
+        .finished.then(() => {
+          // In place: the car stands level on its own wheel again.
+          wheel.remove();
+          vehicle
+            .querySelectorAll<SVGElement>('[data-part="wheel"]')[1]
+            ?.removeAttribute("visibility");
+          tip(0, 400);
+        })
+        .catch(() => {});
+    }
+    if (action === "screw-here") {
+      // It drops in, pointing at the middle of the wheel.
+      move(
+        tool("props/screw", x + 4, y - 6, 64),
+        [
+          { transform: "translateY(-160px)", opacity: 0 },
+          { transform: "translateY(0px)", opacity: 1 },
+        ],
+        900,
+      );
+    }
+    const screw = found("screw");
+    if (action === "screw-it" && screw) {
+      for (const old of screw.getAnimations()) old.cancel();
+      move(
+        screw,
+        [
+          { transform: "rotate(0deg) scale(1)" },
+          { transform: "rotate(360deg) scale(0.7)", offset: 0.45 },
+          { transform: "rotate(720deg) scale(0.4)" },
+        ],
+        1400,
+      );
+    }
+    // The hammer stands up beside the wheel, its flat face turned to the middle of it.
+    // It swings about the end of its handle, at 24% 87% of its picture.
+    const HAMMER = 95;
+    const handle = { x: x + 25, y: y + 72 };
+    const lifted = { transform: "rotate(-5deg)", easing: "ease-in" };
+    const hit = { transform: "rotate(-37deg)", easing: "ease-out" };
+    if (action === "hammer-here") {
+      const hammer = tool(
+        "props/hammer",
+        handle.x - 0.24 * HAMMER + HAMMER / 2,
+        handle.y - 0.87 * HAMMER + HAMMER / 2,
+        HAMMER,
+      );
+      hammer.style.transformBox = "view-box";
+      hammer.style.transformOrigin = `${handle.x}px ${handle.y}px`;
+      move(
+        hammer,
+        [
+          { transform: "translateX(120px) rotate(-5deg)", opacity: 0 },
+          { ...lifted, opacity: 1 },
+        ],
+        800,
+      );
+    }
+    const hammer = found("hammer");
+    if (action === "bang" && hammer) {
+      for (const old of hammer.getAnimations()) old.cancel();
+      move(hammer, [lifted, hit, lifted, hit, lifted], 1300)
+        .finished.then(() => {
+          // All fixed: the tools go away.
+          for (const done of holder.querySelectorAll(".takeoff-tool")) {
+            done
+              .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, fill: "forwards" })
+              .finished.then(() => done.remove())
+              .catch(() => {});
+          }
+        })
+        .catch(() => {});
+    }
   }
 
   /** Does a step: the vehicle moves, and its sound and words play. */
@@ -212,9 +472,23 @@ function start({ stage, player, audio, input, signal, status }: GameContext): vo
     // The servo whirrs on through the slow gear.
     if (sound === "gear") effects.play({ clip: sound }, { clip: sound });
     else if (sound) engines.play({ clip: sound });
+    const tool = TOOL_SOUNDS[step.action];
+    if (tool) tools(tool);
     audio.play({ say: step.call });
+    fix(step.action);
 
-    if (step.action === "ready") idle.volume = 0.5;
+    if (step.action === "ready") {
+      idle.volume = 0.5;
+      // Anything the adult skipped past is put away.
+      for (const left of holder.querySelectorAll(".takeoff-tool")) left.remove();
+      vehicle.querySelector('[data-part="wheel"][visibility]')?.removeAttribute("visibility");
+      if (place === "wheel") tip(0, 300);
+    }
+    // Coming in to land after night or rain, the sun comes out.
+    if (step.action === "approach" && place !== "day") {
+      scene.dataset.sky = "sun";
+      rain.volume = 0;
+    }
     if (step.action === "go") idle.volume = 0;
     if (step.action === "steady") {
       // The car crouches on its back wheels, ready to spring.
@@ -279,6 +553,7 @@ function start({ stage, player, audio, input, signal, status }: GameContext): vo
     // The runway markings and scenery slide past as the camera follows.
     const camera = flight.camera;
     centre.style.strokeDashoffset = String(camera % 110);
+    for (const lamp of lamps) lamp.style.strokeDashoffset = String(camera % 90);
     layer("marks").setAttribute("transform", `translate(${(-camera).toFixed(1)} 0)`);
     for (const item of scenery) {
       // Off one side, it comes round again on the other.
@@ -297,8 +572,9 @@ function start({ stage, player, audio, input, signal, status }: GameContext): vo
     draw();
     // Further away it sounds quieter and duller; out of the picture it fades out.
     const away = finished || rounds.current === undefined ? 1 : ((1 - flight.scale) / 0.65) * 0.85;
-    jet.set(level === 1 ? 0 : flight.thrust, away);
-    if (turn.done && !finished && (level === 3 ? flight.stopped : flight.gone)) {
+    jet.set(vehicleFor(place, level) === "car" ? 0 : flight.thrust, away);
+    const lands = turn.steps.at(-1)?.action === "touchdown";
+    if (turn.done && !finished && (lands ? flight.stopped : flight.gone)) {
       finished = true;
       scene.dataset.state = "finished";
       showStep();
@@ -308,12 +584,10 @@ function start({ stage, player, audio, input, signal, status }: GameContext): vo
   requestAnimationFrame(frame);
 
   function showEnding(): void {
-    status({
-      level: { en: `${level} · ${LEVELS[level].en}`, nl: `${level} · ${LEVELS[level].nl}` },
-      round: roundText(rounds),
-    });
+    showStatus();
     holder.replaceChildren();
     idle.volume = 0;
+    rain.volume = 0;
     scene.dataset.state = "done";
     const ending = document.createElement("div");
     ending.className = "takeoff-ending";
@@ -385,5 +659,23 @@ function start({ stage, player, audio, input, signal, status }: GameContext): vo
     },
   });
 
+  let started = false;
+  choice({
+    id: "stage",
+    section: "Flight",
+    label: "Where",
+    value: "all",
+    choices: [
+      ["all", "Every stage, in turn"],
+      ...STAGES.map((each): [string, string] => [each, STAGE_NAMES[each].en]),
+    ],
+    onChange: (value) => {
+      stageChoice = value as StageChoice;
+      // The new stage shows at once, on a fresh turn.
+      if (started && rounds.current !== undefined) startTurn();
+    },
+  });
+
   startTurn();
+  started = true;
 }

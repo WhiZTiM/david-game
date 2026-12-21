@@ -9,6 +9,12 @@ import type { Text } from "../../lib/text";
 export type Level = 1 | 2 | 3;
 export type Who = "adult" | "child";
 export type Action =
+  | "wheel-here"
+  | "wheel-on"
+  | "screw-here"
+  | "screw-it"
+  | "hammer-here"
+  | "bang"
   | "ready"
   | "steady"
   | "go"
@@ -62,6 +68,49 @@ export const SCRIPTS: Record<Level, Step[]> = {
     adult("touchdown", { en: "Touchdown!", nl: "Geland!" }),
   ],
 };
+
+/**
+ * Where it happens. "wheel": the car has lost a wheel, and gets it back before it goes,
+ * at every level. "night" and "rain" change the sky; at level 3 the plane lands as the
+ * sun comes out.
+ */
+export const STAGES = ["day", "wheel", "night", "rain"] as const;
+export type Stage = (typeof STAGES)[number];
+export type StageChoice = Stage | "all";
+
+export const STAGE_NAMES: Record<Stage, Text> = {
+  day: { en: "Day", nl: "Dag" },
+  wheel: { en: "The car's wheel", nl: "Het wiel van de auto" },
+  night: { en: "Night flight", nl: "Nachtvlucht" },
+  rain: { en: "Rain", nl: "Regen" },
+};
+
+/** The stage of the turn at `index`: the one chosen, or every stage in turn. */
+export function stageFor(choice: StageChoice, index: number): Stage {
+  if (choice !== "all") return choice;
+  return STAGES[index % STAGES.length] ?? "day";
+}
+
+/** The car fixes its wheel, then the usual "ready, steady, go!". */
+export const WHEEL: Step[] = [
+  adult("wheel-here", { en: "Oh no! Here comes the wheel.", nl: "Oh nee! Daar komt het wiel." }),
+  child("wheel-on", { en: "Wheel on!", nl: "Wiel erop!" }),
+  adult("screw-here", { en: "Now the screw.", nl: "Nu de schroef." }),
+  child("screw-it", { en: "Screw it!", nl: "Draai maar vast!" }),
+  adult("hammer-here", { en: "And the hammer.", nl: "En de hamer." }),
+  child("bang", { en: "Bang bang!", nl: "Bam bam!" }),
+  ...SCRIPTS[1],
+];
+
+/** The steps of a turn on this stage and level. */
+export function scriptFor(stage: Stage, level: Level): Step[] {
+  return stage === "wheel" ? WHEEL : SCRIPTS[level];
+}
+
+/** The car drives at level 1, and on the wheel stage at any level. */
+export function vehicleFor(stage: Stage, level: Level): "car" | "plane" {
+  return stage === "wheel" || level === 1 ? "car" : "plane";
+}
 
 export type PressResult =
   | { kind: "step"; step: Step }

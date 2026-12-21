@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { CLIMB_TO, Flight, HOLD_AT, STABILIZE, VIEW_WIDTH } from "../../src/games/takeoff/flight";
 import { jetMix } from "../../src/games/takeoff/jet-sound";
-import { type Action, changeLevel, SCRIPTS, Turn } from "../../src/games/takeoff/script";
+import {
+  type Action,
+  changeLevel,
+  SCRIPTS,
+  STAGES,
+  scriptFor,
+  stageFor,
+  Turn,
+  vehicleFor,
+  WHEEL,
+} from "../../src/games/takeoff/script";
 
 /** Runs the flight for `seconds` in small steps. */
 function fly(flight: Flight, seconds: number): Flight {
@@ -53,6 +63,66 @@ describe("the script", () => {
     expect(changeLevel(1, -1)).toBe(1);
     expect(changeLevel(2, 1)).toBe(3);
     expect(changeLevel(3, 1)).toBe(3);
+  });
+});
+
+describe("the stages", () => {
+  it("fixes the car's wheel, screw and hammer in order, then ready, steady, go", () => {
+    expect(WHEEL.map((step) => [step.who, step.call.en])).toEqual([
+      ["adult", "Oh no! Here comes the wheel."],
+      ["child", "Wheel on!"],
+      ["adult", "Now the screw."],
+      ["child", "Screw it!"],
+      ["adult", "And the hammer."],
+      ["child", "Bang bang!"],
+      ["adult", "Ready…"],
+      ["adult", "Steady…"],
+      ["child", "Go!"],
+    ]);
+    // Every call has Dutch too.
+    for (const step of WHEEL) expect(step.call.nl).toBeTruthy();
+  });
+
+  it("uses the car for the wheel at every level, and the level's script elsewhere", () => {
+    for (const level of [1, 2, 3] as const) {
+      expect(scriptFor("wheel", level)).toBe(WHEEL);
+      expect(vehicleFor("wheel", level)).toBe("car");
+      for (const stage of ["day", "night", "rain"] as const) {
+        expect(scriptFor(stage, level)).toBe(SCRIPTS[level]);
+        expect(vehicleFor(stage, level)).toBe(level === 1 ? "car" : "plane");
+      }
+    }
+  });
+
+  it("plays the chosen stage every turn, or every stage in turn", () => {
+    expect([0, 1, 2, 3, 4, 5].map((i) => stageFor("all", i))).toEqual([
+      "day",
+      "wheel",
+      "night",
+      "rain",
+      "day",
+      "wheel",
+    ]);
+    for (const stage of STAGES) {
+      expect([0, 1, 2, 7].map((i) => stageFor(stage, i))).toEqual([stage, stage, stage, stage]);
+    }
+  });
+
+  it("stands the car still while its wheel is fixed", () => {
+    const flight = new Flight();
+    for (const action of [
+      "wheel-here",
+      "wheel-on",
+      "screw-here",
+      "screw-it",
+      "hammer-here",
+      "bang",
+    ] as const) {
+      flight.do(action);
+      fly(flight, 2);
+    }
+    expect(flight.stopped).toBe(true);
+    expect(flight.screenX).toBe(HOLD_AT);
   });
 });
 

@@ -51,3 +51,217 @@
   text-align: center;
   font-size: 4vmin;
 }
+
+/* Stages: the sky changes slowly, and clears for a landing in the sun. */
+.takeoff-scene {
+  transition: background-color 1.2s ease-in-out;
+}
+
+.takeoff-grass,
+.takeoff-runway {
+  transition: fill 1.2s ease-in-out;
+}
+
+.takeoff-dim {
+  fill: #141c3d;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.2s ease-in-out;
+}
+
+.takeoff-night,
+.takeoff-glow,
+.takeoff-lamps,
+.takeoff-puddles,
+.takeoff-rain,
+.takeoff-beacons {
+  display: none;
+}
+
+.takeoff-night {
+  transition: opacity 1.2s ease-in-out;
+}
+
+/* The sun waits below the grass until it comes up. */
+.takeoff-sun {
+  transform: translateY(360px);
+  transition: transform 1s ease-in;
+}
+
+.takeoff-scene[data-sky="sun"] .takeoff-sun {
+  transform: none;
+  transition: transform 8s ease-out;
+}
+
+/* Night: a dark sky, the moon and stars, the runway lights on. */
+.takeoff-scene[data-stage="night"] {
+  background-color: #233062;
+}
+
+.takeoff-scene[data-stage="night"] .takeoff-dim {
+  opacity: 0.55;
+}
+
+.takeoff-scene[data-stage="night"] .takeoff-grass {
+  fill: #6f9a72;
+}
+
+.takeoff-scene[data-stage="night"] .takeoff-runway {
+  fill: #59606e;
+}
+
+.takeoff-scene[data-stage="night"] :is(.takeoff-night, .takeoff-glow, .takeoff-lamps) {
+  display: inline;
+}
+
+.takeoff-scene[data-stage="night"] .takeoff-beacons {
+  display: inline;
+}
+
+.takeoff-glow,
+.takeoff-lamps {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 89.9;
+}
+
+.takeoff-glow {
+  stroke: #ffe9a3;
+  stroke-width: 24;
+  opacity: 0.35;
+}
+
+.takeoff-lamps {
+  stroke: #fff6cf;
+  stroke-width: 11;
+}
+
+.takeoff-beacons circle {
+  stroke: #3b3346;
+  stroke-width: 3;
+  animation: takeoff-blink 1.6s steps(1) infinite;
+}
+
+.takeoff-beacon-red {
+  fill: #ff5a4e;
+}
+
+.takeoff-beacons .takeoff-beacon-white {
+  fill: #fff;
+  animation-delay: 0.8s;
+}
+
+@keyframes takeoff-blink {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+
+/* Rain: a grey sky, calm drops, a wet runway with puddles, the windsock swaying. */
+.takeoff-scene[data-stage="rain"] {
+  background-color: #b4c1cc;
+}
+
+.takeoff-scene[data-stage="rain"] .takeoff-dim {
+  fill: #5d6c7c;
+  opacity: 0.22;
+}
+
+.takeoff-scene[data-stage="rain"] .takeoff-grass {
+  fill: #a3c79a;
+}
+
+.takeoff-scene[data-stage="rain"] .takeoff-runway {
+  fill: #6f7683;
+}
+
+.takeoff-scene[data-stage="rain"] :is(.takeoff-rain, .takeoff-puddles) {
+  display: inline;
+}
+
+.takeoff-puddles ellipse {
+  fill: #93a9bd;
+  stroke: #5d6c7c;
+  stroke-width: 3;
+}
+
+.takeoff-puddles path {
+  fill: none;
+  stroke: #dfe9f2;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.takeoff-rain path {
+  fill: none;
+  stroke: #6f9cc8;
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.8;
+  animation: takeoff-fall 2.4s linear infinite;
+}
+
+@keyframes takeoff-fall {
+  to {
+    transform: translateY(1200px);
+  }
+}
+
+.takeoff-rain {
+  transition: opacity 3s ease-in-out;
+}
+
+.takeoff-scene[data-stage="rain"] .takeoff-near [data-part="sock"] {
+  transform-box: view-box;
+  transform-origin: 23% 30%;
+  animation: takeoff-sway 3s ease-in-out infinite alternate;
+}
+
+@keyframes takeoff-sway {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+/* Coming in to land, the night or the rain gives way to the morning sun, slowly. */
+.takeoff-scene[data-sky="sun"],
+.takeoff-scene[data-sky="sun"] :is(.takeoff-grass, .takeoff-runway, .takeoff-dim, .takeoff-night) {
+  transition-duration: 6s;
+}
+
+.takeoff-scene[data-sky="sun"] {
+  background-color: #fde2b8;
+}
+
+.takeoff-scene[data-stage="rain"][data-sky="sun"] {
+  background-color: var(--sky);
+}
+
+.takeoff-scene[data-sky="sun"] .takeoff-dim,
+.takeoff-scene[data-sky="sun"] .takeoff-night,
+.takeoff-scene[data-sky="sun"] .takeoff-rain {
+  opacity: 0;
+}
+
+.takeoff-scene[data-sky="sun"] .takeoff-grass {
+  fill: #bfe0b0;
+}
+
+.takeoff-scene[data-sky="sun"] .takeoff-runway {
+  fill: #8d93a0;
+}
+
+.takeoff-scene[data-sky="sun"] .takeoff-glow {
+  opacity: 0;
+}
+
+/* The call stays easy to read on the dark grass. */
+.takeoff-scene[data-stage="night"]:not([data-sky="sun"]) ~ .prompt .prompt-ask {
+  color: #fff6cf;
+}

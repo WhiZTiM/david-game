@@ -94,6 +94,12 @@ const APPROACH: Target = {
 };
 
 const TARGETS: Record<Action, Target> = {
+  "wheel-here": STILL,
+  "wheel-on": STILL,
+  "screw-here": STILL,
+  "screw-it": STILL,
+  "hammer-here": STILL,
+  bang: STILL,
   ready: STILL,
   steady: STILL,
   go: { ...STILL, speed: 950, accel: 520, drift: 1 },
