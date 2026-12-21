@@ -26,9 +26,10 @@ test("the game menu folds its keys away until asked", async ({ page }) => {
   await expect(reminder).toBeHidden();
   await menu.getByText("Keys").click();
   await expect(reminder).toBeVisible();
-  // Options are big rows: clicking anywhere on the row ticks the box.
-  await menu.getByText("Change by themselves").click();
+  // Options are big rows: clicking anywhere on the row changes the box.
   await expect(menu.getByRole("checkbox", { name: "Change by themselves" })).toBeChecked();
+  await menu.getByText("Change by themselves").click();
+  await expect(menu.getByRole("checkbox", { name: "Change by themselves" })).not.toBeChecked();
 });
 
 test("mute in the menu silences every sound, and stays muted", async ({ page }) => {

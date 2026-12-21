@@ -72,8 +72,10 @@ Adult: Esc menu, → ← step one at a time, Shift → ← skip a whole turn, �
    Animate asset parts with `animate(svg, { part, move })` from `src/lib/motion.ts`. Stop
    timers on `context.signal`. Write words as `{ en, nl }`; Dutch is optional.
    Give the game a `menu` with its buttons and keys; add options of its own with
-   `context.toggle` and `context.choice`, which also appear on the phone remote. Anything
-   that runs by itself, such as a timer, is an adult option that starts off. If a click
+   `context.toggle` and `context.choice`, which also appear on the phone remote. The menu
+   remembers the adult's choices in the browser. Anything that runs by itself, such as a
+   timer, is an adult option that starts off, unless the adult asked otherwise (Traffic
+   Lights' lights change by themselves at first). If a click
    on the screen picks one of several things, name them with `context.picks(names)` and
    handle `onPick(index)` in `context.input`, so the phone can pick them too. A game where
    the child has one key gives it a name with `menu.childKey`. Report the level and round

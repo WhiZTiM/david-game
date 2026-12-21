@@ -8,6 +8,15 @@ const fronts = (page: Page) =>
     .locator(".traffic-car")
     .evaluateAll((cars) => cars.map((car) => Number((car as SVGElement).dataset.front)));
 
+// The lights change by themselves at first. Tests that step them by hand turn that off,
+// as an adult would.
+test.beforeEach(async ({ page }, info) => {
+  if (info.title.includes("by themselves")) return;
+  await page.addInitScript(() =>
+    localStorage.setItem("game-options", JSON.stringify({ traffic: { timed: false } })),
+  );
+});
+
 test("cars wait on red, go on green, and slow down and stop on yellow", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -38,15 +47,20 @@ test("cars wait on red, go on green, and slow down and stop on yellow", async ({
   expect(errors).toEqual([]);
 });
 
-test("the adult can let the lights change by themselves", async ({ page }) => {
+test("the lights change by themselves, until the adult turns it off", async ({ page }) => {
   await page.goto("/#/play/traffic");
   const scene = page.locator(".traffic-scene");
   await expect(scene).toHaveAttribute("data-light", "red");
-  await page.getByRole("button", { name: "☰ Menu" }).click();
-  await page.getByLabel("Change by themselves").check();
-  await page.getByRole("button", { name: "Close menu" }).click();
   await expect(page.locator(".prompt-labels")).toContainText("Lights change by themselves");
   await expect(scene).toHaveAttribute("data-light", "green", { timeout: 9000 });
+
+  // Off, and it stays off next time in this browser.
+  await page.getByRole("button", { name: "☰ Menu" }).click();
+  await page.getByLabel("Change by themselves").uncheck();
+  await page.reload();
+  await expect(page.locator(".prompt-labels")).toContainText("Space: change the light");
+  await page.getByRole("button", { name: "☰ Menu" }).click();
+  await expect(page.getByLabel("Change by themselves")).not.toBeChecked();
 });
 
 test("arrow keys step the light, and up makes the road busier", async ({ page }) => {

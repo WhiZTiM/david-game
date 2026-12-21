@@ -12,8 +12,14 @@ import { settingsForm } from "./settings";
 export function createDrawer(
   player: Player,
   menu: GameMenu,
-  extras: { remote?: HTMLElement; onOptions?: (options: OptionState[]) => void } = {},
+  extras: {
+    remote?: HTMLElement;
+    onOptions?: (options: OptionState[]) => void;
+    /** Remembers the game's options in this browser under this id. */
+    gameId?: string;
+  } = {},
 ) {
+  const saved = savedOptions(extras.gameId);
   const root = document.createElement("div");
   root.className = "drawer";
 
@@ -129,6 +135,7 @@ export function createDrawer(
       const set = (value: boolean) => {
         box.checked = value;
         state.set(option.id, { kind: "toggle", ...pick(option), value });
+        saved.set(option.id, value);
         option.onChange(value);
         announce();
       };
@@ -140,6 +147,9 @@ export function createDrawer(
       state.set(option.id, { kind: "toggle", ...pick(option), value: option.value });
       place(option.section, labelled(option.label, box));
       announce();
+      // The adult's last choice in this browser, over the game's default.
+      const last = saved.get(option.id);
+      if (typeof last === "boolean" && last !== option.value) set(last);
     },
     choice: (option: GameOption<string> & { choices: [string, string][] }) => {
       const select = document.createElement("select");
@@ -149,6 +159,7 @@ export function createDrawer(
         if (!option.choices.some(([known]) => known === value)) return;
         select.value = value;
         state.set(option.id, { kind: "choice", ...pick(option), choices: option.choices, value });
+        saved.set(option.id, value);
         option.onChange(value);
         announce();
       };
@@ -165,9 +176,42 @@ export function createDrawer(
       });
       place(option.section, labelled(option.label, select));
       announce();
+      const last = saved.get(option.id);
+      if (typeof last === "string" && last !== option.value) set(last);
     },
     /** Changes an option as if the adult did it here, for the phone remote. */
     setOption: (id: string, value: boolean | string) => setters.get(id)?.(value),
+  };
+}
+
+const OPTIONS_KEY = "game-options";
+
+/**
+ * A game's options as the adult last set them in this browser, by option id. Without a
+ * game id, or where storage is not allowed, nothing is remembered.
+ */
+export function savedOptions(gameId: string | undefined) {
+  const read = (): Record<string, Record<string, boolean | string>> => {
+    try {
+      const all = JSON.parse(localStorage.getItem(OPTIONS_KEY) ?? "{}");
+      return all && typeof all === "object" ? all : {};
+    } catch {
+      return {};
+    }
+  };
+  return {
+    get: (id: string): boolean | string | undefined =>
+      gameId === undefined ? undefined : read()[gameId]?.[id],
+    set: (id: string, value: boolean | string) => {
+      if (gameId === undefined) return;
+      const all = read();
+      all[gameId] = { ...all[gameId], [id]: value };
+      try {
+        localStorage.setItem(OPTIONS_KEY, JSON.stringify(all));
+      } catch {
+        // Storage full or not allowed: the option still works for this visit.
+      }
+    },
   };
 }
 

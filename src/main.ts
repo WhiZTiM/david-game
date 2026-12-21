@@ -73,6 +73,7 @@ function render(root: HTMLElement): void {
 
   if (game) {
     const drawer = createDrawer(player, game.menu, {
+      gameId: game.id,
       ...(tv ? { remote: tvMenu(signal) } : {}),
       onOptions: (options) => setScreen({ options }),
     });

@@ -263,11 +263,15 @@ function start({ stage, player, audio, input, signal, toggle, status }: GameCont
   }
   requestAnimationFrame(frame);
 
+  // The lights change by themselves unless the adult turns it off, so a child can
+  // watch the cars without anyone pressing. The menu remembers the choice.
+  sim.setTimed(true);
+  show(false);
   toggle({
     id: "timed",
     section: "Lights",
     label: "Change by themselves",
-    value: false,
+    value: true,
     onChange: (timed) => {
       sim.setTimed(timed);
       show(false);
