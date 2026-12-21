@@ -32,6 +32,7 @@
 
 .teddy-ground {
   fill: #a9d697;
+  transition: fill 0.6s;
 }
 .teddy-scene[data-weather="snow"] .teddy-ground {
   fill: #f7fafc;
@@ -128,4 +129,69 @@
   .teddy-bear [data-part="arm-right"] {
     transition: none;
   }
+}
+
+/* At home */
+.teddy-scene[data-indoors="true"] {
+  background: #f6e3b4;
+}
+.teddy-scene[data-indoors="true"] .teddy-ground {
+  fill: #d9a066;
+}
+.teddy-scene[data-stage="evening"][data-indoors="true"] {
+  background: #e9cf9c;
+}
+.teddy-scene[data-weather="cold"] {
+  background: #c9d8e4;
+}
+.teddy-scene[data-weather="dark"][data-indoors="true"] {
+  background: #2f3760;
+}
+.teddy-scene[data-weather="dark"][data-indoors="true"] .teddy-ground {
+  fill: #b89a7a;
+}
+.teddy-scene[data-weather="dark"][data-indoors="true"][data-lit="true"] {
+  background: #f3e2b6;
+}
+.teddy-scene[data-weather="dark"][data-indoors="true"][data-lit="true"] .teddy-ground {
+  fill: #d9a066;
+}
+
+.teddy-window {
+  fill: #1d2342;
+  stroke: #3b3346;
+  stroke-width: 8;
+}
+.teddy-sill {
+  fill: #f4f7fa;
+  stroke: #3b3346;
+  stroke-width: 5;
+}
+.teddy-stars {
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+.teddy-stars.on {
+  opacity: 1;
+}
+
+.teddy-bunting-line {
+  fill: none;
+  stroke: #3b3346;
+  stroke-width: 4;
+}
+.teddy-flag {
+  stroke: #3b3346;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.teddy-crumbs {
+  fill: #f2c37a;
+  stroke: #3b3346;
+  stroke-width: 3;
+  transition: opacity 1.2s;
+}
+.teddy-crumbs.gone {
+  opacity: 0;
 }
