@@ -2,7 +2,7 @@ import { svgAsset } from "../../lib/assets";
 import { createChimes } from "../../lib/chime";
 import { animate } from "../../lib/motion";
 import { createPrompt } from "../../lib/prompt";
-import { Deck, Rounds } from "../../lib/rounds";
+import { Deck, Rounds, roundText } from "../../lib/rounds";
 import { type Text, withName } from "../../lib/text";
 import type { Game, GameContext } from "../types";
 import {
@@ -105,7 +105,7 @@ interface Box {
 /** "choose": two things wait. "why": the right one is on. "done": Teddy has everything. */
 type Phase = "choose" | "why" | "done";
 
-function start({ stage, player, audio, input, signal }: GameContext): void {
+function start({ stage, player, audio, input, signal, status }: GameContext): void {
   const scene = document.createElementNS(SVG, "svg");
   scene.classList.add("teddy-scene");
   scene.setAttribute("viewBox", "0 0 1200 700");
@@ -416,6 +416,7 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
 
   function showPrompt(note?: Text): void {
     if (!visit) return;
+    reportStatus();
     const chips: Text[] = [
       {
         en: `Level ${visit.level}: ${LEVELS[visit.level].en}`,
@@ -542,9 +543,23 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
     draw();
   }
 
+  /** The chosen level and the round, for the phone remote. */
+  function reportStatus(): void {
+    // A new level may only start with the next turn: say so until then.
+    const later = visit !== undefined && visit.level !== level;
+    status({
+      level: {
+        en: `${level} · ${LEVELS[level].en}${later ? " (next turn)" : ""}`,
+        nl: `${level} · ${LEVELS[level].nl}${later ? " (volgende beurt)" : ""}`,
+      },
+      round: roundText(rounds),
+    });
+  }
+
   function showEnding(): void {
     drawing += 1;
     visit = undefined;
+    reportStatus();
     setBusy(false);
     scene.replaceChildren();
     scene.dataset.phase = "ending";
@@ -619,6 +634,7 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
     const changed = changeLevel(level, step);
     if (changed === level) return;
     level = changed;
+    reportStatus();
     // A new level starts with this Teddy only if nothing is on him yet.
     if (visit && visit.got.length === 0 && phase === "choose") showTurn();
   }

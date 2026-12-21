@@ -1,3 +1,11 @@
+import type { Text } from "./text";
+
+/** Which turn of how many, for the phone remote: "3 of 5", or "The end". */
+export function roundText(rounds: Rounds<unknown>): Text {
+  const { at, of } = rounds.position;
+  return at > of ? { en: "The end", nl: "Klaar" } : { en: `${at} of ${of}`, nl: `${at} van ${of}` };
+}
+
 export function shuffle<T>(items: readonly T[], random: () => number = Math.random): T[] {
   return items
     .map((item) => ({ item, order: random() }))
@@ -38,6 +46,11 @@ export class Rounds<T> {
     }
     this.index += 1;
     return true;
+  }
+
+  /** Which turn this is, counted from 1, and of how many; `at` passes `of` at the end. */
+  get position(): { at: number; of: number } {
+    return { at: this.index + 1, of: this.planned };
   }
 
   /** The items shown so far, up to and including the current one. */

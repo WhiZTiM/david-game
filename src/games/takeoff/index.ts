@@ -2,7 +2,7 @@ import { svgAsset } from "../../lib/assets";
 import type { Step as Sound } from "../../lib/audio";
 import { animate } from "../../lib/motion";
 import { createPrompt } from "../../lib/prompt";
-import { Rounds } from "../../lib/rounds";
+import { Rounds, roundText } from "../../lib/rounds";
 import { type Text, withName } from "../../lib/text";
 import type { Game, GameContext } from "../types";
 import { Flight, HOLD_AT, VIEW_WIDTH } from "./flight";
@@ -16,6 +16,7 @@ export const takeoff: Game = {
   icon: "vehicles/airplane",
   audience: "toddler",
   menu: {
+    childKey: "Answer the call",
     controls: [
       ["← Start again", "back"],
       ["Next call →", "next"],
@@ -64,7 +65,7 @@ const SOUNDS: Partial<Record<Action, string>> = {
   "gear-down": "gear",
 };
 
-function start({ stage, player, audio, input, signal }: GameContext): void {
+function start({ stage, player, audio, input, signal, status }: GameContext): void {
   let level: Level = 2;
   let rounds = new Rounds(
     Array.from({ length: MOST_TURNS }, (_, i) => i),
@@ -177,6 +178,10 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
   }
 
   function showStep(): void {
+    status({
+      level: { en: `${level} · ${LEVELS[level].en}`, nl: `${level} · ${LEVELS[level].nl}` },
+      round: roundText(rounds),
+    });
     const step = turn.current;
     const index = rounds.current ?? 0;
     const name =
@@ -303,6 +308,10 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
   requestAnimationFrame(frame);
 
   function showEnding(): void {
+    status({
+      level: { en: `${level} · ${LEVELS[level].en}`, nl: `${level} · ${LEVELS[level].nl}` },
+      round: roundText(rounds),
+    });
     holder.replaceChildren();
     idle.volume = 0;
     scene.dataset.state = "done";

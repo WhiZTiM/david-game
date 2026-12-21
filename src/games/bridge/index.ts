@@ -3,7 +3,7 @@ import { createChimes } from "../../lib/chime";
 import { sideIndex } from "../../lib/input";
 import { animate } from "../../lib/motion";
 import { createPrompt } from "../../lib/prompt";
-import { Deck, Rounds } from "../../lib/rounds";
+import { Deck, Rounds, roundText } from "../../lib/rounds";
 import { localize, type Text, withName } from "../../lib/text";
 import type { Game, GameContext } from "../types";
 import {
@@ -104,7 +104,7 @@ const BRIDGE_NAMES: Record<Paint, Text> = {
   blue: { en: "Blue bridge", nl: "Blauwe brug" },
 };
 
-function start({ stage, player, audio, input, signal, picks }: GameContext): void {
+function start({ stage, player, audio, input, signal, picks, status }: GameContext): void {
   const scene = document.createElementNS(SVG, "svg");
   scene.classList.add("bridge-scene");
   scene.setAttribute("viewBox", `0 0 ${WIDTH} ${HEIGHT}`);
@@ -663,6 +663,7 @@ function start({ stage, player, audio, input, signal, picks }: GameContext): voi
 
   function showPrompt(note?: Text): void {
     if (!crossing) return;
+    reportStatus();
     const chips: Text[] = [
       {
         en: `Level ${crossing.level}: ${LEVELS[crossing.level].en}`,
@@ -886,9 +887,24 @@ function start({ stage, player, audio, input, signal, picks }: GameContext): voi
     draw();
   }
 
+  /** The chosen level and the round, for the phone remote. */
+  function reportStatus(): void {
+    // A new level may only start with the next turn: say so until then.
+    const later = crossing !== undefined && crossing.level !== level;
+    status({
+      level: {
+        en: `${level} · ${LEVELS[level].en}${later ? " (next turn)" : ""}`,
+        nl: `${level} · ${LEVELS[level].nl}${later ? " (volgende beurt)" : ""}`,
+      },
+      round: roundText(rounds),
+    });
+  }
+
   function showEnding(): void {
     drawing += 1;
     crossing = undefined;
+    picks([]);
+    reportStatus();
     setBusy(false);
     motor.play();
     scene.dataset.phase = "ending";
@@ -988,6 +1004,7 @@ function start({ stage, player, audio, input, signal, picks }: GameContext): voi
     const changed = changeLevel(level, step);
     if (changed === level) return;
     level = changed;
+    reportStatus();
     // A new level starts with this one only if no bridge is built yet.
     if (crossing && crossing.built === 0 && phase === "choose") showTurn();
   }

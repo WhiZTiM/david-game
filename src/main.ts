@@ -3,6 +3,7 @@ import { createAudio } from "./lib/audio";
 import { type InputHandlers, listen, pauseChild } from "./lib/input";
 import { loadPlayer, type Player, rename, savePlayer } from "./lib/player";
 import { SETTINGS_CHANGED } from "./lib/prompt";
+import { localize } from "./lib/text";
 import { phonePage } from "./remote/phone";
 import type { RemoteSettings } from "./remote/protocol";
 import { screenHooks, setScreen } from "./remote/screen";
@@ -56,11 +57,16 @@ function render(root: HTMLElement): void {
   });
   const game = route === "play" ? games.find((candidate) => candidate.id === id) : undefined;
   setScreen({
-    game: game && { id: game.id, title: game.title },
+    game: game && {
+      id: game.id,
+      title: game.title,
+      ...(game.menu.childKey ? { childKey: game.menu.childKey } : {}),
+    },
     games: games.map(({ id, title, icon }) => ({ id, title, icon })),
     controls: game?.menu.controls ?? [],
     prompt: undefined,
     picks: [],
+    status: {},
     options: [],
     settings: settingsOf(player),
   });
@@ -91,6 +97,13 @@ function render(root: HTMLElement): void {
       toggle: drawer.toggle,
       choice: drawer.choice,
       picks: (names) => setScreen({ picks: names }),
+      status: ({ level, round }) =>
+        setScreen({
+          status: {
+            ...(level ? { level: localize(level, player.language).text } : {}),
+            ...(round ? { round: localize(round, player.language).text } : {}),
+          },
+        }),
     });
   } else if (route === "tv") {
     root.append(tvPage(signal));

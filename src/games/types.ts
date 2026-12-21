@@ -1,6 +1,7 @@
 import type { GameAudio } from "../lib/audio";
 import type { AdultAction, InputHandlers } from "../lib/input";
 import type { Player } from "../lib/player";
+import type { Text } from "../lib/text";
 
 export interface GameContext {
   /** Empty full-window element; the game owns everything inside it. */
@@ -26,6 +27,16 @@ export interface GameContext {
    * `onPick(index)`. Pass [] when there is nothing to pick.
    */
   picks: (names: string[]) => void;
+  /**
+   * Where the game is, for the phone remote's Level and Round: such as
+   * { level: "1 · Bunny peeks", round: "3 of 5" }. Call it when either changes.
+   */
+  status: (status: GameStatus) => void;
+}
+
+export interface GameStatus {
+  level?: Text;
+  round?: Text;
 }
 
 export interface GameOption<T> {
@@ -40,8 +51,18 @@ export interface GameOption<T> {
 
 /** What the adult's menu offers for a game. */
 export interface GameMenu {
-  /** Buttons that do what an adult key does. */
+  /**
+   * Buttons that do what an adult key does. The phone remote sorts them by action:
+   * back, repeat and next in its main row; easier and harder as Level; skip-back and
+   * skip as Round.
+   */
   controls: [label: string, action: AdultAction][];
+  /**
+   * For a game where the child has one key that does one thing, its name, such as
+   * "Open the door". The phone then shows one big button. Without it, the phone shows
+   * the things to pick, by name, or else Left, Middle and Right.
+   */
+  childKey?: string;
   /** The keys and what they do, listed in the menu. */
   keys: [keys: string, meaning: string][];
 }

@@ -1,4 +1,5 @@
 import type { GameMenu, GameOption } from "../games/types";
+import { type Control, groupControls } from "../lib/controls";
 import { pauseChild, sendAdult } from "../lib/input";
 import type { Player } from "../lib/player";
 import type { OptionState } from "../remote/protocol";
@@ -35,17 +36,26 @@ export function createDrawer(
   close.setAttribute("aria-label", "Close menu");
 
   const play = section("Play");
-  const controls = document.createElement("div");
-  controls.className = "drawer-buttons";
-  for (const [label, action] of menu.controls) {
-    controls.append(button(label, () => sendAdult(action)));
+  // The same groups as on the phone remote: the main row, then level, then round.
+  const groups = groupControls(menu.controls);
+  for (const row of [groups.main, groups.level, groups.round]) {
+    const present = (row as (Control | undefined)[]).filter((each) => each !== undefined);
+    if (present.length === 0) continue;
+    const controls = document.createElement("div");
+    controls.className = "drawer-buttons";
+    for (const [label, action] of present) {
+      controls.append(button(label, () => sendAdult(action)));
+    }
+    play.append(controls);
   }
-  controls.append(
+  const leave = document.createElement("div");
+  leave.className = "drawer-buttons";
+  leave.append(
     button("Main menu", () => {
       location.hash = "#/";
     }),
   );
-  play.append(controls);
+  play.append(leave);
 
   const settings = section("Settings");
   settings.append(settingsForm(player, { withName: false, withPrompt: Boolean(extras.remote) }));

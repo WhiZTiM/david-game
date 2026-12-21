@@ -51,7 +51,7 @@ export type OptionState =
 /** What the TV shows, sent to the phone so the adult can follow along. */
 export interface ScreenState {
   /** The game being played, or undefined on the main menu. */
-  game?: { id: string; title: string };
+  game?: { id: string; title: string; childKey?: string };
   games: { id: string; title: string; icon: string }[];
   /** The prompt bar's question and labels, as shown, in the player's language. */
   prompt?: { ask: string; labels: string[] };
@@ -59,6 +59,8 @@ export interface ScreenState {
   controls: [label: string, action: RemoteAdultAction][];
   /** The things a click can pick on the TV now, by name. */
   picks: string[];
+  /** The game's level and round, in words, for the phone's steppers. */
+  status: { level?: string; round?: string };
   options: OptionState[];
   settings: RemoteSettings;
   /** False until someone has pressed or clicked on the TV, so it may make sounds. */

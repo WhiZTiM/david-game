@@ -2,7 +2,7 @@ import { svgAsset } from "../../lib/assets";
 import type { Step } from "../../lib/audio";
 import { animate, resetMotion } from "../../lib/motion";
 import { createPrompt } from "../../lib/prompt";
-import { Deck, Rounds, shuffle } from "../../lib/rounds";
+import { Deck, Rounds, roundText, shuffle } from "../../lib/rounds";
 import { withName } from "../../lib/text";
 import type { Game, GameContext } from "../types";
 import {
@@ -25,6 +25,7 @@ export const door: Game = {
   icon: "scenery/door",
   audience: "toddler",
   menu: {
+    childKey: "Open · Answer",
     controls: [
       ["← Back", "back"],
       ["Next →", "next"],
@@ -45,7 +46,9 @@ export const door: Game = {
   start,
 };
 
-function start({ stage, player, audio, input, signal }: GameContext): void {
+function start({ stage, player, audio, input, signal, status }: GameContext): void {
+  const report = () =>
+    status({ level: { en: `Level ${level}`, nl: `Niveau ${level}` }, round: roundText(rounds) });
   const scene = document.createElement("div");
   scene.className = "door-scene";
   stage.append(scene);
@@ -71,6 +74,7 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
   /** Draws the current turn with the door closed, or the ending. */
   function showTurn(...before: Step[]): void {
     open = false;
+    report();
     const visitor = rounds.current;
     if (!visitor) {
       showEnding();
@@ -157,6 +161,7 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
   }
 
   function showEnding(): void {
+    report();
     const star = document.createElement("div");
     star.className = "door-ending";
     const words = document.createElement("h1");

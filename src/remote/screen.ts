@@ -8,6 +8,7 @@ const state: ScreenState = {
   games: [],
   controls: [],
   picks: [],
+  status: {},
   options: [],
   settings: { name: "", language: "en", voice: false, muted: false, hidePrompt: false },
   started: false,

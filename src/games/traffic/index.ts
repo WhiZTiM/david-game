@@ -15,6 +15,7 @@ export const traffic: Game = {
   icon: "props/traffic-light",
   audience: "toddler",
   menu: {
+    childKey: "Change the light",
     controls: [
       ["← Previous light", "back"],
       ["Next light →", "next"],
@@ -108,7 +109,7 @@ const WORDS: Record<Light, Text> = {
   red: { en: "Red! Stop!", nl: "Rood! Stoppen!" },
 };
 
-function start({ stage, player, audio, input, signal, toggle }: GameContext): void {
+function start({ stage, player, audio, input, signal, toggle, status }: GameContext): void {
   const sim = new Simulation({
     lane: { start: VIEW.x - 20, end: VIEW.x + VIEW.width + 20, stopLine: 612 },
     fleet: FLEET,
@@ -222,6 +223,7 @@ function start({ stage, player, audio, input, signal, toggle }: GameContext): vo
     for (const lamp of ["red", "yellow", "green"] as Light[]) {
       light.querySelector(`[data-part="lamp-${lamp}"]`)?.classList.toggle("on", lamp === color);
     }
+    status({ level: BUSY[sim.busy - 1] ?? { en: "" } });
     prompt(WORDS[color], [
       sim.signal.timed
         ? { en: "Lights change by themselves", nl: "Lichten wisselen vanzelf" }

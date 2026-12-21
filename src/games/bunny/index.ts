@@ -3,7 +3,7 @@ import { createChimes } from "../../lib/chime";
 import { sideIndex } from "../../lib/input";
 import { animate } from "../../lib/motion";
 import { createPrompt } from "../../lib/prompt";
-import { Rounds } from "../../lib/rounds";
+import { Rounds, roundText } from "../../lib/rounds";
 import { localize, type Text, withName } from "../../lib/text";
 import type { Game, GameContext } from "../types";
 import {
@@ -83,7 +83,7 @@ function spotsAt(count: number): { x: number; size: number }[] {
 /** "seek": looking for Bunny. "found": Bunny is out. */
 type Phase = "seek" | "found";
 
-function start({ stage, player, audio, input, signal, choice, picks }: GameContext): void {
+function start({ stage, player, audio, input, signal, choice, picks, status }: GameContext): void {
   const scene = document.createElementNS(SVG, "svg");
   scene.classList.add("bunny-scene");
   scene.setAttribute("viewBox", `0 0 ${WIDTH} ${HEIGHT}`);
@@ -468,6 +468,7 @@ function start({ stage, player, audio, input, signal, choice, picks }: GameConte
 
   function showPrompt(note?: Text): void {
     if (!search) return;
+    reportStatus();
     const chips: Text[] = [
       {
         en: `Level ${search.level}: ${LEVELS[search.level].en}`,
@@ -604,10 +605,24 @@ function start({ stage, player, audio, input, signal, choice, picks }: GameConte
     draw();
   }
 
+  /** The chosen level and the round, for the phone remote. */
+  function reportStatus(): void {
+    // A new level may only start with the next turn: say so until then.
+    const later = search !== undefined && search.level !== level;
+    status({
+      level: {
+        en: `${level} · ${LEVELS[level].en}${later ? " (next turn)" : ""}`,
+        nl: `${level} · ${LEVELS[level].nl}${later ? " (volgende beurt)" : ""}`,
+      },
+      round: roundText(rounds),
+    });
+  }
+
   function showEnding(): void {
     drawing += 1;
     search = undefined;
     picks([]);
+    reportStatus();
     setBusy(false);
     scene.dataset.phase = "ending";
     delete scene.dataset.bunny;
@@ -691,6 +706,7 @@ function start({ stage, player, audio, input, signal, choice, picks }: GameConte
     const changed = changeLevel(level, step);
     if (changed === level) return;
     level = changed;
+    reportStatus();
     // A new level starts at once, unless something is open already.
     if (search && phase === "seek" && search.emptied.length === 0) showTurn();
   }

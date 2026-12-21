@@ -167,6 +167,10 @@ body {
   gap: 0.5em;
 }
 
+.drawer-buttons + .drawer-buttons {
+  margin-top: 0.8em;
+}
+
 .drawer-buttons button {
   padding: 0.6em;
   border: 2px solid var(--ink);
