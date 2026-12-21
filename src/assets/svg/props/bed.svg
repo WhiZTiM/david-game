@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>bed</title>
+  <g data-part="frame" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="#a9744f">
+    <path d="M8 190 V64 Q8 44 28 44 Q40 44 40 64 V190Z"/>
+    <path d="M168 190 V102 Q168 88 180 88 Q192 88 192 102 V190Z"/>
+    <rect x="34" y="102" width="140" height="22" rx="6" fill="#fff"/>
+  </g>
+  <g data-part="pillow" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M38 102 Q36 82 56 82 H84 Q98 82 96 102Z" fill="#fff"/>
+  </g>
+  <g data-part="cover" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path data-part="paint" d="M78 98 Q120 92 172 98 V190 H40 V114 Q58 104 78 98Z" fill="#6fb1dc"/>
+    <path d="M44 176 Q56 186 68 176 Q80 186 92 176 Q104 186 116 176 Q128 186 140 176 Q152 186 168 176" fill="none" stroke="#fff" stroke-width="4" opacity="0.7"/>
+    <path d="M40 124 Q100 116 172 124" fill="none" opacity="0.35"/>
+  </g>
+</svg>

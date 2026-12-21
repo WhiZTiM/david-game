@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adultAction, childSide, PressGate } from "../../src/lib/input";
+import { adultAction, childSide, PressGate, sideIndex } from "../../src/lib/input";
 
 describe("key mapping", () => {
   it("splits the keyboard into halves, with space in the middle", () => {
@@ -20,6 +20,17 @@ describe("key mapping", () => {
       expect(adultAction(code)).toBeDefined();
       expect(childSide(code)).toBeUndefined();
     }
+  });
+});
+
+describe("sideIndex", () => {
+  it("picks by the side of the keyboard, and Space is the middle of three", () => {
+    expect(sideIndex("left", 2)).toBe(0);
+    expect(sideIndex("right", 2)).toBe(1);
+    expect(sideIndex("middle", 2)).toBeUndefined();
+    expect(sideIndex("left", 3)).toBe(0);
+    expect(sideIndex("middle", 3)).toBe(1);
+    expect(sideIndex("right", 3)).toBe(2);
   });
 });
 

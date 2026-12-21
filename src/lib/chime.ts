@@ -9,7 +9,7 @@ const E5 = 659.25;
 const G5 = 783.99;
 const C6 = 1046.5;
 
-/** A small "ding" for each right pick, and a rising "ta-da" once Teddy has everything. */
+/** A small "ding" for each right answer, and a rising "ta-da" once a turn is done. */
 export const CHIMES = {
   ding: [
     { at: 0, pitch: G5 },

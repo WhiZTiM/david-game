@@ -63,6 +63,16 @@ export function childSide(code: string): ChildSide | undefined {
   return undefined;
 }
 
+/**
+ * Which of `count` things in a row a child's key means: the first, the last, or with
+ * three the middle one for Space. Undefined when Space has no middle to pick.
+ */
+export function sideIndex(side: ChildSide, count: number): number | undefined {
+  if (side === "left") return 0;
+  if (side === "right") return count - 1;
+  return count === 3 ? 1 : undefined;
+}
+
 /** Accepts a press only when every key was released and the cooldown has passed. */
 export class PressGate {
   private readonly down = new Set<string>();

@@ -1,6 +1,5 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CHIMES } from "../../src/games/teddy/chime";
 import {
   changeLevel,
   ITEMS,
@@ -12,6 +11,7 @@ import {
   Visit,
   wrongFor,
 } from "../../src/games/teddy/content";
+import { CHIMES } from "../../src/lib/chime";
 
 const always = (value: number) => () => value;
 

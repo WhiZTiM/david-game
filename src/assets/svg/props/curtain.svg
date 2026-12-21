@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>curtain</title>
+  <g data-part="curtain-left" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path data-part="paint" d="M14 18 H102 V192 H22 Q30 150 14 120Z" fill="#f2c33d"/>
+    <path d="M40 24 V186 M66 24 V188" fill="none" opacity="0.3"/>
+  </g>
+  <g data-part="curtain-right" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path data-part="paint" d="M186 18 H98 V192 H178 Q170 150 186 120Z" fill="#f2c33d"/>
+    <path d="M160 24 V186 M134 24 V188" fill="none" opacity="0.3"/>
+  </g>
+  <g data-part="rail" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="4" y="8" width="192" height="14" rx="7" fill="#a9744f"/>
+  </g>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>sofa</title>
+  <g data-part="legs" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="#a9744f">
+    <rect x="28" y="172" width="16" height="20" rx="3"/>
+    <rect x="156" y="172" width="16" height="20" rx="3"/>
+  </g>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <rect data-part="paint" x="30" y="62" width="140" height="84" rx="20" fill="#7dbb6b"/>
+    <rect data-part="paint" x="34" y="124" width="132" height="52" rx="12" fill="#7dbb6b"/>
+    <rect data-part="paint" x="6" y="104" width="38" height="74" rx="16" fill="#7dbb6b"/>
+    <rect data-part="paint" x="156" y="104" width="38" height="74" rx="16" fill="#7dbb6b"/>
+    <path d="M100 126 V174 M62 84 Q100 76 138 84" fill="none" opacity="0.3"/>
+  </g>
+</svg>

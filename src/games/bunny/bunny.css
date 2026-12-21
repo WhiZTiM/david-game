@@ -1,0 +1,81 @@
+.bunny-scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #f9e7d2;
+}
+
+.bunny-scene svg {
+  overflow: visible;
+}
+
+.bunny-wall {
+  fill: #f9e7d2;
+}
+
+.bunny-floor {
+  fill: #c99263;
+  stroke: #3b3346;
+  stroke-width: 5;
+}
+
+.bunny-board {
+  stroke: #3b3346;
+  stroke-width: 3;
+  opacity: 0.18;
+}
+
+.bunny-skirting {
+  fill: #fff;
+  stroke: #3b3346;
+  stroke-width: 4;
+}
+
+.bunny-frame {
+  fill: #fff;
+  stroke: #a9744f;
+  stroke-width: 10;
+}
+
+.bunny-window {
+  fill: #bfe3f7;
+  stroke: #3b3346;
+  stroke-width: 5;
+}
+
+.bunny-window-bars {
+  stroke: #3b3346;
+  stroke-width: 5;
+}
+
+.bunny-place {
+  cursor: pointer;
+}
+
+.bunny-hit {
+  fill: transparent;
+}
+
+.bunny-place[data-paint="red"] [data-part="paint"] {
+  fill: #e0605a;
+}
+.bunny-place[data-paint="blue"] [data-part="paint"] {
+  fill: #6fb1dc;
+}
+.bunny-place[data-paint="yellow"] [data-part="paint"] {
+  fill: #f2c33d;
+}
+.bunny-place[data-paint="green"] [data-part="paint"] {
+  fill: #7dbb6b;
+}
+
+.bunny-ending {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 6%;
+  text-align: center;
+  font-size: 4vmin;
+  pointer-events: none;
+}

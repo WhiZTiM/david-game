@@ -1,10 +1,10 @@
 import { svgAsset } from "../../lib/assets";
+import { createChimes } from "../../lib/chime";
 import { animate } from "../../lib/motion";
 import { createPrompt } from "../../lib/prompt";
 import { Deck, Rounds } from "../../lib/rounds";
 import { type Text, withName } from "../../lib/text";
 import type { Game, GameContext } from "../types";
-import { createChimes } from "./chime";
 import {
   changeLevel,
   type Item,

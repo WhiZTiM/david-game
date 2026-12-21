@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>basket</title>
+  <g data-part="handle" fill="none" stroke-linecap="round">
+    <path d="M46 96 Q100 -6 154 96" stroke="#3b3346" stroke-width="17"/>
+    <path d="M46 96 Q100 -6 154 96" stroke="#a9744f" stroke-width="8"/>
+  </g>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path data-part="paint" d="M28 100 H172 L156 188 H44Z" fill="#d9a066"/>
+    <path d="M36 128 H164 M40 156 H160 M70 100 L76 188 M100 100 V188 M130 100 L124 188" fill="none" opacity="0.35"/>
+    <rect x="20" y="88" width="160" height="20" rx="10" fill="#a9744f"/>
+  </g>
+</svg>

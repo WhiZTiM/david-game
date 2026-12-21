@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>table</title>
+  <g data-part="legs" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="#a9744f">
+    <rect x="22" y="70" width="16" height="120" rx="4"/>
+    <rect x="162" y="70" width="16" height="120" rx="4"/>
+  </g>
+  <g data-part="cover" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path data-part="paint" d="M10 62 H190 L196 190 H4Z" fill="#e0605a"/>
+    <path d="M8 172 Q26 184 44 172 Q62 184 80 172 Q98 184 116 172 Q134 184 152 172 Q170 184 192 172" fill="none" stroke="#fff" stroke-width="4" opacity="0.7"/>
+    <g fill="#fff" stroke="none" opacity="0.85">
+      <circle cx="40" cy="96" r="7"/><circle cx="84" cy="90" r="7"/><circle cx="128" cy="96" r="7"/><circle cx="168" cy="90" r="7"/>
+      <circle cx="58" cy="140" r="7"/><circle cx="104" cy="134" r="7"/><circle cx="150" cy="140" r="7"/>
+    </g>
+  </g>
+  <g data-part="top" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="4" y="52" width="192" height="16" rx="6" fill="#a9744f"/>
+  </g>
+</svg>
