@@ -8,6 +8,8 @@ export interface Player {
   language: Language;
   /** Spoken words. Off by default: the adult does the talking, the game makes the sounds. */
   voice: boolean;
+  /** Every sound off: clips, words and made sounds. */
+  muted: boolean;
 }
 
 const KEY = "player";
@@ -27,6 +29,7 @@ export function parsePlayer(json: string | null): Player {
       : [],
     language: saved.language === "nl" ? "nl" : "en",
     voice: saved.voice === true,
+    muted: saved.muted === true,
   };
 }
 

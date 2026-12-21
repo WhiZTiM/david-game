@@ -53,6 +53,7 @@ Adult: Esc menu, → ← step one at a time, Shift → ← skip a whole turn, �
    tests. Keep DOM code thin.
 3. Register input through `context.input`. Use `context.audio` for speech and clips.
    Spoken words are off by default, so a game must still work with only its clips.
+   Sounds made in code use `audio.context()`, so the menu's mute silences them too.
    `context.player` is live: the ⚙ popup can change language or voice mid-game.
    Animate asset parts with `animate(svg, { part, move })` from `src/lib/motion.ts`. Stop
    timers on `context.signal`. Write words as `{ en, nl }`; Dutch is optional.

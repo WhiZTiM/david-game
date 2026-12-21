@@ -1,4 +1,5 @@
 import type { Player } from "./player";
+import { SETTINGS_CHANGED } from "./prompt";
 import { type Language, localize, type Text } from "./text";
 
 /** Every clip under src/assets/audio, keyed by file name, e.g. "cow". */
@@ -24,6 +25,10 @@ export interface Channel {
   readonly playing: boolean;
 }
 
+interface OwnChannel extends Channel {
+  stop: () => void;
+}
+
 export interface GameAudio extends Channel {
   /**
    * A new channel that plays on top of the others, so a scene can layer sounds: a
@@ -32,6 +37,11 @@ export interface GameAudio extends Channel {
   layer: () => Channel;
   /** A clip that repeats quietly under everything else, such as an engine idling. */
   loop: (clip: string) => Loop;
+  /**
+   * The Web Audio context for sounds made in code, such as jet engines. Made at the first
+   * call, which should follow a key press; muted with everything else; closed with the game.
+   */
+  context: () => AudioContext;
 }
 
 export interface Loop {
@@ -41,28 +51,68 @@ export interface Loop {
 
 /**
  * Reads the player's language and voice setting at each `play`, so changes made in the
- * settings popup apply straight away. With the voice off, only clips play.
+ * settings popup apply straight away. With the voice off, only clips play. Muted, nothing
+ * plays, and muting stops what is playing.
  */
 export function createAudio(player: Player, signal: AbortSignal): GameAudio {
-  const main = createChannel(player, signal);
+  const channels: OwnChannel[] = [];
+  const loops: ((muted: boolean) => void)[] = [];
+  let context: AudioContext | undefined;
+  const channel = () => {
+    const made = createChannel(player, signal);
+    channels.push(made);
+    return made;
+  };
+  const main = channel();
+
+  window.addEventListener(
+    SETTINGS_CHANGED,
+    () => {
+      if (player.muted) for (const each of channels) each.stop();
+      for (const mute of loops) mute(player.muted);
+      if (context?.state === "running" && player.muted) void context.suspend();
+      if (context?.state === "suspended" && !player.muted) void context.resume();
+    },
+    { signal },
+  );
+  signal.addEventListener("abort", () => void context?.close());
+
   return {
     play: main.play,
     get playing() {
       return main.playing;
     },
-    layer: () => createChannel(player, signal),
-    loop: (clip) => createLoop(clip, signal),
+    layer: channel,
+    loop: (clip) => {
+      const { loop, mute } = createLoop(clip, player, signal);
+      loops.push(mute);
+      return loop;
+    },
+    context: () => {
+      context ??= new AudioContext();
+      // Browsers start it suspended until a key press; muted, it stays quiet.
+      if (context.state === "suspended" && !player.muted) void context.resume();
+      if (context.state === "running" && player.muted) void context.suspend();
+      return context;
+    },
   };
 }
 
-function createLoop(name: string, signal: AbortSignal): Loop {
+function createLoop(
+  name: string,
+  player: Player,
+  signal: AbortSignal,
+): { loop: Loop; mute: (muted: boolean) => void } {
   const url = clips.get(name);
   if (!url) console.warn(`No audio clip "${name}"`);
   const audio = url ? new Audio(url) : undefined;
-  if (audio) audio.loop = true;
+  if (audio) {
+    audio.loop = true;
+    audio.muted = player.muted;
+  }
   let level = 0;
   signal.addEventListener("abort", () => audio?.pause());
-  return {
+  const loop: Loop = {
     get volume() {
       return level;
     },
@@ -78,9 +128,15 @@ function createLoop(name: string, signal: AbortSignal): Loop {
       }
     },
   };
+  return {
+    loop,
+    mute: (muted) => {
+      if (audio) audio.muted = muted;
+    },
+  };
 }
 
-function createChannel(player: Player, signal: AbortSignal): Channel {
+function createChannel(player: Player, signal: AbortSignal): OwnChannel {
   let current: AbortController | undefined;
 
   signal.addEventListener("abort", () => current?.abort());
@@ -89,9 +145,14 @@ function createChannel(player: Player, signal: AbortSignal): Channel {
     get playing() {
       return current !== undefined;
     },
+    stop() {
+      current?.abort();
+      current = undefined;
+    },
     play(...steps) {
       current?.abort();
-      if (signal.aborted) return;
+      current = undefined;
+      if (signal.aborted || player.muted) return;
       const { language, voice } = player;
       const audible = voice ? steps : steps.filter((step) => "clip" in step);
       if (audible.length === 0) return;

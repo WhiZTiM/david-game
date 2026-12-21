@@ -112,7 +112,7 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
   scene.setAttribute("preserveAspectRatio", "xMidYMid meet");
   stage.append(scene);
   const prompt = createPrompt(stage, player, signal);
-  const chime = createChimes(signal);
+  const chime = createChimes(audio.context, signal);
   const effects = audio.layer();
 
   let level: Level = 1;

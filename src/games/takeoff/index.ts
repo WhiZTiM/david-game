@@ -79,7 +79,7 @@ function start({ stage, player, audio, input, signal }: GameContext): void {
   const engines = audio.layer();
   const effects = audio.layer();
   const idle = audio.loop("engine-idle");
-  const jet = createJetSound(signal);
+  const jet = createJetSound(audio.context, signal);
 
   const scene = document.createElementNS(SVG, "svg");
   scene.classList.add("takeoff-scene");

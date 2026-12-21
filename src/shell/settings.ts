@@ -51,7 +51,20 @@ export function settingsForm(player: Player, options: { withName: boolean }): HT
     voice.blur();
   });
 
-  form.append(labelled("Language", language), labelled("Spoken words", voice));
+  const mute = document.createElement("input");
+  mute.type = "checkbox";
+  mute.name = "muted";
+  mute.checked = player.muted;
+  mute.addEventListener("change", () => {
+    changed({ muted: mute.checked });
+    mute.blur();
+  });
+
+  form.append(
+    labelled("Language", language),
+    labelled("Spoken words", voice),
+    labelled("Mute all sounds", mute),
+  );
   return form;
 }
 

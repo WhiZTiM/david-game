@@ -25,18 +25,16 @@ export const CHIMES = {
 
 export type Chime = keyof typeof CHIMES;
 
-/**
- * Plays soft bell notes made on the spot, so no file is needed. The audio context is
- * made at the first chime, after a key press, and closed with the game.
- */
-export function createChimes(signal: AbortSignal): (chime: Chime) => void {
-  let context: AudioContext | undefined;
-  signal.addEventListener("abort", () => void context?.close());
+/** Plays soft bell notes made on the spot, so no file is needed, on the game's context. */
+export function createChimes(
+  context: () => AudioContext,
+  signal: AbortSignal,
+): (chime: Chime) => void {
   return (chime) => {
     if (signal.aborted) return;
-    context ??= new AudioContext();
-    const now = context.currentTime + 0.02;
-    for (const note of CHIMES[chime]) bell(context, note.pitch, now + note.at);
+    const made = context();
+    const now = made.currentTime + 0.02;
+    for (const note of CHIMES[chime]) bell(made, note.pitch, now + note.at);
   };
 }
 

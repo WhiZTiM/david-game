@@ -47,24 +47,18 @@ export interface JetSound {
   set: (thrust: number, distance: number) => void;
 }
 
-export function createJetSound(signal: AbortSignal): JetSound {
+/** `context` is the game's audio context, made at the first thrust, after a key press. */
+export function createJetSound(context: () => AudioContext, signal: AbortSignal): JetSound {
   let engine: ReturnType<typeof buildJet> | undefined;
-  signal.addEventListener(
-    "abort",
-    () => void (engine?.context as AudioContext | undefined)?.close(),
-  );
 
   return {
     set(thrust, distance) {
       if (signal.aborted) return;
-      // Made on the first thrust, which follows a key press: browsers allow sound then.
       if (!engine) {
         if (thrust <= 0) return;
-        engine = buildJet(new AudioContext());
+        engine = buildJet(context());
       }
-      const context = engine.context as AudioContext;
-      if (context.state === "suspended") void context.resume();
-      engine.apply(jetMix(thrust, distance), context.currentTime);
+      engine.apply(jetMix(thrust, distance), engine.context.currentTime);
     },
   };
 }
