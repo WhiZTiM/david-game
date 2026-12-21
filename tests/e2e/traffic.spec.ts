@@ -137,3 +137,113 @@ test("cars waiting at red idle their engines", async ({ page }) => {
     .poll(() => page.evaluate(() => (window as unknown as { looped: string[] }).looped))
     .toContainEqual(expect.stringMatching(/engine-idle/));
 });
+
+/** Opens the game on one stage, with the lights changed by hand. */
+async function openStage(page: Page, stage: string) {
+  await page.addInitScript(
+    (stage) =>
+      localStorage.setItem("game-options", JSON.stringify({ traffic: { timed: false, stage } })),
+    stage,
+  );
+  await page.goto("/#/play/traffic");
+  await expect(page.locator(".traffic-scene")).toHaveAttribute("data-stage", stage);
+}
+
+test("people cross on red for cars, walking, running and marching", async ({ page }) => {
+  test.setTimeout(60000);
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await openStage(page, "crossing");
+  const scene = page.locator(".traffic-scene");
+  const people = page.locator(".traffic-people");
+  await expect(scene).toHaveAttribute("data-light", "red");
+
+  /** Waits for them to cross on red, checking the cars wait behind the line meanwhile. */
+  async function cross(gait: string, to: string) {
+    await expect(people).toHaveAttribute("data-crossing", "true", { timeout: 10000 });
+    await expect(scene).toHaveAttribute("data-walk", "true");
+    await expect(people).toHaveAttribute("data-gait", gait);
+    for (const front of await fronts(page)) {
+      if (front <= STOP_LINE) continue;
+      // Anything past the line is well beyond the crossing.
+      expect(front).toBeGreaterThan(900);
+    }
+    await expect(people).toHaveAttribute("data-side", to, { timeout: 10000 });
+    await expect(people).toHaveAttribute("data-crossing", "false");
+  }
+
+  // The cars have stopped at red: the walking man turns green and they walk over.
+  await expect(people).toHaveAttribute("data-gait", "walk");
+  await cross("walk", "far");
+  await expect(scene).toHaveAttribute("data-walk", "false");
+
+  // A click on them: they will run next time. The light stays red.
+  await page.locator(".traffic-child").click();
+  await expect(people).toHaveAttribute("data-gait", "run");
+  await expect(scene).toHaveAttribute("data-light", "red");
+  await expect(page.locator(".prompt-labels")).toContainText("Run");
+
+  // Green for cars: the red man shows, and they wait.
+  await page.keyboard.press("Space");
+  await expect(scene).toHaveAttribute("data-light", "green");
+  await page.waitForTimeout(1500);
+  await expect(scene).toHaveAttribute("data-walk", "false");
+  await expect(people).toHaveAttribute("data-crossing", "false");
+  await expect(people).toHaveAttribute("data-side", "far");
+
+  // Red again: they run back.
+  await page.keyboard.press("Space", { delay: 450 });
+  await page.keyboard.press("Space", { delay: 450 });
+  await expect(scene).toHaveAttribute("data-light", "red");
+  await cross("run", "near");
+
+  // And march over on the next red.
+  await page.locator(".traffic-child").click();
+  await expect(people).toHaveAttribute("data-gait", "march");
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Space", { delay: 450 });
+  await expect(scene).toHaveAttribute("data-light", "red");
+  await cross("march", "far");
+  expect(errors).toEqual([]);
+});
+
+test("the rain and night stages show, and the adult picks them in the menu", async ({ page }) => {
+  await page.goto("/#/play/traffic");
+  const scene = page.locator(".traffic-scene");
+  // Every stage in turn, starting on a sunny day at the crossroads, with nobody crossing.
+  await expect(scene).toHaveAttribute("data-stage", "sunny");
+  await expect(page.locator(".traffic-people")).toHaveAttribute("data-hidden", "");
+
+  await page.getByRole("button", { name: "☰ Menu" }).click();
+  await page.getByLabel("Where").selectOption("rain");
+  await expect(scene).toHaveAttribute("data-stage", "rain");
+  await expect(page.locator(".traffic-people")).toHaveAttribute("data-umbrella", "");
+  await expect(page.locator(".traffic-umbrella")).toHaveCSS("opacity", "1");
+  await expect(page.locator(".traffic-rain")).toHaveCSS("opacity", "1");
+  expect(await page.locator(".traffic-rain line").count()).toBeGreaterThan(10);
+
+  await page.getByLabel("Where").selectOption("night");
+  await expect(scene).toHaveAttribute("data-stage", "night");
+  await expect(page.locator(".traffic-moon")).toHaveCSS("opacity", "1");
+  await expect(page.locator(".traffic-stars")).toHaveCSS("opacity", "1");
+  await expect(page.locator(".traffic-beam").first()).toHaveCSS("opacity", "1");
+  await expect(page.locator(".traffic-people")).not.toHaveAttribute("data-umbrella", "");
+
+  // The choice is remembered for next time.
+  const saved = await page.evaluate(() => localStorage.getItem("game-options") ?? "");
+  expect(JSON.parse(saved).traffic.stage).toBe("night");
+});
+
+test("every stage in turn: after the light goes round twice, the crossing comes", async ({
+  page,
+}) => {
+  await page.goto("/#/play/traffic");
+  const scene = page.locator(".traffic-scene");
+  await expect(scene).toHaveAttribute("data-stage", "sunny");
+  // Green, yellow, red, green: still sunny. Then yellow: the crossing.
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Space", { delay: 450 });
+  await expect(scene).toHaveAttribute("data-light", "green");
+  await expect(scene).toHaveAttribute("data-stage", "sunny");
+  await page.keyboard.press("Space");
+  await expect(scene).toHaveAttribute("data-stage", "crossing");
+  await expect(page.locator(".traffic-people")).not.toHaveAttribute("data-hidden", "");
+});

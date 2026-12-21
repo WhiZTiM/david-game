@@ -95,3 +95,311 @@
     animation-duration: 1.6s;
   }
 }
+
+/* Stages: the sky, the ground and the crossing fade calmly from one to the next. */
+.traffic-scene {
+  transition: background-color 2s;
+}
+
+.traffic-grass,
+.traffic-road,
+.traffic-pavement,
+.traffic-stripe {
+  transition: fill 2s;
+}
+
+.traffic-sun,
+.traffic-moon,
+.traffic-stars,
+.traffic-clouds,
+.traffic-side,
+.traffic-crossing,
+.traffic-wet,
+.traffic-rain,
+.traffic-beam,
+.traffic-people,
+.traffic-umbrella {
+  transition: opacity 2s;
+}
+
+.traffic-moon,
+.traffic-stars,
+.traffic-clouds,
+.traffic-crossing,
+.traffic-wet,
+.traffic-rain,
+.traffic-beam,
+.traffic-umbrella {
+  opacity: 0;
+}
+
+.traffic-crossing,
+.traffic-rain,
+.traffic-wet,
+.traffic-beam {
+  pointer-events: none;
+}
+
+.traffic-scene:not([data-stage="sunny"]) .traffic-crossing {
+  opacity: 1;
+}
+
+.traffic-scene:not([data-stage="sunny"]) .traffic-side {
+  opacity: 0;
+}
+
+.traffic-pavement {
+  fill: #d8d2c8;
+}
+
+.traffic-stripe {
+  fill: #fff;
+}
+
+/* The walking man: the lit one glows, like the cars' lamps. */
+.traffic-walk-light {
+  overflow: visible;
+}
+
+.traffic-walk-light [data-part^="man-"] {
+  opacity: 0.15;
+  transition: opacity 0.3s;
+}
+
+.traffic-walk-light [data-part^="man-"].on {
+  opacity: 1;
+}
+
+.traffic-walk-light [data-part="man-green"].on {
+  filter: drop-shadow(0 0 6px #b8f0a8);
+}
+
+/* Rain: grey sky and clouds, a wet shining road, slow drops, an umbrella. */
+.traffic-scene[data-stage="rain"] {
+  background-color: #b8c3ce;
+}
+
+.traffic-scene[data-stage="rain"] .traffic-sun {
+  opacity: 0;
+}
+
+.traffic-scene[data-stage="rain"] .traffic-clouds,
+.traffic-scene[data-stage="rain"] .traffic-wet,
+.traffic-scene[data-stage="rain"] .traffic-rain {
+  opacity: 1;
+}
+
+.traffic-clouds path {
+  fill: #e4e8ee;
+}
+
+.traffic-scene[data-stage="rain"] .traffic-grass {
+  fill: #a9cf9c;
+}
+
+.traffic-scene[data-stage="rain"] .traffic-road {
+  fill: #767d8b;
+}
+
+.traffic-scene[data-stage="rain"] .traffic-pavement {
+  fill: #bdb8b0;
+}
+
+.traffic-wet ellipse {
+  fill: #fff;
+  opacity: 0.28;
+}
+
+.traffic-wet .traffic-puddle {
+  fill: #9cc4e4;
+  opacity: 0.8;
+}
+
+.traffic-rain line {
+  stroke: #6d9ccc;
+  stroke-width: 4;
+  stroke-linecap: round;
+  animation: traffic-fall 2.6s linear infinite;
+}
+
+@keyframes traffic-fall {
+  to {
+    transform: translateY(780px);
+  }
+}
+
+/* Night: dark sky, moon and stars, headlights, and lamps that glow. */
+.traffic-scene[data-stage="night"] {
+  background-color: #23294a;
+}
+
+.traffic-scene[data-stage="night"] .traffic-sun {
+  opacity: 0;
+}
+
+.traffic-scene[data-stage="night"] .traffic-moon,
+.traffic-scene[data-stage="night"] .traffic-stars,
+.traffic-scene[data-stage="night"] .traffic-beam {
+  opacity: 1;
+}
+
+.traffic-scene[data-stage="night"] ~ .prompt .prompt-ask {
+  color: #f3efe0;
+}
+
+.traffic-scene[data-stage="night"] .traffic-grass {
+  fill: #3f5c4a;
+}
+
+.traffic-scene[data-stage="night"] .traffic-road {
+  fill: #575c6b;
+}
+
+.traffic-scene[data-stage="night"] .traffic-pavement {
+  fill: #8a8590;
+}
+
+.traffic-scene[data-stage="night"] .traffic-stripe {
+  fill: #d8d6e0;
+}
+
+.traffic-scene[data-stage="night"] .traffic-car [data-part="lights"] {
+  filter: drop-shadow(0 0 6px #fff3b0);
+}
+
+.traffic-scene[data-stage="night"] .traffic-light [data-part="lamp-red"].on {
+  filter: drop-shadow(0 0 12px #ff6a5f) drop-shadow(0 0 30px #ff6a5f);
+}
+
+.traffic-scene[data-stage="night"] .traffic-light [data-part="lamp-yellow"].on {
+  filter: drop-shadow(0 0 12px #ffd45a) drop-shadow(0 0 30px #ffd45a);
+}
+
+.traffic-scene[data-stage="night"] .traffic-light [data-part="lamp-green"].on {
+  filter: drop-shadow(0 0 12px #8be07a) drop-shadow(0 0 30px #8be07a);
+}
+
+.traffic-scene[data-stage="night"] .traffic-walk-light [data-part="man-red"].on {
+  filter: drop-shadow(0 0 8px #ff6a5f) drop-shadow(0 0 18px #ff6a5f);
+}
+
+.traffic-scene[data-stage="night"] .traffic-walk-light [data-part="man-green"].on {
+  filter: drop-shadow(0 0 8px #8be07a) drop-shadow(0 0 18px #8be07a);
+}
+
+/* The people: arms and legs swing from the shoulder and hip, in step with the footsteps. */
+.traffic-people[data-hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.traffic-umbrella {
+  pointer-events: none;
+}
+
+.traffic-people[data-umbrella] .traffic-umbrella {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.traffic-people {
+  cursor: pointer;
+  --stride: 0.9s;
+  --leg: 22deg;
+  --arm: 18deg;
+}
+
+.traffic-people svg {
+  overflow: visible;
+}
+
+.traffic-people [data-part^="arm-"],
+.traffic-people [data-part^="leg-"] {
+  transform-box: view-box;
+}
+
+.traffic-people[data-gait="run"] {
+  --stride: 0.46s;
+  --leg: 36deg;
+  --arm: 44deg;
+}
+
+.traffic-people[data-gait="march"] {
+  --stride: 1s;
+  --arm: 42deg;
+}
+
+.traffic-people[data-moving] [data-part^="arm-"],
+.traffic-people[data-moving] [data-part^="leg-"] {
+  animation: traffic-swing var(--stride) ease-in-out infinite;
+}
+
+.traffic-people[data-moving] [data-part="arm-right"] {
+  --swing: var(--arm);
+}
+
+.traffic-people[data-moving] [data-part="arm-left"] {
+  --swing: var(--arm);
+  animation-delay: calc(var(--stride) / -2);
+}
+
+.traffic-people[data-moving] [data-part="leg-left"] {
+  --swing: var(--leg);
+}
+
+.traffic-people[data-moving] [data-part="leg-right"] {
+  --swing: var(--leg);
+  animation-delay: calc(var(--stride) / -2);
+}
+
+.traffic-people[data-moving][data-gait="march"] [data-part^="leg-"] {
+  animation-name: traffic-march;
+}
+
+.traffic-people[data-moving] .traffic-bob {
+  animation: traffic-bob calc(var(--stride) / 2) ease-in-out infinite;
+}
+
+@keyframes traffic-swing {
+  0%,
+  100% {
+    transform: rotate(var(--swing));
+  }
+  50% {
+    transform: rotate(calc(var(--swing) * -1));
+  }
+}
+
+/* A knee comes up high and stamps down, one leg then the other. */
+@keyframes traffic-march {
+  0%,
+  50%,
+  100% {
+    transform: rotate(0);
+  }
+  22% {
+    transform: rotate(-58deg);
+  }
+}
+
+@keyframes traffic-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* Under the umbrella, the grown-up's near arm holds it up and does not swing. */
+.traffic-people[data-umbrella] .traffic-grown-up [data-part="arm-left"] {
+  animation: none;
+  transform: rotate(-165deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .traffic-rain line {
+    animation-duration: 6s;
+  }
+}

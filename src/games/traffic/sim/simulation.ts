@@ -23,7 +23,41 @@ export type SimEvent =
   | { type: "enter"; vehicle: Vehicle }
   | { type: "leave"; vehicle: Vehicle }
   /** An emergency vehicle turned its siren on. */
-  | { type: "siren"; vehicle: Vehicle };
+  | { type: "siren"; vehicle: Vehicle }
+  /** The people stepped onto the crossing. */
+  | { type: "cross"; gait: Gait }
+  /** The people reached the other side. */
+  | { type: "crossed"; side: Side };
+
+/** How the people cross the road. */
+export type Gait = "walk" | "run" | "march";
+export const GAITS: Gait[] = ["walk", "run", "march"];
+/** Seconds it takes to cross, for each way of crossing. */
+export const CROSS_TIME: Record<Gait, number> = { walk: 5, run: 2.6, march: 6 };
+/** Seconds the road is clear, with the walking man green, before the people step out. */
+export const LOOK = 1;
+/** Which pavement the people stand on: the near one, at the bottom, or the far one. */
+export type Side = "near" | "far";
+
+/** A zebra crossing over the lane, beyond the stop line: from x `from` to x `to`. */
+export interface Crossing {
+  from: number;
+  to: number;
+}
+
+/** People waiting to cross, or crossing, at the zebra crossing. */
+export interface People {
+  side: Side;
+  gait: Gait;
+  /** On the crossing now. */
+  crossing: boolean;
+  /** How far across, from 0 to 1, while crossing. */
+  progress: number;
+  /** They crossed already on this red, so they wait for the next one. */
+  crossed: boolean;
+  /** Seconds the road has been clear for them on this red. */
+  clear: number;
+}
 
 /** A kind of vehicle that may come along, and how often compared with the others. */
 export interface VehicleType {
@@ -49,6 +83,8 @@ export interface SimulationOptions {
   busy?: number;
   model?: DriverModel;
   random?: () => number;
+  /** A zebra crossing beyond the stop line, where people may cross. */
+  crossing?: Crossing;
 }
 
 /** Seconds per step. */
@@ -65,6 +101,10 @@ export const MOST_VEHICLES = 16;
 const STANDING = 20;
 /** Space at the start of the lane a new vehicle needs to come on, beyond the usual gap. */
 const ENTRY_ROOM = 30;
+/** Space people leave between the crossing and a vehicle that has passed it. */
+const CROSSING_ROOM = 10;
+/** A vehicle before the line this close to it must stand still before people step out. */
+const LOOK_DISTANCE = 260;
 
 export class Simulation {
   readonly lane: Lane;
@@ -75,6 +115,9 @@ export class Simulation {
   busy: number;
   /** Seconds simulated so far. */
   time = 0;
+  readonly crossing?: Crossing;
+  /** The people at the crossing, when there are any. */
+  people?: People;
 
   private readonly fleet: VehicleType[];
   private readonly model: DriverModel;
@@ -84,6 +127,8 @@ export class Simulation {
   private nextArrival = 0;
   private pending = 0;
   private events: SimEvent[] = [];
+  /** The people go once they have finished crossing. */
+  private leaving = false;
 
   constructor(options: SimulationOptions) {
     this.lane = options.lane;
@@ -92,6 +137,7 @@ export class Simulation {
     this.busy = options.busy ?? 3;
     this.model = options.model ?? CALM;
     this.random = options.random ?? Math.random;
+    this.crossing = options.crossing;
   }
 
   get light(): Light {
@@ -120,6 +166,66 @@ export class Simulation {
   setBusy(level: number): void {
     this.busy = Math.max(1, Math.min(ARRIVALS.length, level));
     this.nextArrival = Math.min(this.nextArrival, this.time + this.arrivalGap());
+  }
+
+  /**
+   * Puts people at the crossing, or takes them away. People already crossing finish
+   * first: the vehicles wait for them.
+   */
+  setPeople(on: boolean): void {
+    if (!this.crossing) return;
+    if (on) {
+      this.leaving = false;
+      this.people ??= {
+        side: "near",
+        gait: "walk",
+        crossing: false,
+        progress: 0,
+        crossed: false,
+        clear: 0,
+      };
+    } else if (!this.people?.crossing) {
+      this.people = undefined;
+    } else {
+      this.leaving = true;
+    }
+  }
+
+  /** How the people cross, now or next time. */
+  setGait(gait: Gait): void {
+    if (this.people) this.people.gait = gait;
+  }
+
+  /** The walking man is green: the cars' light is red, and the people may cross now. */
+  get walk(): boolean {
+    const people = this.people;
+    if (!people || this.light !== "red") return false;
+    return people.crossing || (!people.crossed && people.clear > 0);
+  }
+
+  /** People are on the crossing, so vehicles before the line must wait. */
+  get holding(): boolean {
+    return this.people?.crossing ?? false;
+  }
+
+  /**
+   * Whether the road is safe to cross: the light is red, nothing is on or just past
+   * the crossing, nobody is rushing through, and the first vehicle near the line stands.
+   */
+  get clearToCross(): boolean {
+    const crossing = this.crossing;
+    if (!crossing || this.light !== "red") return false;
+    let first: Vehicle | undefined;
+    for (const vehicle of this.vehicles) {
+      if (vehicle.front > this.lane.stopLine) {
+        if (vehicle.front - vehicle.length < crossing.to + CROSSING_ROOM) return false;
+        continue;
+      }
+      if (vehicle.yellow === "go") return false;
+      first ??= vehicle;
+    }
+    if (!first) return true;
+    return first.speed < 1 || this.lane.stopLine - first.front > LOOK_DISTANCE;
   }
 
   /**
@@ -163,8 +269,9 @@ export class Simulation {
       this.events.push({ type: "light", light: this.light, by: "timer" });
     }
 
+    this.walkPeople();
     const before = this.vehicles;
-    this.vehicles = drive(before, this.light, this.lane, STEP, this.model);
+    this.vehicles = drive(before, this.light, this.lane, STEP, this.model, this.holding);
     if (this.vehicles.length < before.length) {
       const still = new Set(this.vehicles.map((vehicle) => vehicle.id));
       for (const vehicle of before) {
@@ -175,6 +282,38 @@ export class Simulation {
     this.decideYellow();
     for (const vehicle of this.vehicles) this.wait(vehicle);
     this.arrive();
+  }
+
+  /** People step out once the road has been clear a moment, once each red, and cross. */
+  private walkPeople(): void {
+    const people = this.people;
+    if (!people) return;
+    if (people.crossing) {
+      people.progress += STEP / CROSS_TIME[people.gait];
+      if (people.progress < 1) return;
+      people.crossing = false;
+      people.progress = 0;
+      people.crossed = true;
+      people.side = people.side === "near" ? "far" : "near";
+      this.events.push({ type: "crossed", side: people.side });
+      if (this.leaving) {
+        this.leaving = false;
+        this.people = undefined;
+      }
+      return;
+    }
+    if (this.light !== "red") {
+      people.crossed = false;
+      people.clear = 0;
+      return;
+    }
+    if (people.crossed || this.leaving) return;
+    people.clear = this.clearToCross ? people.clear + STEP : 0;
+    if (people.clear >= LOOK) {
+      people.crossing = true;
+      people.progress = 0;
+      this.events.push({ type: "cross", gait: people.gait });
+    }
   }
 
   /** Each driver before the line decides once, when they first see yellow. */

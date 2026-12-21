@@ -2,11 +2,21 @@ import { svgAsset } from "../../lib/assets";
 import type { Step } from "../../lib/audio";
 import { animate } from "../../lib/motion";
 import { createPrompt } from "../../lib/prompt";
-import type { Text } from "../../lib/text";
+import { localize, type Text } from "../../lib/text";
 import type { Game, GameContext } from "../types";
+import { createFootsteps, STRIDE } from "./footsteps";
+import { createPeople } from "./people";
 import type { Vehicle } from "./sim/driver";
 import type { Light } from "./sim/signal";
-import { Simulation, type VehicleType } from "./sim/simulation";
+import { GAITS, type Gait, Simulation, type VehicleType } from "./sim/simulation";
+import {
+  GAIT_WORDS,
+  hasPeople,
+  isStageChoice,
+  STAGE_CHOICES,
+  type Stage,
+  StageCycle,
+} from "./stages";
 import "./traffic.css";
 
 export const traffic: Game = {
@@ -28,6 +38,7 @@ export const traffic: Game = {
       ["→  ←", "Next or previous light"],
       ["↑  ↓", "Busier or quieter road"],
       ["Click a car", "It honks"],
+      ["Click the people", "Walk, run or march across"],
       ["Enter", "Say it again"],
     ],
   },
@@ -109,11 +120,16 @@ const WORDS: Record<Light, Text> = {
   red: { en: "Red! Stop!", nl: "Rood! Stoppen!" },
 };
 
-function start({ stage, player, audio, input, signal, toggle, status }: GameContext): void {
+/** The zebra crossing, just beyond the stop line. */
+const CROSSING = { from: 650, to: 770 };
+
+function start(context: GameContext): void {
+  const { stage, player, audio, input, signal, toggle, choice, picks, status } = context;
   const sim = new Simulation({
     lane: { start: VIEW.x - 20, end: VIEW.x + VIEW.width + 20, stopLine: 612 },
     fleet: FLEET,
     light: "red",
+    crossing: CROSSING,
   });
   // Start with cars waiting at red, so the first press sends them off.
   sim.queueAtLine(2);
@@ -122,25 +138,57 @@ function start({ stage, player, audio, input, signal, toggle, status }: GameCont
   scene.classList.add("traffic-scene");
   scene.setAttribute("viewBox", `${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`);
   scene.setAttribute("preserveAspectRatio", "xMidYMax slice");
-  scene.innerHTML = `
-    <rect class="traffic-grass" x="-500" y="300" width="${WIDTH + 1000}" height="${HEIGHT}"/>
-    <rect class="traffic-road" x="650" y="300" width="130" height="${HEIGHT}"/>
-    <rect class="traffic-road" x="-500" y="360" width="${WIDTH + 1000}" height="120"/>
-    <path class="traffic-edge" d="M-500 360 H650 M780 360 H${WIDTH + 500} M-500 480 H650 M780 480 H${WIDTH + 500}"/>
-    <rect class="traffic-stop-line" x="${sim.lane.stopLine + 6}" y="364" width="12" height="112"/>
-    <rect class="traffic-pole" x="612" y="240" width="16" height="110" rx="4"/>
-  `;
-  const light = svgAsset("props/traffic-light");
-  for (const [name, value] of Object.entries({ x: 520, y: 40, width: 200, height: 210 })) {
-    light.setAttribute(name, String(value));
+  scene.innerHTML = backdrop(sim.lane.stopLine);
+  const sky = scene.querySelector(".traffic-sky") as SVGGElement;
+  sky.prepend(placed("scenery/sun", "traffic-sun", -190, -20, 170));
+  sky.prepend(placed("scenery/moon", "traffic-moon", -190, -20, 170));
+  for (const [x, y, size] of STARS) {
+    scene.querySelector(".traffic-stars")?.append(placed("props/star", "", x, y, size));
   }
-  light.classList.add("traffic-light");
+  for (const [x, y, size] of CLOUDS) {
+    scene.querySelector(".traffic-clouds")?.append(placed("scenery/cloud", "", x, y, size));
+  }
+  const walkLight = placed("props/pedestrian-light", "traffic-walk-light", 790, 196, 110);
+  scene.querySelector(".traffic-crossing")?.append(walkLight);
+  const light = placed("props/traffic-light", "traffic-light", 520, 40, 200, 210);
+  const far = document.createElementNS(SVG, "g");
+  const beams = document.createElementNS(SVG, "g");
   const road = document.createElementNS(SVG, "g");
-  scene.append(light, road);
+  const near = document.createElementNS(SVG, "g");
+  const rain = document.createElementNS(SVG, "g");
+  rain.classList.add("traffic-rain");
+  for (const [x, delay] of DROPS) {
+    const drop = document.createElementNS(SVG, "line");
+    for (const [name, value] of Object.entries({ x1: x, y1: -70, x2: x - 4, y2: -46 })) {
+      drop.setAttribute(name, String(value));
+    }
+    drop.style.animationDelay = `${-delay}s`;
+    rain.append(drop);
+  }
+  scene.append(light, far, beams, road, near, rain);
   stage.append(scene);
+
+  const people = createPeople();
+  people.element.addEventListener(
+    "click",
+    (event) => {
+      event.stopPropagation(); // a click on the people changes how they cross, not the light
+      const gait = sim.people?.gait ?? "walk";
+      setGait(GAITS[(GAITS.indexOf(gait) + 1) % GAITS.length] ?? "walk");
+    },
+    { signal },
+  );
+  people.element.toggleAttribute("data-hidden", true);
+  near.append(people.element);
+  const footstep = createFootsteps(audio.context, signal);
+  /** Seconds into this crossing, and the footsteps heard so far, to keep in step. */
+  let stepClock = 0;
+  let steps = 0;
   const prompt = createPrompt(stage, player, signal);
 
   const drawn = new Map<number, SVGSVGElement>();
+  /** Each vehicle's headlight beam, under all the vehicles, and where it starts. */
+  const lit = new Map<number, { beam: SVGPathElement; dx: number; y: number }>();
   // Sirens and horns play over the lights' words and sounds, not instead of them.
   const sirens = audio.layer();
   const horns = audio.layer();
@@ -171,6 +219,11 @@ function start({ stage, player, audio, input, signal, toggle, status }: GameCont
       const [, front] = BUMPERS[vehicle.kind] ?? [0, 200];
       element.setAttribute("x", (vehicle.front - front * SCALE).toFixed(1));
       element.dataset.front = vehicle.front.toFixed(0);
+      const light = lit.get(vehicle.id);
+      light?.beam.setAttribute(
+        "transform",
+        `translate(${(vehicle.front + light.dx).toFixed(1)} ${light.y.toFixed(1)})`,
+      );
       // Wheels turn with the distance driven.
       const turn = (vehicle.front / (2 * Math.PI * 18)) * 360;
       for (const wheel of element.querySelectorAll<SVGElement>('[data-part="wheel"]')) {
@@ -190,6 +243,9 @@ function start({ stage, player, audio, input, signal, toggle, status }: GameCont
     });
     road.append(holder);
     drawn.set(vehicle.id, element);
+    const headlight = beam(element, BUMPERS[vehicle.kind]?.[1] ?? 200);
+    lit.set(vehicle.id, headlight);
+    beams.append(headlight.beam);
     if (vehicle.siren) sound(vehicle);
   }
 
@@ -224,12 +280,14 @@ function start({ stage, player, audio, input, signal, toggle, status }: GameCont
       light.querySelector(`[data-part="lamp-${lamp}"]`)?.classList.toggle("on", lamp === color);
     }
     status({ level: BUSY[sim.busy - 1] ?? { en: "" } });
-    prompt(WORDS[color], [
+    const labels: Text[] = [
       sim.signal.timed
         ? { en: "Lights change by themselves", nl: "Lichten wisselen vanzelf" }
         : { en: "Space: change the light", nl: "Spatie: ander licht" },
       BUSY[sim.busy - 1] ?? { en: "" },
-    ]);
+    ];
+    if (sim.people) labels.push(GAIT_WORDS[sim.people.gait]);
+    prompt(WORDS[color], labels);
     if (!announce) return;
     animate(light, { part: `lamp-${color}`, move: "swell" });
     const steps: Step[] = [{ say: WORDS[color] }];
@@ -238,9 +296,59 @@ function start({ stage, player, audio, input, signal, toggle, status }: GameCont
     audio.play(...steps);
   }
 
+  /** The walking man, and the people where the simulation has them. */
+  function drawPeople(): void {
+    const walk = sim.walk;
+    scene.dataset.walk = String(walk);
+    walkLight.querySelector('[data-part="man-green"]')?.classList.toggle("on", walk);
+    walkLight.querySelector('[data-part="man-red"]')?.classList.toggle("on", !walk);
+    const state = sim.people;
+    // Gone people fade away where they stand; they fade in again on the next stage.
+    people.element.toggleAttribute("data-hidden", !state);
+    if (!state) return;
+    people.draw(state);
+    // Behind the cars on the far pavement, in front of them otherwise.
+    const layer = state.side === "far" && !state.crossing ? far : near;
+    if (people.element.parentNode !== layer) layer.append(people.element);
+  }
+
+  function setGait(gait: Gait): void {
+    if (!sim.people) return;
+    sim.setGait(gait);
+    stepClock = 0;
+    steps = 0;
+    people.element.animate([{ translate: "0 0" }, { translate: "0 -10px" }, { translate: "0 0" }], {
+      duration: 350,
+      easing: "ease-out",
+    });
+    audio.play({ say: GAIT_WORDS[gait] });
+    show(false);
+    drawPeople();
+  }
+
+  /** Footsteps in time with the legs, while the people cross. */
+  function walkSounds(dt: number): void {
+    const state = sim.people;
+    if (!state?.crossing) return;
+    stepClock += dt;
+    const now = Math.floor(stepClock / (STRIDE[state.gait] / 2));
+    if (now > steps) footstep(state.gait, scene.dataset.stage === "rain");
+    steps = now;
+  }
+
+  const cycle = new StageCycle("all");
+  function setStage(next: Stage): void {
+    scene.dataset.stage = next;
+    sim.setPeople(hasPeople(next));
+    people.umbrella(next === "rain");
+    picks(sim.people ? GAITS.map((gait) => localize(GAIT_WORDS[gait], player.language).text) : []);
+    show(false);
+    drawPeople();
+  }
+
   for (const vehicle of sim.vehicles) add(vehicle);
   draw();
-  show(false);
+  setStage(cycle.stage);
 
   let last = performance.now();
   function frame(now: number): void {
@@ -249,15 +357,28 @@ function start({ stage, player, audio, input, signal, toggle, status }: GameCont
     const events = sim.update(dt);
     last = now;
     for (const event of events) {
-      if (event.type === "light") show(true);
+      if (event.type === "light") {
+        show(true);
+        const next = cycle.light(event.light, sim.holding);
+        if (next) setStage(next);
+      }
+      if (event.type === "cross") {
+        stepClock = 0;
+        steps = 0;
+        audio.play({ say: GAIT_WORDS[event.gait] });
+      }
       if (event.type === "enter") add(event.vehicle);
       if (event.type === "siren") sound(event.vehicle);
       if (event.type === "leave") {
         drawn.get(event.vehicle.id)?.parentElement?.remove();
         drawn.delete(event.vehicle.id);
+        lit.get(event.vehicle.id)?.beam.remove();
+        lit.delete(event.vehicle.id);
       }
     }
     draw();
+    drawPeople();
+    walkSounds(dt);
     engines.volume = towards(engines.volume, idleVolume(sim.idling), dt);
     requestAnimationFrame(frame);
   }
@@ -278,10 +399,25 @@ function start({ stage, player, audio, input, signal, toggle, status }: GameCont
     },
   });
 
+  choice({
+    id: "stage",
+    section: "Road",
+    label: "Where",
+    value: "all",
+    choices: STAGE_CHOICES,
+    onChange: (value) => {
+      if (isStageChoice(value)) setStage(cycle.choose(value));
+    },
+  });
+
   // Light changes show up as events on the next frame.
   scene.addEventListener("click", () => sim.nextLight(), { signal });
   input({
     onChild: () => sim.nextLight(),
+    onPick: (index) => {
+      const gait = GAITS[index];
+      if (gait) setGait(gait);
+    },
     onAdult: (action) => {
       if (action === "next" || action === "skip") sim.nextLight();
       if (action === "back" || action === "skip-back") sim.previousLight();
@@ -303,4 +439,104 @@ function idleVolume(count: number): number {
 function towards(volume: number, target: number, dt: number): number {
   const step = Math.min(dt, 0.25) * 0.3;
   return Math.abs(target - volume) <= step ? target : volume + Math.sign(target - volume) * step;
+}
+
+/** A picture from the assets, placed in the scene. */
+function placed(
+  name: string,
+  className: string,
+  x: number,
+  y: number,
+  width: number,
+  height = width,
+): SVGSVGElement {
+  const element = svgAsset(name);
+  for (const [key, value] of Object.entries({ x, y, width, height })) {
+    element.setAttribute(key, String(value));
+  }
+  if (className) element.classList.add(className);
+  return element;
+}
+
+/**
+ * A soft cone of light ahead of a vehicle's headlight, seen at night, and where it
+ * starts: `dx` from the front bumper, at height `y` in the scene.
+ */
+function beam(vehicle: SVGSVGElement, front: number) {
+  const lamp = vehicle.querySelector('[data-part="lights"] circle');
+  const { width, height } = vehicle.viewBox.baseVal;
+  const x = Number(lamp?.getAttribute("cx") ?? width - 10);
+  const y = Number(lamp?.getAttribute("cy") ?? 130);
+  const path = document.createElementNS(SVG, "path");
+  path.classList.add("traffic-beam");
+  path.setAttribute("d", "M0 -5 L140 -22 V30 L0 5Z");
+  path.setAttribute("fill", "url(#traffic-beam-fade)");
+  return { beam: path, dx: (x - front) * SCALE, y: GROUND - (height - 34 - y) * SCALE };
+}
+
+/** Stars in the night sky, clear of the moon and the traffic light: x, y, size. */
+const STARS: [number, number, number][] = [
+  [20, 10, 40],
+  [180, 90, 30],
+  [330, 0, 44],
+  [440, 150, 28],
+  [790, 30, 38],
+  [930, 120, 30],
+  [60, 190, 26],
+];
+/** Rain clouds: x, y, size. */
+const CLOUDS: [number, number, number][] = [
+  [-230, -60, 230],
+  [160, -90, 260],
+  [760, -70, 240],
+];
+/** Raindrops, few and slow: x, and how far into its fall each one starts, in seconds. */
+const DROPS: [number, number][] = Array.from({ length: 22 }, (_, i) => [
+  VIEW.x + 30 + ((i * 613) % VIEW.width),
+  (i * 0.83) % 2.6,
+]);
+
+/** The ground, the roads and the crossing, under everything that moves. */
+function backdrop(stopLine: number): string {
+  const left = -500;
+  const right = WIDTH + 500;
+  const { from, to } = CROSSING;
+  const stripes = Array.from(
+    { length: 5 },
+    (_, i) =>
+      `<rect class="traffic-stripe" x="${from}" y="${369 + i * 21}" width="${to - from}" height="12" rx="2"/>`,
+  ).join("");
+  return `
+    <defs>
+      <linearGradient id="traffic-beam-fade">
+        <stop offset="0" stop-color="#fff6c8" stop-opacity="0.75"/>
+        <stop offset="1" stop-color="#fff6c8" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <g class="traffic-sky"><g class="traffic-stars"></g><g class="traffic-clouds"></g></g>
+    <rect class="traffic-grass" x="${left}" y="300" width="${right - left}" height="${HEIGHT}"/>
+    <g class="traffic-side">
+      <rect class="traffic-road" x="650" y="300" width="130" height="${HEIGHT}"/>
+    </g>
+    <rect class="traffic-road" x="${left}" y="360" width="${right - left}" height="120"/>
+    <path class="traffic-edge" d="M${left} 360 H650 M780 360 H${right} M${left} 480 H650 M780 480 H${right}"/>
+    <g class="traffic-crossing">
+      <rect class="traffic-grass" x="645" y="300" width="140" height="${HEIGHT}"/>
+      <rect class="traffic-road" x="640" y="363" width="150" height="114"/>
+      <path class="traffic-edge" d="M640 360 H790 M640 480 H790"/>
+      <rect class="traffic-pavement" x="${left}" y="316" width="${right - left}" height="40"/>
+      <rect class="traffic-pavement" x="${left}" y="484" width="${right - left}" height="56"/>
+      ${stripes}
+      <rect class="traffic-pole" x="838" y="290" width="14" height="60" rx="4"/>
+    </g>
+    <g class="traffic-wet">
+      <ellipse cx="80" cy="420" rx="110" ry="6"/>
+      <ellipse cx="420" cy="440" rx="80" ry="5"/>
+      <ellipse cx="900" cy="410" rx="120" ry="6"/>
+      <ellipse class="traffic-puddle" cx="330" cy="512" rx="60" ry="9"/>
+      <ellipse class="traffic-puddle" cx="960" cy="336" rx="50" ry="7"/>
+    </g>
+    <rect class="traffic-stop-line" x="${stopLine + 6}" y="364" width="12" height="112"/>
+    <rect class="traffic-pole" x="612" y="240" width="16" height="110" rx="4"/>
+  `;
 }

@@ -129,6 +129,8 @@ export function yellowChoice(
 /**
  * Moves every vehicle forward by `dt` seconds. `vehicles` is ordered front to back:
  * the first is the one furthest along. Vehicles past the end of the lane are dropped.
+ * With `hold`, people are on the crossing: whatever the light, no vehicle before the
+ * stop line passes it.
  *
  * Each vehicle speeds up and brakes at its own comfortable rates. Behind a slower
  * vehicle it starts braking early enough for its own brakes, and if that is still not
@@ -140,6 +142,7 @@ export function drive(
   lane: Lane,
   dt: number,
   model = CALM,
+  hold = false,
 ): Vehicle[] {
   const moved: Vehicle[] = [];
   for (const vehicle of vehicles) {
@@ -154,7 +157,8 @@ export function drive(
     let limit = Number.POSITIVE_INFINITY;
     let speedAtLimit = 0;
 
-    if (mustStop(vehicle, light, lane, model)) {
+    const held = hold && vehicle.front <= lane.stopLine;
+    if (held || mustStop(vehicle, light, lane, model)) {
       const needed = brakingFor(vehicle.speed, 0, lane.stopLine - vehicle.front);
       // Start braking a little before it is needed, so the stop is smooth.
       if (needed >= own.brake * 0.8) accel = Math.min(accel, -needed);

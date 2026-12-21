@@ -17,11 +17,21 @@ import {
   YELLOW_LIMIT,
 } from "../../src/games/traffic/sim/signal";
 import {
+  CROSS_TIME,
+  type Gait,
+  LOOK,
   MOST_VEHICLES,
   type SimEvent,
   Simulation,
   STEP,
 } from "../../src/games/traffic/sim/simulation";
+import {
+  hasPeople,
+  ROUNDS_PER_STAGE,
+  STAGE_CHOICES,
+  STAGES,
+  StageCycle,
+} from "../../src/games/traffic/stages";
 
 const lane: Lane = { start: -150, end: 1150, stopLine: 600 };
 let ids = 0;
@@ -423,6 +433,200 @@ describe("vehicles of different temper", () => {
       expect(rate).toBeLessThanOrEqual(0.5 * (1 + CALM.spread));
     }
     expect(new Set(rates).size).toBe(rates.length);
+  });
+});
+
+describe("the crossing", () => {
+  const crossing = { from: 640, to: 760 };
+  const withPeople = (light: Light = "red", busy = 3, seed = 7) => {
+    const sim = new Simulation({ lane, fleet, light, busy, crossing, random: seeded(seed) });
+    sim.setPeople(true);
+    return sim;
+  };
+  /** Runs until `done`, or for at most `seconds`; returns the events. */
+  const until = (sim: Simulation, done: () => boolean, seconds = 30) => {
+    const events: SimEvent[] = [];
+    for (let t = 0; t < seconds && !done(); t += STEP) events.push(...sim.update(STEP));
+    return events;
+  };
+  /** Any vehicle with part of its body on the zebra. */
+  const onCrossing = (sim: Simulation) =>
+    sim.vehicles.some(
+      (vehicle) => vehicle.front > crossing.from && vehicle.front - vehicle.length < crossing.to,
+    );
+
+  it("people cross on red once the cars have stopped, with the walking man green", () => {
+    const sim = withPeople("red");
+    sim.queueAtLine(2);
+    expect(sim.walk).toBe(false);
+    sim.update(STEP * 2);
+    expect(sim.walk).toBe(true); // the road is clear: the man turns green
+    expect(sim.people?.crossing).toBe(false); // they look first
+    const events = until(sim, () => sim.people?.crossing === true, LOOK + 0.5);
+    expect(events).toContainEqual({ type: "cross", gait: "walk" });
+    const crossed = until(sim, () => sim.people?.crossing === false);
+    expect(crossed).toContainEqual({ type: "crossed", side: "far" });
+    expect(sim.people?.side).toBe("far");
+  });
+
+  it("people wait while the cars' light is green, with the red man showing", () => {
+    const sim = withPeople("green");
+    for (let t = 0; t < 20; t += 0.05) {
+      sim.update(0.05);
+      expect(sim.walk).toBe(false);
+      expect(sim.people?.crossing).toBe(false);
+    }
+  });
+
+  it("people cross once on each red, then wait on the other side", () => {
+    const sim = withPeople("red");
+    until(sim, () => sim.people?.side === "far");
+    until(sim, () => false, 20);
+    expect(sim.people?.side).toBe("far");
+    sim.setLight("green");
+    sim.update(0.5);
+    sim.setLight("red");
+    until(sim, () => sim.people?.side === "near", 40);
+    expect(sim.people?.side).toBe("near");
+  });
+
+  it("cars wait while anyone is on the crossing, even when it turns green", () => {
+    const sim = withPeople("red", 5);
+    sim.queueAtLine(3);
+    until(sim, () => sim.people?.crossing === true);
+    sim.setLight("green");
+    // Nobody passes the line while they cross.
+    while (sim.people?.crossing) {
+      for (const vehicle of sim.vehicles) expect(vehicle.front).toBeLessThanOrEqual(lane.stopLine);
+      sim.update(STEP);
+    }
+    expect(sim.people?.side).toBe("far");
+    // Then the cars go.
+    until(sim, () => false, 3);
+    expect(Math.max(...sim.vehicles.map((vehicle) => vehicle.front))).toBeGreaterThan(
+      lane.stopLine,
+    );
+  });
+
+  it("people do not step out while a car is still on the crossing", () => {
+    const sim = withPeople("red");
+    sim.vehicles.push(car(crossing.from + 20, 60)); // ran the light, still crossing
+    sim.update(STEP);
+    expect(sim.walk).toBe(false);
+    const startedAt = { car: 0 };
+    until(
+      sim,
+      () => {
+        if (onCrossing(sim)) startedAt.car = sim.time;
+        return sim.people?.crossing === true;
+      },
+      10,
+    );
+    expect(sim.people?.crossing).toBe(true);
+    expect(onCrossing(sim)).toBe(false);
+    // They waited a moment after the car had gone.
+    expect(sim.time - startedAt.car).toBeGreaterThanOrEqual(LOOK);
+  });
+
+  it("run is quicker than walk, and march slower", () => {
+    const time = (gait: Gait) => {
+      const sim = withPeople("red");
+      sim.setGait(gait);
+      until(sim, () => sim.people?.crossing === true);
+      const start = sim.time;
+      until(sim, () => sim.people?.crossing === false);
+      return sim.time - start;
+    };
+    expect(time("walk")).toBeCloseTo(CROSS_TIME.walk, 1);
+    expect(time("run")).toBeLessThan(time("walk"));
+    expect(time("march")).toBeGreaterThan(time("walk"));
+  });
+
+  it("taking the people away waits until they are across", () => {
+    const sim = withPeople("red");
+    until(sim, () => sim.people?.crossing === true);
+    sim.setPeople(false);
+    expect(sim.people).toBeDefined();
+    until(sim, () => sim.people === undefined);
+    expect(sim.people).toBeUndefined();
+    expect(sim.holding).toBe(false);
+  });
+
+  it("no vehicle is ever on the crossing while people are, whatever the lights do", () => {
+    const mixed = [
+      { kind: "vehicles/car", length: 120, weight: 4 },
+      { kind: "vehicles/bus", length: 315, weight: 2, rates: { accelerate: 0.5, brake: 0.6 } },
+    ];
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const random = seeded(seed);
+      const sim = new Simulation({ lane, fleet: mixed, light: "green", busy: 5, crossing, random });
+      sim.setPeople(true);
+      let crossings = 0;
+      for (let i = 0; i < 8000; i++) {
+        if (i % 200 === 0) sim.setLight(random() < 0.5 ? "red" : sim.signal.next);
+        if (i % 700 === 0) sim.setGait((["walk", "run", "march"] as Gait[])[i % 3] ?? "walk");
+        const events = sim.update(STEP);
+        crossings += events.filter((event) => event.type === "cross").length;
+        if (sim.people?.crossing) expect(onCrossing(sim)).toBe(false);
+        expectNoOverlap(sim.vehicles);
+      }
+      expect(crossings).toBeGreaterThan(2);
+    }
+  });
+
+  it("without a crossing, there are never people", () => {
+    const sim = simulation("red");
+    sim.setPeople(true);
+    expect(sim.people).toBeUndefined();
+    expect(sim.walk).toBe(false);
+  });
+});
+
+describe("stages", () => {
+  it("offers every stage in turn first, then each one", () => {
+    expect(STAGE_CHOICES.map(([, label]) => label)).toEqual([
+      "Every stage, in turn",
+      "Sunny day",
+      "The crossing",
+      "Rain",
+      "Night",
+    ]);
+    expect(STAGES.every(({ name }) => name.nl)).toBe(true);
+    expect(STAGES.filter(({ id }) => hasPeople(id)).map(({ id }) => id)).toEqual([
+      "crossing",
+      "rain",
+      "night",
+    ]);
+  });
+
+  /** One time round: green, yellow, red. Returns any new stages. */
+  const round = (cycle: StageCycle, crossing = false) =>
+    (["green", "yellow", "red"] as Light[]).flatMap((light) => cycle.light(light, crossing) ?? []);
+
+  it("in turn, moves on after the light has gone round twice, as it turns yellow", () => {
+    const cycle = new StageCycle("all");
+    expect(cycle.stage).toBe("sunny");
+    const seen: string[] = [];
+    for (let i = 0; i < ROUNDS_PER_STAGE * 4; i++) seen.push(...round(cycle));
+    expect(seen).toEqual(["crossing", "rain", "night", "sunny"]);
+    expect(cycle.light("green", false)).toBeUndefined();
+    expect(cycle.light("yellow", false)).toBeUndefined();
+  });
+
+  it("never moves on while people are crossing", () => {
+    const cycle = new StageCycle("all");
+    round(cycle);
+    expect(round(cycle, true)).toEqual([]);
+    expect(round(cycle)).toEqual(["crossing"]);
+  });
+
+  it("stays on the stage the adult picked, and goes on from there in turn", () => {
+    const cycle = new StageCycle("all");
+    expect(cycle.choose("night")).toBe("night");
+    for (let i = 0; i < 6; i++) expect(round(cycle)).toEqual([]);
+    expect(cycle.choose("all")).toBe("night");
+    round(cycle);
+    expect(round(cycle)).toEqual(["sunny"]);
   });
 });
 

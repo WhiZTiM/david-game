@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>pedestrian light</title>
+  <g data-part="body" stroke="#3b3346" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="88" y="180" width="24" height="20" fill="#6b5b7a"/>
+    <rect x="46" y="6" width="108" height="178" rx="18" fill="#4a4458"/>
+    <rect x="60" y="18" width="80" height="74" rx="12" fill="#2f2a3a"/>
+    <rect x="60" y="100" width="80" height="74" rx="12" fill="#2f2a3a"/>
+  </g>
+  <g data-part="man-red" fill="none" stroke="#e0605a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="100" cy="32" r="7" fill="#e0605a" stroke="none"/>
+    <path d="M100 46 V64 M100 64 L94 82 M100 64 L106 82 M100 48 L90 64 M100 48 L110 64"/>
+  </g>
+  <g data-part="man-green" fill="none" stroke="#7dbb6b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="106" cy="114" r="7" fill="#7dbb6b" stroke="none"/>
+    <path d="M102 128 L98 148 M98 148 L84 164 M98 148 L112 164 M101 132 L86 144 M101 132 L114 142"/>
+  </g>
+</svg>
